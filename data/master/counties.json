@@ -1,0 +1,669 @@
+{
+  "dataset": "KenyaGeo",
+  "dataset_name": "Master County Register",
+  "version": "0.1.0",
+  "country": "Kenya",
+  "country_code": "KE",
+  "source_basis": "Constitution of Kenya, 2010, First Schedule",
+  "count": 47,
+  "counties": [
+    {
+      "county_id": "KG-CTY-0001",
+      "entity_type": "county",
+      "official_name": "Mombasa",
+      "constitutional_schedule_order": 1,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0002",
+      "entity_type": "county",
+      "official_name": "Kwale",
+      "constitutional_schedule_order": 2,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0003",
+      "entity_type": "county",
+      "official_name": "Kilifi",
+      "constitutional_schedule_order": 3,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0004",
+      "entity_type": "county",
+      "official_name": "Tana River",
+      "constitutional_schedule_order": 4,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0005",
+      "entity_type": "county",
+      "official_name": "Lamu",
+      "constitutional_schedule_order": 5,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0006",
+      "entity_type": "county",
+      "official_name": "Taita/Taveta",
+      "constitutional_schedule_order": 6,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0007",
+      "entity_type": "county",
+      "official_name": "Garissa",
+      "constitutional_schedule_order": 7,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0008",
+      "entity_type": "county",
+      "official_name": "Wajir",
+      "constitutional_schedule_order": 8,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0009",
+      "entity_type": "county",
+      "official_name": "Mandera",
+      "constitutional_schedule_order": 9,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0010",
+      "entity_type": "county",
+      "official_name": "Marsabit",
+      "constitutional_schedule_order": 10,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0011",
+      "entity_type": "county",
+      "official_name": "Isiolo",
+      "constitutional_schedule_order": 11,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0012",
+      "entity_type": "county",
+      "official_name": "Meru",
+      "constitutional_schedule_order": 12,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0013",
+      "entity_type": "county",
+      "official_name": "Tharaka-Nithi",
+      "constitutional_schedule_order": 13,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0014",
+      "entity_type": "county",
+      "official_name": "Embu",
+      "constitutional_schedule_order": 14,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0015",
+      "entity_type": "county",
+      "official_name": "Kitui",
+      "constitutional_schedule_order": 15,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0016",
+      "entity_type": "county",
+      "official_name": "Machakos",
+      "constitutional_schedule_order": 16,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0017",
+      "entity_type": "county",
+      "official_name": "Makueni",
+      "constitutional_schedule_order": 17,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0018",
+      "entity_type": "county",
+      "official_name": "Nyandarua",
+      "constitutional_schedule_order": 18,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0019",
+      "entity_type": "county",
+      "official_name": "Nyeri",
+      "constitutional_schedule_order": 19,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0020",
+      "entity_type": "county",
+      "official_name": "Kirinyaga",
+      "constitutional_schedule_order": 20,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0021",
+      "entity_type": "county",
+      "official_name": "Murang'a",
+      "constitutional_schedule_order": 21,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0022",
+      "entity_type": "county",
+      "official_name": "Kiambu",
+      "constitutional_schedule_order": 22,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0023",
+      "entity_type": "county",
+      "official_name": "Turkana",
+      "constitutional_schedule_order": 23,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0024",
+      "entity_type": "county",
+      "official_name": "West Pokot",
+      "constitutional_schedule_order": 24,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0025",
+      "entity_type": "county",
+      "official_name": "Samburu",
+      "constitutional_schedule_order": 25,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0026",
+      "entity_type": "county",
+      "official_name": "Trans Nzoia",
+      "constitutional_schedule_order": 26,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0027",
+      "entity_type": "county",
+      "official_name": "Uasin Gishu",
+      "constitutional_schedule_order": 27,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0028",
+      "entity_type": "county",
+      "official_name": "Elgeyo/Marakwet",
+      "constitutional_schedule_order": 28,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0029",
+      "entity_type": "county",
+      "official_name": "Nandi",
+      "constitutional_schedule_order": 29,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0030",
+      "entity_type": "county",
+      "official_name": "Baringo",
+      "constitutional_schedule_order": 30,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0031",
+      "entity_type": "county",
+      "official_name": "Laikipia",
+      "constitutional_schedule_order": 31,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0032",
+      "entity_type": "county",
+      "official_name": "Nakuru",
+      "constitutional_schedule_order": 32,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0033",
+      "entity_type": "county",
+      "official_name": "Narok",
+      "constitutional_schedule_order": 33,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0034",
+      "entity_type": "county",
+      "official_name": "Kajiado",
+      "constitutional_schedule_order": 34,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0035",
+      "entity_type": "county",
+      "official_name": "Kericho",
+      "constitutional_schedule_order": 35,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0036",
+      "entity_type": "county",
+      "official_name": "Bomet",
+      "constitutional_schedule_order": 36,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0037",
+      "entity_type": "county",
+      "official_name": "Kakamega",
+      "constitutional_schedule_order": 37,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0038",
+      "entity_type": "county",
+      "official_name": "Vihiga",
+      "constitutional_schedule_order": 38,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0039",
+      "entity_type": "county",
+      "official_name": "Bungoma",
+      "constitutional_schedule_order": 39,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0040",
+      "entity_type": "county",
+      "official_name": "Busia",
+      "constitutional_schedule_order": 40,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0041",
+      "entity_type": "county",
+      "official_name": "Siaya",
+      "constitutional_schedule_order": 41,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0042",
+      "entity_type": "county",
+      "official_name": "Kisumu",
+      "constitutional_schedule_order": 42,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0043",
+      "entity_type": "county",
+      "official_name": "Homa Bay",
+      "constitutional_schedule_order": 43,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0044",
+      "entity_type": "county",
+      "official_name": "Migori",
+      "constitutional_schedule_order": 44,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0045",
+      "entity_type": "county",
+      "official_name": "Kisii",
+      "constitutional_schedule_order": 45,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0046",
+      "entity_type": "county",
+      "official_name": "Nyamira",
+      "constitutional_schedule_order": 46,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    },
+    {
+      "county_id": "KG-CTY-0047",
+      "entity_type": "county",
+      "official_name": "Nairobi City",
+      "constitutional_schedule_order": 47,
+      "official_code": null,
+      "parent_id": null,
+      "source_refs": [
+        "SRC-001"
+      ],
+      "verification_status": "verified",
+      "valid_from": "2010-08-27",
+      "valid_to": null
+    }
+  ]
+}

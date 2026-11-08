@@ -1,0 +1,122 @@
+{
+  "dataset": "KenyaGeo",
+  "version": "0.1.0",
+  "last_updated": null,
+  "sources": [
+    {
+      "source_id": "SRC-001",
+      "authority": "Government of Kenya",
+      "document": "Constitution of Kenya, 2010",
+      "classification": [
+        "county"
+      ],
+      "publication_date": "2010-08-27",
+      "url": "https://klrc.go.ke/index.php/constitution-of-kenya/163-schedules-schedules/165-first-schedule-counties/434-1-counties",
+      "source_type": "primary",
+      "verification_status": "document_content_verified",
+      "notes": "Constitution of Kenya, 2010, Article 6(1), First Schedule. County names and constitutional sequence cross-checked against the Kenya Law Reform Commission's official listing."
+    },
+    {
+      "source_id": "SRC-002",
+      "authority": "Independent Electoral and Boundaries Commission",
+      "document": "IEBC Gazette Notice No. 9956, 22 August 2022",
+      "classification": [
+        "constituency",
+        "electoral_ward"
+      ],
+      "publication_date": null,
+      "url": "https://www.iebc.or.ke/uploads/resources/t5KQ6O4YGp.pdf",
+      "source_type": "primary",
+      "verification_status": "document_content_verified",
+      "notes": "Lists county, constituency and county assembly ward names and codes alongside elected members. Useful as an electoral unit reference, but NOT a complete boundary-definition document. Check subsequent corrigenda and official boundary determinations separately."
+    },
+    {
+      "source_id": "SRC-003",
+      "authority": "Ministry of Interior",
+      "document": "Kenya Gazette administrative units notices",
+      "classification": [
+        "national_sub_county",
+        "division",
+        "location",
+        "sub_location",
+        "village"
+      ],
+      "publication_date": null,
+      "url": "https://www.interior.go.ke/sites/default/files/2024-05/gazette-vol.-17-14-2-24-special-admin-units.pdf",
+      "source_type": "primary",
+      "verification_status": "document_verified",
+      "notes": "Kenya Gazette Vol. CXXVI No. 17, 14 February 2024, Gazette Notice 1766. Record later amendments and notices separately."
+    },
+    {
+      "source_id": "SRC-004",
+      "authority": "County Governments",
+      "document": "County legislation, CIDPs and official administrative records",
+      "classification": [
+        "county_sub_county",
+        "county_ward",
+        "village_unit"
+      ],
+      "publication_date": null,
+      "url": "https://www.parliament.go.ke/sites/default/files/2017-06/CountyGovernmentsAct_No17of2012_1.pdf",
+      "source_type": "primary",
+      "verification_status": "document_verified",
+      "notes": "County Governments Act No. 17 of 2012. Section 48 establishes county decentralised units. County village units depend on county legislation."
+    },
+    {
+      "source_id": "SRC-005",
+      "authority": "Kenya National Bureau of Statistics",
+      "document": "2019 Kenya Population and Housing Census",
+      "classification": [
+        "population_statistics"
+      ],
+      "publication_date": "2019-11-04",
+      "url": "https://repository.knbs.or.ke/entities/publication/2695b688-8564-4610-9c0b-c50601411eeb",
+      "source_type": "primary",
+      "verification_status": "document_verified_restricted",
+      "licensing": "CC BY-NC-SA 4.0",
+      "commercial_use": "permission_required",
+      "notes": "2019 Census Volume II. Use as a research and verification reference only until commercial reuse permission is established."
+    },
+    {
+      "source_id": "SRC-006",
+      "authority": "State Department for Devolution",
+      "document": "Official County Information register",
+      "classification": [
+        "county_codes_2_digit"
+      ],
+      "publication_date": null,
+      "url": "https://devolution.go.ke/county-information",
+      "source_type": "government_register",
+      "verification_status": "document_content_verified",
+      "notes": "Lists county codes in two-digit format, including 01 for Mombasa and 47 for Nairobi. Preserve this code namespace separately."
+    },
+    {
+      "source_id": "SRC-007",
+      "authority": "Independent Electoral and Boundaries Commission",
+      "document": "Kenya Gazette, 27 March 2026, electoral registration records",
+      "classification": [
+        "county_codes_3_digit",
+        "constituency_codes",
+        "electoral_ward_codes"
+      ],
+      "publication_date": "2026-03-27",
+      "url": "https://www.iebc.or.ke/uploads/resources/e7qk2EzbkX.pdf",
+      "source_type": "primary",
+      "verification_status": "document_content_verified",
+      "notes": "Contains three-digit county codes, including 001 for Mombasa and 047 for Nairobi. Preserve the IEBC code namespace separately."
+    },
+    {
+      "source_id": "SRC-008",
+      "authority": "Government of Kenya",
+      "document": "Devolved Governments — Official County Register",
+      "classification": [
+        "county_codes_3_digit"
+      ],
+      "publication_date": null,
+      "url": "https://gok.kenya.go.ke/devolved-governments",
+      "source_type": "government_register",
+      "verification_status": "document_content_verified",
+      "notes": "Publishes county numbers in three-digit format, including 001 for Mombasa and 047 for Nairobi City. Independent cross-reference for the three-digit namespace."
+    }
+  ]
+}

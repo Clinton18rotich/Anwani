@@ -1,0 +1,7 @@
+backups/
+*.bak
+*.bak2
+*.dump
+__pycache__/
+*.pyc
+.venv/
