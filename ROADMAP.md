@@ -1,0 +1,149 @@
+# Anwani — Development Roadmap
+
+## Vision
+
+Build an independent, authoritative and commercially sustainable
+geographical data infrastructure for Kenya.
+
+Anwani will provide verified geographical reference data, spatial
+information, APIs and licensed datasets to developers, institutions,
+businesses and platforms.
+
+## Phase 1 — Identity and project foundations
+
+- [x] Establish independent geographical data project.
+- [x] Define Anwani as the public product identity.
+- [x] Establish repository documentation.
+- [x] Define geographical data integrity principles.
+- [x] Separate electoral, national-government and county-government
+      classification systems.
+- [ ] Establish final repository publication and licensing policy.
+
+## Phase 2 — Source registry and provenance
+
+- [x] Establish source registry.
+- [x] Record source identifiers and publication information.
+- [x] Define evidence and verification requirements.
+- [x] Establish documented data exceptions.
+- [ ] Complete source-by-source licensing and redistribution review.
+- [ ] Expand source coverage and verification.
+
+## Phase 3 — Geographical classification model
+
+- [x] Define distinct geographical classification systems.
+- [x] Establish administrative-unit relationships.
+- [x] Define cross-system relationship requirements.
+- [x] Establish stable internal identifiers.
+- [ ] Complete and validate the geographical classification model.
+- [ ] Expand historical and temporal relationship coverage.
+
+## Phase 4 — County reference data and codes
+
+- [x] Establish the 47 constitutional county records.
+- [x] Preserve constitutional county ordering.
+- [x] Establish stable county identifiers.
+- [x] Separate county identity from external code namespaces.
+- [x] Record county-code mappings with provisional status.
+- [ ] Independently verify every county-code mapping.
+- [ ] Establish formal reference-data release criteria.
+
+## Phase 5 — Documentary extraction and validation
+
+- [x] Register the 2026 IEBC Gazette source.
+- [x] Extract national electoral registration-centre records.
+- [x] Record extraction provenance and checksums.
+- [x] Complete national extraction validation.
+- [x] Document EXC-001 without silently correcting source records.
+- [ ] Resolve open exceptions through authoritative evidence.
+- [ ] Expand extraction coverage to other administrative sources.
+- [ ] Approve eligible records for master-data integration.
+
+## Phase 6 — Database integrity and migration infrastructure
+
+- [x] Establish PostgreSQL and PostGIS foundation.
+- [x] Establish database schemas for reference, spatial,
+      provenance, registry and audit data.
+- [x] Establish canonical initial migration.
+- [x] Implement migration execution and tracking infrastructure.
+- [x] Implement geographical membership evidence protections.
+- [x] Implement spatial integrity protections in the schema.
+- [ ] Complete migration and database integrity test coverage.
+- [ ] Validate the complete migration against a clean database.
+- [ ] Establish repeatable backup and recovery procedures.
+
+## Phase 7 — Spatial and boundary data
+
+- [x] Establish spatial feature and versioning foundations.
+- [ ] Identify authoritative boundary sources.
+- [ ] Review spatial data licensing and redistribution rights.
+- [ ] Acquire and validate approved boundary datasets.
+- [ ] Implement geometry quality and topology validation.
+- [ ] Establish boundary version history.
+- [ ] Link approved spatial features to geographical identities.
+
+## Phase 8 — Data quality and release management
+
+- [x] Establish source provenance requirements.
+- [x] Establish explicit verification statuses.
+- [x] Establish documented exception handling.
+- [ ] Build automated data-quality reporting.
+- [ ] Establish independent validation and review procedures.
+- [ ] Define dataset versioning and release conventions.
+- [ ] Establish reproducible data publication workflows.
+
+## Phase 9 — Anwani API and platform
+
+- [ ] Define API architecture and public data contracts.
+- [ ] Implement geographical lookup endpoints.
+- [ ] Implement administrative hierarchy queries.
+- [ ] Implement cross-classification relationships.
+- [ ] Implement spatial search and boundary queries.
+- [ ] Implement API authentication and access control.
+- [ ] Implement usage metering and subscription management.
+- [ ] Publish API documentation and developer examples.
+
+## Phase 10 — Commercialisation and licensing
+
+- [ ] Establish dataset-specific licensing policies.
+- [ ] Define commercial API access plans.
+- [ ] Define dataset licensing models.
+- [ ] Establish enterprise service offerings.
+- [ ] Establish customer support and service-level policies.
+- [ ] Review applicable legal and regulatory requirements.
+
+## Phase 11 — FarmDirect integration
+
+FarmDirect is the first planned internal customer.
+
+- [ ] Define the integration contract.
+- [ ] Map FarmDirect location requirements to Anwani identifiers.
+- [ ] Provide approved county and administrative reference data.
+- [ ] Integrate verified geographical lookup services.
+- [ ] Validate location consistency across FarmDirect modules.
+- [ ] Establish data update and version synchronization procedures.
+- [ ] Keep FarmDirect independent of Anwani's internal database schema.
+
+No unverified geographical records should be introduced into
+FarmDirect through this integration.
+
+## Phase 12 — External developers and enterprise adoption
+
+- [ ] Publish developer onboarding documentation.
+- [ ] Provide API keys and customer access management.
+- [ ] Establish developer support.
+- [ ] Onboard external platform integrations.
+- [ ] Establish enterprise data delivery workflows.
+- [ ] Monitor data quality, availability and commercial performance.
+
+---
+
+## Release principle
+
+A phase is not complete merely because its design or initial
+implementation exists.
+
+Completion requires appropriate implementation, validation,
+documentation and evidence.
+
+Verified geographical data must remain distinguishable from
+provisional, documentary, staged and unresolved records.

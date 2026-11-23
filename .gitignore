@@ -5,3 +5,9 @@ backups/
 __pycache__/
 *.pyc
 .venv/
+
+# Source documents: retain official source links and provenance metadata
+/sources/
+
+# Staged documentary extractions pending licensing and publication review
+/data/staging/

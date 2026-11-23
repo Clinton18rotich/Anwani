@@ -1,51 +1,196 @@
-# KenyaGeo
+# Anwani
+## Verified Kenyan Geographical Data Infrastructure
 
-Verified Kenyan Geographical Data Infrastructure
+Anwani is an independent geographical data infrastructure project
+for building, verifying, maintaining and delivering authoritative,
+structured geographical data about Kenya.
 
-## Purpose
-Build, verify, maintain and commercialize a structured geographical
-database and API covering Kenya's administrative and electoral systems.
+Its planned products and services include:
 
-## Product components
-1. Kenya Geography Database
-2. Kenya Geography API
-3. Enterprise geographical data services
+1. Kenya geographical reference database.
+2. Kenya geographical data API.
+3. Licensed geographical datasets.
+4. Enterprise geographical data services.
 
-## Independent geographical classifications
+The project was previously developed under the internal name KenyaGeo.
+Existing database identifiers and historical records may retain that
+name during the transition.
+
+## Mission
+
+Provide reliable, traceable and machine-readable geographical data
+for applications, institutions, businesses and developers.
+
+Anwani treats geographical identity, administrative classification,
+official codes, spatial boundaries and historical changes as distinct
+data concerns that must be supported by evidence.
+
+## Geographical classification systems
+
+Kenya has distinct geographical and administrative classification
+systems. Anwani models them separately rather than merging them into
+one assumed hierarchy.
 
 ### Electoral
 County → Constituency → Ward
 
-### National Government
+### National Government Administration
 County → Administrative Sub-county → Division
 → Location → Sub-location → Village
 
 ### County Government
 County → County Sub-county → Ward → Village Unit
 
-These classifications must remain distinct.
-Relationships must be supported by authoritative evidence.
+Relationships between classification systems must be explicitly
+represented and supported by authoritative evidence.
 
-## Data quality requirements
-- Stable internal identifiers
-- Official names and codes where available
-- Verified parent relationships
-- Source documentation and publication dates
-- Verification status
-- Historical boundary and version tracking
-- No invented geographical records
+## Data quality and integrity principles
+
+- Stable internal identifiers.
+- Official names and codes where available.
+- Evidence-backed geographical relationships.
+- Source documentation and publication dates.
+- Explicit verification status.
+- Provenance and audit history.
+- Historical and temporal version tracking.
+- Spatial boundary integrity.
+- No invented geographical records.
+- No silent correction of conflicting source records.
+
+Unverified or provisional records must never be represented as verified.
+
+## Current reference data status
+
+### Counties
+
+The 47 constitutional counties are represented in constitutional
+First Schedule order, with stable internal identifiers.
+
+Their constitutional identities are marked verified against SRC-001.
+
+### County codes
+
+County-code mappings are maintained separately from constitutional
+county identities.
+
+The current mappings remain provisional pending individual
+source-to-record verification.
+
+### Source and evidence management
+
+The project maintains a source register, evidence records and
+documented exceptions.
+
+A source being registered or its document being inspected does not
+automatically verify every geographical record extracted from it.
+
+## National IEBC Documentary Extraction — 2026
+
+### Source
+
+- Authority: Independent Electoral and Boundaries Commission (IEBC).
+- Document: Kenya Gazette Notice No. 4491.
+- Publication date: 27 March 2026.
+- Registered source: SRC-007.
+- Source verification: Document content verified.
+
+### National extraction
+
+- Counties: 47.
+- Constituencies: 290.
+- CAW code assignments: 1,450.
+- Registration-centre records: 30,619.
+- Record-bearing PDF pages: 234.
+
+### Quality assurance
+
+- Source PDF and text extraction checksums verified.
+- National extraction validation passed.
+- Independent CSV audit passed.
+- National manifest provenance audit passed.
+- Record identifiers are based on source PDF page and record position.
+- Original published names and codes are preserved.
+
+### Known exception: EXC-001
+
+IEBC assigns CAW code `0493` to both GATITU/MURUGURU and
+KAMAKWA/MUKARO in NYERI TOWN constituency.
+
+The 12 affected records are preserved and linked to the open exception.
+
+No automatic correction has been applied. Canonical identity remains
+unresolved pending authoritative clarification.
+
+### Limitations
+
+This is documentary extraction data, not verified geographical
+master data.
+
+Registration centres are not villages or settlements.
+CAW labels do not independently establish legal ward boundaries.
+No boundary geometry or coordinates have been derived.
+
+Master-data integration requires further verification and approval.
+
+## Provenance and source licensing
+
+Every source must be evaluated for authority, relevance, publication
+date, completeness, verification status and applicable licence.
+
+Source availability does not automatically grant redistribution
+or commercial-use rights.
+
+Datasets with restrictive or unclear licensing must remain subject
+to publication and commercial-use review.
 
 ## Commercial strategy
-Private data-management infrastructure, paid API access,
-dataset licensing and enterprise services.
 
-FarmDirect will be the first internal integration customer.
+Anwani is being developed as an independent commercial data
+infrastructure product.
+
+Planned models include:
+
+- Paid API access.
+- Dataset licensing.
+- Enterprise data services.
+- Custom geographical data integration.
+
+FarmDirect is the first planned internal integration customer.
+Anwani will remain independent and may serve other developers,
+platforms and institutions.
+
+## Public repository and data policy
+
+This repository is intended to make the project's engineering,
+architecture, standards, documentation and quality-assurance
+approach transparent.
+
+Repository visibility does not by itself grant permission to
+redistribute third-party source documents or datasets.
+
+Raw source documents, staged documentary extractions, credentials
+and restricted commercial datasets are excluded from routine
+public repository publication pending appropriate review.
+
+No open-source licence is currently granted unless a licence
+is explicitly added to this repository.
 
 ## Development policy
-All source datasets must be independently audited and validated
-before release or integration into FarmDirect.
 
-No existing FarmDirect files will be modified during development.
+- Source datasets must be independently audited and validated.
+- Verification status must be explicit.
+- Conflicting source records must be preserved and documented.
+- Master data must not be populated from assumptions.
+- FarmDirect integration must use approved Anwani data.
+- Anwani development must not modify existing FarmDirect files.
 
-## Initial release
-kenyageo-v1.0.0
+## Roadmap
+
+See [ROADMAP.md](ROADMAP.md) for the development plan.
+
+## Project identity
+
+Product: Anwani
+Former internal project name: KenyaGeo
+Domain: Kenyan geographical data infrastructure
+Initial internal integration customer: FarmDirect

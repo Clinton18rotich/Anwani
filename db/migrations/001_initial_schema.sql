@@ -13,16 +13,12 @@
 -- 3. Isolated database testing succeeds.
 -- 4. Explicit deployment approval is received.
 --
--- Original migration:
+-- Canonical baseline migration:
 -- db/migrations/001_initial_schema.sql
--- Preserved as a historical reference.
 --
 -- ============================================================
 
-BEGIN;
 
--- SCHEMA DEFINITIONS WILL FOLLOW.
--- MIGRATION TRACKING RECORD WILL BE INSERTED AT THE END.
 
 
 -- ============================================================
@@ -51,7 +47,12 @@ CREATE SCHEMA IF NOT EXISTS kg_audit;
 CREATE TABLE kg_audit.schema_migrations (
     migration_id VARCHAR(100) PRIMARY KEY,
     description TEXT NOT NULL,
-    applied_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+    checksum_sha256 VARCHAR(64) NOT NULL
+        CHECK (checksum_sha256 ~ '^[0-9a-f]{64}$'),
+    applied_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    execution_duration_ms BIGINT NOT NULL
+        CHECK (execution_duration_ms >= 0),
+    applied_by NAME NOT NULL DEFAULT CURRENT_USER
 );
 
 
@@ -2147,6 +2148,23 @@ BEGIN
             'A source supporting verified evidence for a verified official code cannot be downgraded';
     END IF;
 
+    -- A source supporting verified evidence for a verified
+    -- membership cannot be downgraded.
+    IF NEW.verification_status <> 'verified'
+       AND EXISTS (
+            SELECT 1
+            FROM kg_provenance.record_evidence e
+            JOIN kg_ref.unit_system_memberships m
+              ON e.record_type = 'unit_membership'
+             AND e.record_id = m.membership_id::TEXT
+            WHERE e.source_id = OLD.source_id
+              AND e.verification_status = 'verified'
+              AND m.verification_status = 'verified'
+       ) THEN
+        RAISE EXCEPTION
+            'A source supporting verified evidence for a verified membership cannot be downgraded';
+    END IF;
+
     RETURN NEW;
 END;
 $function$;
@@ -2264,6 +2282,17 @@ VALUES (
 )
 ON CONFLICT (record_type) DO NOTHING;
 
+-- Register geographical classification memberships as evidence targets.
+INSERT INTO kg_provenance.record_types (
+    record_type,
+    description
+)
+VALUES (
+    'unit_membership',
+    'Geographical classification membership'
+)
+ON CONFLICT (record_type) DO NOTHING;
+
 
 -- Validate polymorphic evidence references to official codes.
 CREATE OR REPLACE FUNCTION kg_provenance.validate_unit_code_evidence_target()
@@ -2271,20 +2300,32 @@ RETURNS TRIGGER
 LANGUAGE plpgsql
 AS $function$
 BEGIN
-    IF NEW.record_type = 'unit_code' THEN
+    IF NEW.record_type IN ('unit_code', 'unit_membership') THEN
 
         IF NEW.record_id !~ '^[1-9][0-9]*$' THEN
             RAISE EXCEPTION
-                'Official code evidence requires a canonical positive numeric record_id';
+                'Official code or membership evidence requires a canonical positive numeric record_id';
         END IF;
 
-        IF NOT EXISTS (
-            SELECT 1
-            FROM kg_registry.unit_codes c
-            WHERE c.code_id::TEXT = NEW.record_id
-        ) THEN
-            RAISE EXCEPTION
-                'Official code evidence references a nonexistent code assignment';
+        IF NEW.record_type = 'unit_code' THEN
+            IF NOT EXISTS (
+                SELECT 1
+                FROM kg_registry.unit_codes c
+                WHERE c.code_id::TEXT = NEW.record_id
+            ) THEN
+                RAISE EXCEPTION
+                    'Evidence references a nonexistent official code assignment';
+            END IF;
+
+        ELSIF NEW.record_type = 'unit_membership' THEN
+            IF NOT EXISTS (
+                SELECT 1
+                FROM kg_ref.unit_system_memberships m
+                WHERE m.membership_id::TEXT = NEW.record_id
+            ) THEN
+                RAISE EXCEPTION
+                    'Evidence references a nonexistent geographical membership';
+            END IF;
         END IF;
     END IF;
 
@@ -2305,6 +2346,7 @@ RETURNS TRIGGER
 LANGUAGE plpgsql
 AS $function$
 BEGIN
+    -- Documentary evidence identity is immutable after creation.
     IF NEW.source_id IS DISTINCT FROM OLD.source_id
        OR NEW.record_type IS DISTINCT FROM OLD.record_type
        OR NEW.record_id IS DISTINCT FROM OLD.record_id THEN
@@ -2327,6 +2369,21 @@ BEGIN
             'Verified evidence supporting a verified official code cannot be downgraded';
     END IF;
 
+    -- Verified evidence supporting a verified membership
+    -- cannot be downgraded.
+    IF OLD.record_type = 'unit_membership'
+       AND OLD.verification_status = 'verified'
+       AND NEW.verification_status <> 'verified'
+       AND EXISTS (
+            SELECT 1
+            FROM kg_ref.unit_system_memberships m
+            WHERE m.membership_id::TEXT = OLD.record_id
+              AND m.verification_status = 'verified'
+       ) THEN
+        RAISE EXCEPTION
+            'Verified evidence supporting a verified membership cannot be downgraded';
+    END IF;
+
     RETURN NEW;
 END;
 $function$;
@@ -2344,6 +2401,8 @@ RETURNS TRIGGER
 LANGUAGE plpgsql
 AS $function$
 BEGIN
+    -- Verified evidence supporting a verified official code
+    -- cannot be deleted.
     IF OLD.record_type = 'unit_code'
        AND OLD.verification_status = 'verified'
        AND EXISTS (
@@ -2354,6 +2413,20 @@ BEGIN
        ) THEN
         RAISE EXCEPTION
             'Verified evidence supporting a verified official code cannot be deleted';
+    END IF;
+
+    -- Verified evidence supporting a verified membership
+    -- cannot be deleted.
+    IF OLD.record_type = 'unit_membership'
+       AND OLD.verification_status = 'verified'
+       AND EXISTS (
+            SELECT 1
+            FROM kg_ref.unit_system_memberships m
+            WHERE m.membership_id::TEXT = OLD.record_id
+              AND m.verification_status = 'verified'
+       ) THEN
+        RAISE EXCEPTION
+            'Verified evidence supporting a verified membership cannot be deleted';
     END IF;
 
     RETURN OLD;
@@ -2428,4 +2501,757 @@ BEFORE INSERT OR UPDATE
 ON kg_registry.unit_codes
 FOR EACH ROW
 EXECUTE FUNCTION kg_registry.validate_unit_code_verification();
+
+
+-- ============================================================
+-- D3E: VERIFIED MEMBERSHIP DEPENDENCY PROTECTION
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION kg_ref.protect_verified_membership_code_dependencies()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $function$
+BEGIN
+    -- A verified membership cannot be downgraded while
+    -- verified official code assignments depend on it.
+    IF OLD.verification_status = 'verified'
+       AND NEW.verification_status <> 'verified'
+       AND EXISTS (
+            SELECT 1
+            FROM kg_registry.unit_codes c
+            WHERE c.membership_id = OLD.membership_id
+              AND c.verification_status = 'verified'
+       ) THEN
+        RAISE EXCEPTION
+            'A membership supporting verified official code assignments cannot be downgraded';
+    END IF;
+
+    RETURN NEW;
+END;
+$function$;
+
+CREATE TRIGGER trg_protect_verified_membership_code_dependencies
+BEFORE UPDATE OF verification_status
+ON kg_ref.unit_system_memberships
+FOR EACH ROW
+WHEN (OLD.verification_status IS DISTINCT FROM NEW.verification_status)
+EXECUTE FUNCTION kg_ref.protect_verified_membership_code_dependencies();
+
+
+-- ============================================================
+-- D3F: GEOGRAPHICAL MEMBERSHIP VERIFICATION CHAIN
+-- ============================================================
+
+CREATE OR REPLACE FUNCTION kg_ref.validate_membership_verification()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $function$
+BEGIN
+    -- A verified membership requires at least one verified
+    -- documentary evidence record backed by a verified source.
+    IF NEW.verification_status = 'verified' THEN
+
+        IF NOT EXISTS (
+            SELECT 1
+            FROM kg_provenance.record_evidence e
+            JOIN kg_provenance.sources s
+                ON s.source_id = e.source_id
+            WHERE e.record_type = 'unit_membership'
+              AND e.record_id = NEW.membership_id::TEXT
+              AND e.verification_status = 'verified'
+              AND s.verification_status = 'verified'
+        ) THEN
+            RAISE EXCEPTION
+                'A verified membership requires verified evidence backed by a verified documentary source';
+        END IF;
+    END IF;
+
+    RETURN NEW;
+END;
+$function$;
+
+CREATE TRIGGER trg_validate_membership_verification
+BEFORE INSERT OR UPDATE
+ON kg_ref.unit_system_memberships
+FOR EACH ROW
+EXECUTE FUNCTION kg_ref.validate_membership_verification();
+
+-- Serialize membership inserts with other verification-chain changes.
+CREATE TRIGGER trg_lock_membership_insert_verification_chain
+BEFORE INSERT
+ON kg_ref.unit_system_memberships
+FOR EACH STATEMENT
+EXECUTE FUNCTION kg_audit.acquire_verification_chain_lock();
+
+
+-- ============================================================
+-- GROUP S1: SPATIAL FEATURE IDENTITY AND TEMPORAL INTEGRITY
+-- ============================================================
+
+-- Preserve permanent feature identity and ensure that feature
+-- periods remain within their parent entity and geometry versions.
+
+CREATE OR REPLACE FUNCTION kg_spatial.validate_feature_integrity()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $function$
+DECLARE
+    v_unit_valid_from DATE;
+    v_unit_valid_to DATE;
+BEGIN
+    -- Permanent feature identity cannot be rewritten.
+    IF TG_OP = 'UPDATE' THEN
+        IF NEW.feature_id IS DISTINCT FROM OLD.feature_id
+           OR NEW.unit_id IS DISTINCT FROM OLD.unit_id
+           OR NEW.feature_type_id IS DISTINCT FROM OLD.feature_type_id THEN
+            RAISE EXCEPTION
+                'Spatial feature identity is immutable; create a new feature for corrections';
+        END IF;
+    END IF;
+
+    -- Features without an administrative-unit association
+    -- are permitted and have no parent-unit date constraint.
+    IF NEW.unit_id IS NOT NULL THEN
+
+        -- Serialize feature changes with parent entity changes.
+        SELECT valid_from, valid_to
+        INTO v_unit_valid_from, v_unit_valid_to
+        FROM kg_ref.administrative_units
+        WHERE unit_id = NEW.unit_id
+        FOR UPDATE;
+
+        IF NOT FOUND THEN
+            RAISE EXCEPTION
+                'Administrative unit % does not exist',
+                NEW.unit_id;
+        END IF;
+
+        PERFORM kg_audit.lock_resource(
+            'administrative_unit',
+            NEW.unit_id
+        );
+
+        IF v_unit_valid_from IS NOT NULL
+           AND (
+               NEW.valid_from IS NULL
+               OR NEW.valid_from < v_unit_valid_from
+           ) THEN
+            RAISE EXCEPTION
+                'Spatial feature cannot begin before its administrative unit exists';
+        END IF;
+
+        IF v_unit_valid_to IS NOT NULL
+           AND (
+               NEW.valid_to IS NULL
+               OR NEW.valid_to > v_unit_valid_to
+           ) THEN
+            RAISE EXCEPTION
+                'Spatial feature cannot continue beyond its administrative unit existence period';
+        END IF;
+    END IF;
+
+    -- A feature's existence period cannot be changed in a way
+    -- that invalidates any existing geometry-version period.
+    IF TG_OP = 'UPDATE'
+       AND (
+           NEW.valid_from IS DISTINCT FROM OLD.valid_from
+           OR NEW.valid_to IS DISTINCT FROM OLD.valid_to
+       )
+       AND EXISTS (
+           SELECT 1
+           FROM kg_spatial.feature_versions fv
+           WHERE fv.feature_id = OLD.feature_id
+             AND (
+                 (
+                     NEW.valid_from IS NOT NULL
+                     AND (
+                         fv.valid_from IS NULL
+                         OR fv.valid_from < NEW.valid_from
+                     )
+                 )
+                 OR
+                 (
+                     NEW.valid_to IS NOT NULL
+                     AND (
+                         fv.valid_to IS NULL
+                         OR fv.valid_to > NEW.valid_to
+                     )
+                 )
+             )
+       ) THEN
+        RAISE EXCEPTION
+            'Feature validity change would invalidate an existing geometry version';
+    END IF;
+
+    RETURN NEW;
+END;
+$function$;
+
+CREATE TRIGGER trg_validate_feature_integrity
+BEFORE INSERT OR UPDATE
+ON kg_spatial.features
+FOR EACH ROW
+EXECUTE FUNCTION kg_spatial.validate_feature_integrity();
+
+
+-- ============================================================
+-- GROUP S2: SPATIAL GEOMETRY AND VERSION INTEGRITY
+-- ============================================================
+
+-- Keep declared feature geometry types consistent with all
+-- stored geometry versions, including concurrent insertions.
+
+CREATE OR REPLACE FUNCTION kg_spatial.validate_feature_type_geometry_type()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $function$
+BEGIN
+    IF NEW.feature_type_id IS DISTINCT FROM OLD.feature_type_id THEN
+        RAISE EXCEPTION
+            'Spatial feature type identity is immutable';
+    END IF;
+
+    IF NEW.expected_geometry_type IS DISTINCT FROM OLD.expected_geometry_type
+       AND NEW.expected_geometry_type <> 'GEOMETRY'
+       AND EXISTS (
+           SELECT 1
+           FROM kg_spatial.features f
+           JOIN kg_spatial.feature_versions fv
+             ON fv.feature_id = f.feature_id
+           WHERE f.feature_type_id = OLD.feature_type_id
+             AND GeometryType(fv.geom) <> NEW.expected_geometry_type
+       ) THEN
+        RAISE EXCEPTION
+            'Expected geometry type change would invalidate existing spatial feature versions';
+    END IF;
+
+    RETURN NEW;
+END;
+$function$;
+
+CREATE TRIGGER trg_validate_feature_type_geometry_type
+BEFORE UPDATE
+ON kg_spatial.feature_types
+FOR EACH ROW
+EXECUTE FUNCTION kg_spatial.validate_feature_type_geometry_type();
+
+
+-- Validate geometry versions against their permanent parent feature,
+-- declared geometry type, and historical validity period.
+
+CREATE OR REPLACE FUNCTION kg_spatial.validate_feature_version_integrity()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $function$
+DECLARE
+    v_feature_valid_from DATE;
+    v_feature_valid_to DATE;
+    v_feature_type_id VARCHAR(50);
+    v_expected_geometry_type VARCHAR(40);
+BEGIN
+    IF TG_OP = 'UPDATE' THEN
+
+        -- Geometry-version identity and historical geometry are immutable.
+        IF NEW.feature_version_id IS DISTINCT FROM OLD.feature_version_id
+           OR NEW.feature_id IS DISTINCT FROM OLD.feature_id
+           OR ST_AsEWKB(NEW.geom, 'NDR') IS DISTINCT FROM ST_AsEWKB(OLD.geom, 'NDR')
+           OR NEW.source_id IS DISTINCT FROM OLD.source_id
+           OR NEW.valid_from IS DISTINCT FROM OLD.valid_from
+           OR NEW.recorded_at IS DISTINCT FROM OLD.recorded_at THEN
+            RAISE EXCEPTION
+                'Geometry-version identity, geometry, source, start date and recording time are immutable';
+        END IF;
+
+        -- An open period may be closed once. A closed period
+        -- cannot subsequently be changed or reopened.
+        IF OLD.valid_to IS NOT NULL
+           AND NEW.valid_to IS DISTINCT FROM OLD.valid_to THEN
+            RAISE EXCEPTION
+                'A closed geometry-version period cannot be changed or reopened';
+        END IF;
+    END IF;
+
+    -- Serialize version changes with parent feature changes.
+    SELECT f.valid_from, f.valid_to, f.feature_type_id
+    INTO
+        v_feature_valid_from,
+        v_feature_valid_to,
+        v_feature_type_id
+    FROM kg_spatial.features f
+    WHERE f.feature_id = NEW.feature_id
+    FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION
+            'Parent spatial feature % does not exist',
+            NEW.feature_id;
+    END IF;
+
+    PERFORM kg_audit.lock_resource(
+        'spatial_feature',
+        NEW.feature_id
+    );
+
+    -- Lock the controlled vocabulary row against concurrent
+    -- changes to its declared geometry type.
+    SELECT expected_geometry_type
+    INTO v_expected_geometry_type
+    FROM kg_spatial.feature_types
+    WHERE feature_type_id = v_feature_type_id
+    FOR SHARE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION
+            'Feature type % does not exist',
+            v_feature_type_id;
+    END IF;
+
+    -- A geometry version must remain within its parent's
+    -- defined existence period.
+    IF v_feature_valid_from IS NOT NULL
+       AND (
+           NEW.valid_from IS NULL
+           OR NEW.valid_from < v_feature_valid_from
+       ) THEN
+        RAISE EXCEPTION
+            'Geometry version cannot begin before its parent feature exists';
+    END IF;
+
+    IF v_feature_valid_to IS NOT NULL
+       AND (
+           NEW.valid_to IS NULL
+           OR NEW.valid_to > v_feature_valid_to
+       ) THEN
+        RAISE EXCEPTION
+            'Geometry version cannot continue beyond its parent feature existence period';
+    END IF;
+
+    -- Explicit spatial reference and geometry validation.
+    IF ST_SRID(NEW.geom) <> 4326 THEN
+        RAISE EXCEPTION
+            'Spatial geometry must use SRID 4326';
+    END IF;
+
+    IF ST_IsEmpty(NEW.geom) THEN
+        RAISE EXCEPTION
+            'Spatial geometry cannot be empty';
+    END IF;
+
+    IF NOT ST_IsValid(NEW.geom) THEN
+        RAISE EXCEPTION
+            'Spatial geometry must be topologically valid';
+    END IF;
+
+    -- GEOMETRY accepts any supported geometry type.
+    -- Other declarations require an exact geometry-type match.
+    IF v_expected_geometry_type <> 'GEOMETRY'
+       AND GeometryType(NEW.geom) <> v_expected_geometry_type THEN
+        RAISE EXCEPTION
+            'Geometry type % does not match declared feature type %',
+            GeometryType(NEW.geom),
+            v_expected_geometry_type;
+    END IF;
+
+    RETURN NEW;
+END;
+$function$;
+
+CREATE TRIGGER trg_validate_feature_version_integrity
+BEFORE INSERT OR UPDATE
+ON kg_spatial.feature_versions
+FOR EACH ROW
+EXECUTE FUNCTION kg_spatial.validate_feature_version_integrity();
+
+-- ============================================================
+-- GROUP S3: SPATIAL PROVENANCE AND VERIFICATION CHAIN
+-- ============================================================
+
+-- Register spatial records as valid documentary-evidence targets.
+INSERT INTO kg_provenance.record_types (
+    record_type,
+    description
+)
+VALUES
+    (
+        'spatial_feature',
+        'Spatial feature identity and existence record'
+    ),
+    (
+        'spatial_feature_version',
+        'Versioned spatial geometry representation'
+    )
+ON CONFLICT (record_type) DO NOTHING;
+
+
+-- Validate documentary evidence references to spatial records.
+CREATE OR REPLACE FUNCTION kg_provenance.validate_spatial_evidence_target()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $function$
+BEGIN
+    IF NEW.record_type = 'spatial_feature' THEN
+
+        IF NOT EXISTS (
+            SELECT 1
+            FROM kg_spatial.features f
+            WHERE f.feature_id = NEW.record_id
+        ) THEN
+            RAISE EXCEPTION
+                'Evidence references a nonexistent spatial feature';
+        END IF;
+
+    ELSIF NEW.record_type = 'spatial_feature_version' THEN
+
+        IF NEW.record_id !~ '^[1-9][0-9]*$' THEN
+            RAISE EXCEPTION
+                'Spatial feature-version evidence requires a canonical positive numeric record_id';
+        END IF;
+
+        IF NOT EXISTS (
+            SELECT 1
+            FROM kg_spatial.feature_versions fv
+            WHERE fv.feature_version_id::TEXT = NEW.record_id
+        ) THEN
+            RAISE EXCEPTION
+                'Evidence references a nonexistent spatial feature version';
+        END IF;
+
+    END IF;
+
+    RETURN NEW;
+END;
+$function$;
+
+CREATE TRIGGER trg_validate_spatial_evidence_target
+BEFORE INSERT OR UPDATE
+ON kg_provenance.record_evidence
+FOR EACH ROW
+EXECUTE FUNCTION kg_provenance.validate_spatial_evidence_target();
+
+
+-- A spatial feature requires direct documentary evidence and
+-- at least one independently verified geometry version.
+CREATE OR REPLACE FUNCTION kg_spatial.validate_feature_verification()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $function$
+BEGIN
+    IF NEW.verification_status = 'verified' THEN
+
+        IF NOT EXISTS (
+            SELECT 1
+            FROM kg_provenance.record_evidence e
+            JOIN kg_provenance.sources s
+                ON s.source_id = e.source_id
+            WHERE e.record_type = 'spatial_feature'
+              AND e.record_id = NEW.feature_id
+              AND e.verification_status = 'verified'
+              AND s.verification_status = 'verified'
+        ) THEN
+            RAISE EXCEPTION
+                'A verified spatial feature requires verified documentary evidence backed by a verified source';
+        END IF;
+
+        IF NOT EXISTS (
+            SELECT 1
+            FROM kg_spatial.feature_versions fv
+            WHERE fv.feature_id = NEW.feature_id
+              AND fv.verification_status = 'verified'
+        ) THEN
+            RAISE EXCEPTION
+                'A verified spatial feature requires at least one independently verified geometry version';
+        END IF;
+
+    END IF;
+
+    RETURN NEW;
+END;
+$function$;
+
+CREATE TRIGGER trg_validate_feature_verification
+BEFORE INSERT OR UPDATE
+ON kg_spatial.features
+FOR EACH ROW
+EXECUTE FUNCTION kg_spatial.validate_feature_verification();
+
+
+-- A verified geometry version requires its own verified
+-- geometry source and independently verified documentary evidence.
+CREATE OR REPLACE FUNCTION kg_spatial.validate_feature_version_verification()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $function$
+DECLARE
+    v_source_status VARCHAR(20);
+BEGIN
+    IF NEW.verification_status = 'verified' THEN
+
+        IF NEW.source_id IS NULL THEN
+            RAISE EXCEPTION
+                'A verified geometry version requires a documentary geometry source';
+        END IF;
+
+        SELECT s.verification_status
+        INTO v_source_status
+        FROM kg_provenance.sources s
+        WHERE s.source_id = NEW.source_id;
+
+        IF NOT FOUND OR v_source_status <> 'verified' THEN
+            RAISE EXCEPTION
+                'A verified geometry version requires a verified geometry source';
+        END IF;
+
+        IF NOT EXISTS (
+            SELECT 1
+            FROM kg_provenance.record_evidence e
+            JOIN kg_provenance.sources s
+                ON s.source_id = e.source_id
+            WHERE e.record_type = 'spatial_feature_version'
+              AND e.record_id = NEW.feature_version_id::TEXT
+              AND e.verification_status = 'verified'
+              AND s.verification_status = 'verified'
+        ) THEN
+            RAISE EXCEPTION
+                'A verified geometry version requires verified documentary evidence backed by a verified source';
+        END IF;
+
+    END IF;
+
+    RETURN NEW;
+END;
+$function$;
+
+CREATE TRIGGER trg_validate_feature_version_verification
+BEFORE INSERT OR UPDATE
+ON kg_spatial.feature_versions
+FOR EACH ROW
+EXECUTE FUNCTION kg_spatial.validate_feature_version_verification();
+
+
+-- A verified geometry version cannot be downgraded while its
+-- parent feature remains verified. Downgrade the feature first.
+CREATE OR REPLACE FUNCTION kg_spatial.protect_verified_feature_version_dependency()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $function$
+BEGIN
+    IF OLD.verification_status = 'verified'
+       AND NEW.verification_status <> 'verified'
+       AND EXISTS (
+            SELECT 1
+            FROM kg_spatial.features f
+            WHERE f.feature_id = OLD.feature_id
+              AND f.verification_status = 'verified'
+       ) THEN
+        RAISE EXCEPTION
+            'A geometry version supporting a verified spatial feature cannot be downgraded before its parent feature';
+    END IF;
+
+    RETURN NEW;
+END;
+$function$;
+
+CREATE TRIGGER trg_protect_verified_feature_version_dependency
+BEFORE UPDATE OF verification_status
+ON kg_spatial.feature_versions
+FOR EACH ROW
+WHEN (OLD.verification_status IS DISTINCT FROM NEW.verification_status)
+EXECUTE FUNCTION kg_spatial.protect_verified_feature_version_dependency();
+
+
+-- Protect documentary sources directly assigned to verified
+-- geometry versions and sources backing verified spatial evidence.
+CREATE OR REPLACE FUNCTION kg_provenance.protect_verified_spatial_source_dependencies()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $function$
+BEGIN
+    IF NEW.verification_status <> 'verified' THEN
+
+        IF EXISTS (
+            SELECT 1
+            FROM kg_spatial.feature_versions fv
+            WHERE fv.source_id = OLD.source_id
+              AND fv.verification_status = 'verified'
+        ) THEN
+            RAISE EXCEPTION
+                'A source directly assigned to a verified geometry version cannot be downgraded';
+        END IF;
+
+        IF EXISTS (
+            SELECT 1
+            FROM kg_provenance.record_evidence e
+            JOIN kg_spatial.features f
+                ON e.record_type = 'spatial_feature'
+               AND e.record_id = f.feature_id
+            WHERE e.source_id = OLD.source_id
+              AND e.verification_status = 'verified'
+              AND f.verification_status = 'verified'
+        ) THEN
+            RAISE EXCEPTION
+                'A source supporting verified spatial-feature evidence cannot be downgraded';
+        END IF;
+
+        IF EXISTS (
+            SELECT 1
+            FROM kg_provenance.record_evidence e
+            JOIN kg_spatial.feature_versions fv
+                ON e.record_type = 'spatial_feature_version'
+               AND e.record_id = fv.feature_version_id::TEXT
+            WHERE e.source_id = OLD.source_id
+              AND e.verification_status = 'verified'
+              AND fv.verification_status = 'verified'
+        ) THEN
+            RAISE EXCEPTION
+                'A source supporting verified geometry-version evidence cannot be downgraded';
+        END IF;
+
+    END IF;
+
+    RETURN NEW;
+END;
+$function$;
+
+CREATE TRIGGER trg_protect_verified_spatial_source_dependencies
+BEFORE UPDATE OF verification_status
+ON kg_provenance.sources
+FOR EACH ROW
+WHEN (OLD.verification_status IS DISTINCT FROM NEW.verification_status)
+EXECUTE FUNCTION kg_provenance.protect_verified_spatial_source_dependencies();
+
+
+-- Verified spatial evidence cannot be downgraded while its
+-- corresponding feature or geometry version remains verified.
+CREATE OR REPLACE FUNCTION kg_provenance.protect_verified_spatial_evidence_downgrade()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $function$
+BEGIN
+    IF OLD.verification_status = 'verified'
+       AND NEW.verification_status <> 'verified' THEN
+
+        IF OLD.record_type = 'spatial_feature'
+           AND EXISTS (
+                SELECT 1
+                FROM kg_spatial.features f
+                WHERE f.feature_id = OLD.record_id
+                  AND f.verification_status = 'verified'
+           ) THEN
+            RAISE EXCEPTION
+                'Verified evidence supporting a verified spatial feature cannot be downgraded';
+        END IF;
+
+        IF OLD.record_type = 'spatial_feature_version'
+           AND EXISTS (
+                SELECT 1
+                FROM kg_spatial.feature_versions fv
+                WHERE fv.feature_version_id::TEXT = OLD.record_id
+                  AND fv.verification_status = 'verified'
+           ) THEN
+            RAISE EXCEPTION
+                'Verified evidence supporting a verified geometry version cannot be downgraded';
+        END IF;
+
+    END IF;
+
+    RETURN NEW;
+END;
+$function$;
+
+CREATE TRIGGER trg_protect_verified_spatial_evidence_downgrade
+BEFORE UPDATE OF verification_status
+ON kg_provenance.record_evidence
+FOR EACH ROW
+WHEN (OLD.verification_status IS DISTINCT FROM NEW.verification_status)
+EXECUTE FUNCTION kg_provenance.protect_verified_spatial_evidence_downgrade();
+
+
+-- Verified spatial evidence cannot be deleted while its
+-- corresponding spatial record remains verified.
+CREATE OR REPLACE FUNCTION kg_provenance.protect_verified_spatial_evidence_deletion()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $function$
+BEGIN
+    IF OLD.verification_status = 'verified' THEN
+
+        IF OLD.record_type = 'spatial_feature'
+           AND EXISTS (
+                SELECT 1
+                FROM kg_spatial.features f
+                WHERE f.feature_id = OLD.record_id
+                  AND f.verification_status = 'verified'
+           ) THEN
+            RAISE EXCEPTION
+                'Verified evidence supporting a verified spatial feature cannot be deleted';
+        END IF;
+
+        IF OLD.record_type = 'spatial_feature_version'
+           AND EXISTS (
+                SELECT 1
+                FROM kg_spatial.feature_versions fv
+                WHERE fv.feature_version_id::TEXT = OLD.record_id
+                  AND fv.verification_status = 'verified'
+           ) THEN
+            RAISE EXCEPTION
+                'Verified evidence supporting a verified geometry version cannot be deleted';
+        END IF;
+
+    END IF;
+
+    RETURN OLD;
+END;
+$function$;
+
+CREATE TRIGGER trg_protect_verified_spatial_evidence_deletion
+BEFORE DELETE
+ON kg_provenance.record_evidence
+FOR EACH ROW
+EXECUTE FUNCTION kg_provenance.protect_verified_spatial_evidence_deletion();
+
+
+-- Serialize spatial verification-chain changes with documentary
+-- evidence, source and other existing verification dependencies.
+CREATE TRIGGER trg_lock_spatial_feature_verification_chain
+BEFORE INSERT OR UPDATE OR DELETE
+ON kg_spatial.features
+FOR EACH STATEMENT
+EXECUTE FUNCTION kg_audit.acquire_verification_chain_lock();
+
+CREATE TRIGGER trg_lock_spatial_feature_version_verification_chain
+BEFORE INSERT OR UPDATE OR DELETE
+ON kg_spatial.feature_versions
+FOR EACH STATEMENT
+EXECUTE FUNCTION kg_audit.acquire_verification_chain_lock();
+
+-- ============================================================
+-- GROUP S4A: PERMANENT SPATIAL RECORD DELETION PROTECTION
+-- ============================================================
+
+-- Spatial feature identities and historical geometry versions
+-- are permanent records. Corrections must not erase their history.
+
+CREATE TRIGGER trg_protect_spatial_feature_deletion
+BEFORE DELETE
+ON kg_spatial.features
+FOR EACH ROW
+EXECUTE FUNCTION kg_audit.reject_protected_record_deletion();
+
+CREATE TRIGGER trg_protect_spatial_feature_truncate
+BEFORE TRUNCATE
+ON kg_spatial.features
+FOR EACH STATEMENT
+EXECUTE FUNCTION kg_audit.reject_protected_record_deletion();
+
+CREATE TRIGGER trg_protect_spatial_feature_version_deletion
+BEFORE DELETE
+ON kg_spatial.feature_versions
+FOR EACH ROW
+EXECUTE FUNCTION kg_audit.reject_protected_record_deletion();
+
+CREATE TRIGGER trg_protect_spatial_feature_version_truncate
+BEFORE TRUNCATE
+ON kg_spatial.feature_versions
+FOR EACH STATEMENT
+EXECUTE FUNCTION kg_audit.reject_protected_record_deletion();
 

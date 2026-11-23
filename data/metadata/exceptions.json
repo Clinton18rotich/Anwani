@@ -1,0 +1,75 @@
+{
+  "register_version": "1.0",
+  "dataset": "KenyaGeo",
+  "description": "Register of source, extraction, identity and geographic data-quality exceptions.",
+  "policy": {
+    "preserve_source_values": true,
+    "no_silent_corrections": true,
+    "canonical_resolution_requires_authoritative_evidence": true
+  },
+  "exceptions": [
+    {
+      "exception_id": "EXC-001",
+      "status": "open",
+      "category": "conflicting_official_code_assignment",
+      "severity": "high",
+      "scope": {
+        "county_code": "019",
+        "county_name": "NYERI",
+        "constituency_code": "099",
+        "constituency_name": "NYERI TOWN",
+        "caw_code": "0493"
+      },
+      "published_identities": [
+        {
+          "caw_name": "GATITU/MURUGURU",
+          "registration_centre_codes_observed": [
+            "001",
+            "002",
+            "003",
+            "004",
+            "005",
+            "006",
+            "007",
+            "008",
+            "009",
+            "010",
+            "011"
+          ]
+        },
+        {
+          "caw_name": "KAMAKWA/MUKARO",
+          "registration_centre_codes_observed": [
+            "001"
+          ]
+        }
+      ],
+      "evidence": {
+        "source_id": "SRC-007",
+        "source_document": "IEBC Gazette Notice No. 4491, 27 March 2026",
+        "original_pdf": "sources/iebc/IEBC_Gazette_Notice_4491_2026-03-27.pdf",
+        "pdf_page": 92,
+        "printed_gazette_page": 1534,
+        "observation": "The original Gazette prints CAW code 0493 against both GATITU/MURUGURU and KAMAKWA/MUKARO within constituency 099 NYERI TOWN."
+      },
+      "impact": [
+        "CAW code alone does not uniquely identify the published CAW identity in this case.",
+        "Registration-centre code 001 occurs under both published names with the same county, constituency and CAW code.",
+        "A composite key using only county, constituency, CAW code and registration-centre code is not unique."
+      ],
+      "handling": {
+        "source_values_preserved": true,
+        "automatic_code_correction": false,
+        "canonical_identity_status": "unresolved",
+        "master_data_integration": "blocked_pending_authoritative_resolution"
+      },
+      "resolution": {
+        "resolved": false,
+        "resolution_evidence": null,
+        "resolution_decision": null,
+        "resolved_by": null,
+        "resolved_date": null
+      }
+    }
+  ]
+}
