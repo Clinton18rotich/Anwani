@@ -124,9 +124,9 @@ Water infrastructure shall be linked to the agricultural operations and plots it
 
 The architecture must allow new activity types without redesigning the shared geographical foundation.
 
-## 4. Shared KenyaGeo geography service
+## 4. Shared Anwani geography and location services
 
-KenyaGeo shall provide the geographical reference layer used by authorised client platforms.
+Anwani shall grow beyond a static geographical reference database into an independent, reusable location-services platform for authorised client applications, institutions and developers. It shall provide both authoritative reference data and practical location resolution and search services through documented APIs.
 
 The service shall support:
 
@@ -142,6 +142,12 @@ The service shall support:
 10. Historical administrative geography.
 11. Source attribution and verification status.
 12. Manual location resolution where official data is incomplete.
+13. Forward geocoding of structured and free-text addresses/place descriptions, with confidence, candidate matches and provenance.
+14. Reverse geocoding of coordinates into candidate place and administrative descriptions, with precision limitations clearly stated.
+15. Place search, suggestions and autocomplete.
+16. Privacy-aware nearby/proximity search and distance calculations.
+17. Search of approved points of interest and facilities where source and licensing permit.
+18. Routing, road-network distance and travel-time estimates as a later, separately validated capability.
 
 Electoral, national government and county government classifications must remain separate.
 
@@ -270,13 +276,17 @@ KenyaGeo supplies geography; it does not determine legal ownership.
 
 ## 12. API integration requirements
 
-The future KenyaGeo API should support:
+The future Anwani API should support:
 
 - Administrative unit lookup.
 - Administrative hierarchy lookup.
 - Coordinate validation.
 - Point-to-administrative-area resolution.
 - Boundary retrieval where licensed and available.
+- Forward and reverse geocoding with confidence and provenance.
+- Place/address search, suggestions and autocomplete.
+- Privacy-aware nearby/proximity search and distance calculations.
+- Approved points-of-interest and facility discovery.
 - Location search and matching.
 - Historical geography lookup.
 - Source and verification metadata retrieval.
