@@ -91,16 +91,23 @@ businesses and platforms.
 - [ ] Define dataset versioning and release conventions.
 - [ ] Establish reproducible data publication workflows.
 
-## Phase 9 — Anwani API and platform
+## Phase 9 — Anwani API and location services
 
-- [ ] Define API architecture and public data contracts.
-- [ ] Implement geographical lookup endpoints.
-- [ ] Implement administrative hierarchy queries.
-- [ ] Implement cross-classification relationships.
-- [ ] Implement spatial search and boundary queries.
-- [ ] Implement API authentication and access control.
-- [ ] Implement usage metering and subscription management.
-- [ ] Publish API documentation and developer examples.
+- [ ] Define versioned API architecture, public data contracts and service-level objectives.
+- [ ] Implement geographical and administrative-unit lookup endpoints.
+- [ ] Implement geocoding: resolve a structured or free-text address/place description into a location, with confidence and provenance.
+- [ ] Implement reverse geocoding: resolve coordinates into candidate place and administrative descriptions, without overstating precision.
+- [ ] Implement place search, suggestions and autocomplete.
+- [ ] Implement administrative hierarchy and cross-classification queries.
+- [ ] Implement point-in-area resolution and spatial boundary queries where verified geometry is available.
+- [ ] Implement privacy-aware proximity search and distance calculations.
+- [ ] Establish a searchable place/facility index with source, freshness and verification metadata.
+- [ ] Evaluate routing, road-network distance and travel-time estimates as a later service, using appropriately licensed and validated network data.
+- [ ] Implement API authentication, scoped access, rate limits and abuse protection.
+- [ ] Implement usage metering, subscription management and fair-use controls.
+- [ ] Publish API documentation, SDK/examples and service status information.
+
+**Exit criteria:** Core lookup, geocoding, reverse-geocoding, search and spatial services are validated, documented and securely consumable by independent clients. Routing remains a separately gated capability until its data quality and licensing are established.
 
 ## Phase 10 — Commercialisation and licensing
 
