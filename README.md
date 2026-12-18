@@ -7,10 +7,13 @@ structured geographical data about Kenya.
 
 Its planned products and services include:
 
-1. Kenya geographical reference database.
-2. Kenya geographical data API.
-3. Licensed geographical datasets.
-4. Enterprise geographical data services.
+1. Kenya geographical reference database and versioned administrative geography.
+2. Geocoding and reverse-geocoding services.
+3. Place, address and geographical search with autocomplete and structured location resolution.
+4. Spatial services, including point-in-area lookup, proximity search, distance calculations and boundary queries where authoritative data is available.
+5. Location intelligence APIs for nearby places, facilities, markets and other indexed features.
+6. Routing, travel-distance and estimated-travel-time services as a later capability, subject to suitable road-network data, licensing and validation.
+7. Licensed geographical datasets, map-related services and enterprise geographical data services.
 
 The project was previously developed under the internal name KenyaGeo.
 Existing database identifiers and historical records may retain that
