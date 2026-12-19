@@ -38,13 +38,13 @@ The workflow caps one lookup at 250 records. The existing pairwise comparison en
 - Discovery is advisory and coverage is explicitly incomplete. No match is not proof that no address exists.
 - Possible matches do not automatically block registration or merge records.
 - The user must explicitly acknowledge creation of a new address after reviewing possible matches.
-- The preview is not a reservation, lock or duplicate-free guarantee. A production repository must add request idempotency and a transactional audit trail; concurrent registrations may still need a later duplicate review.
+- The preview is not a reservation, lock or duplicate-free guarantee. The current capture repository contract only promises atomic record-plus-event persistence. Request idempotency, durable preview/audit linkage and concurrent-registration safeguards remain production release requirements.
 - The current domain service does not yet provide an authenticated HTTP endpoint, PostgreSQL/PostGIS adapter, signed preview token, durable discovery audit, claim flow, or encrypted private-location storage.
 - The current provisional-address migration remains DRAFT and must not be applied.
 
 ## Consent separation
 
-`address_discovery` and `address_registration` are distinct purposes. Consent for creating an address does not automatically authorise searching for nearby private addresses. The consent verifier must understand both purposes before this workflow is exposed.
+`address_discovery` and `address_registration` are distinct purposes. Consent for creating an address does not automatically authorise searching for nearby private addresses. Manual-description-only capture performs no spatial discovery and therefore requires only registration consent.
 
 ## Tests
 
