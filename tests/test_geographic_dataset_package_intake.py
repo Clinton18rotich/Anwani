@@ -123,6 +123,15 @@ class GeographicPackageIntakeTests(unittest.TestCase):
             intake(self.source, self.storage, metadata())
         self.assertEqual(list(self.storage.iterdir()), [])
 
+    def test_rejects_unclosed_polygon_ring(self):
+        self.source.write_text(
+            '{"type":"FeatureCollection","features":[{"type":"Feature",'
+            '"geometry":{"type":"Polygon","coordinates":[[[36,-1],[37,-1],[37,0],[36,0]]]}}]}'
+        )
+        with self.assertRaisesRegex(Exception, "rings must be closed"):
+            intake(self.source, self.storage, metadata())
+        self.assertEqual(list(self.storage.iterdir()), [])
+
     def test_rejects_personal_data_property_names(self):
         self.source.write_text(
             '{"type":"FeatureCollection","features":[{"type":"Feature",'
