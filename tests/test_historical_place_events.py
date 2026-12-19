@@ -23,9 +23,11 @@ class HistoricalPlaceEventTests(unittest.TestCase):
  def test_validity_interval_cannot_run_backwards(self):
   e={**BASE,"valid_to":"2019-01-01"}
   with self.assertRaises(HistoricalEventError): validate(doc(e),SOURCES)
- def test_authoritative_status_requires_review_role(self):
-  e={**BASE,"status":"authoritatively_confirmed"}
+ def test_authoritative_status_requires_review_role_and_timestamp(self):
+  e={**BASE,"status":"authoritatively_confirmed","review_role":"KNBS data custodian"}
   with self.assertRaises(HistoricalEventError): validate(doc(e),SOURCES)
+  e["reviewed_at"]="2026-12-19T11:00:00Z"
+  self.assertEqual(validate(doc(e),SOURCES)["events"],1)
  def test_empty_registry_does_not_claim_historical_coverage(self):
   d={"policy":{"historical_events_loaded":0,"no_name_only_identity_matching":True,"no_unproven_successor_links":True,"preserve_valid_time_and_recorded_time":True,"source_evidence_required":True,"authoritative_confirmation_required_for_official_claims":True},"events":[]}
   self.assertEqual(validate(d,SOURCES)["events"],0)
