@@ -58,6 +58,8 @@ geometry where available and a permanent Anwani ID. Homesteads, buildings,
 entrances and units will be separately addressable identities within this
 geographic foundation.
 
+The source extraction tool is documented in `docs/operations/village-source-ingestion-pipeline.md` and produces review-only staging candidates; it does not scrape or automatically verify records.
+
 The acquisition and verification model is documented in
 `docs/architecture/kenya-village-registry.md`. No national village coverage
 is claimed until records have been acquired, reconciled and independently
