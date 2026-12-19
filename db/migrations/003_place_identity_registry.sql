@@ -579,3 +579,122 @@ CREATE TRIGGER trg_crosswalk_decisions_no_update_delete
 CREATE TRIGGER trg_crosswalk_decisions_no_truncate
     BEFORE TRUNCATE ON kg_place.crosswalk_decision_events
     FOR EACH STATEMENT EXECUTE FUNCTION kg_place.reject_place_history_mutation();
+
+
+-- Append-only reviewer grant and revocation events. Identity and issuer authority
+-- must be authenticated by the application; this table does not establish either.
+CREATE TABLE kg_place.reviewer_authority_events (
+    event_id VARCHAR(200) PRIMARY KEY
+        CHECK (event_id ~ '^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$'),
+    event_type VARCHAR(16) NOT NULL
+        CHECK (event_type IN ('grant', 'revoke')),
+    principal_ref VARCHAR(200) NOT NULL,
+    role VARCHAR(48),
+    issuer_ref VARCHAR(200),
+    grant_basis VARCHAR(4000),
+    source_refs JSONB NOT NULL DEFAULT '[]'::jsonb
+        CHECK (jsonb_typeof(source_refs) = 'array'),
+    valid_from DATE,
+    valid_to DATE,
+    mandate_ref VARCHAR(200),
+    mandate_basis VARCHAR(4000),
+    grant_event_id VARCHAR(200)
+        REFERENCES kg_place.reviewer_authority_events(event_id)
+        ON DELETE RESTRICT,
+    revoked_by VARCHAR(200),
+    revocation_reason VARCHAR(4000),
+    recorded_at TIMESTAMPTZ NOT NULL,
+    CONSTRAINT chk_reviewer_authority_event_shape CHECK (
+        (event_type = 'grant'
+         AND role IN ('community_reviewer', 'geography_reviewer',
+                      'senior_geography_reviewer', 'competent_authority_representative')
+         AND issuer_ref IS NOT NULL
+         AND grant_basis IS NOT NULL
+         AND length(btrim(grant_basis)) >= 10
+         AND valid_from IS NOT NULL
+         AND (valid_to IS NULL OR valid_to >= valid_from)
+         AND grant_event_id IS NULL
+         AND revoked_by IS NULL
+         AND revocation_reason IS NULL)
+        OR
+        (event_type = 'revoke'
+         AND role IS NULL AND issuer_ref IS NULL AND grant_basis IS NULL
+         AND valid_from IS NULL AND valid_to IS NULL
+         AND mandate_ref IS NULL AND mandate_basis IS NULL
+         AND grant_event_id IS NOT NULL
+         AND revoked_by IS NOT NULL
+         AND revocation_reason IS NOT NULL
+         AND length(btrim(revocation_reason)) >= 10)
+    ),
+    CONSTRAINT chk_reviewer_competent_mandate CHECK (
+        event_type <> 'grant'
+        OR role <> 'competent_authority_representative'
+        OR (mandate_ref IS NOT NULL AND mandate_basis IS NOT NULL
+            AND length(btrim(mandate_basis)) >= 10)
+    )
+);
+
+CREATE INDEX idx_reviewer_authority_principal_time
+    ON kg_place.reviewer_authority_events (principal_ref, recorded_at, event_id);
+CREATE INDEX idx_reviewer_authority_grant_ref
+    ON kg_place.reviewer_authority_events (grant_event_id)
+    WHERE event_type = 'revoke';
+
+CREATE FUNCTION kg_place.validate_reviewer_authority_event()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    grant_principal TEXT;
+    previous_recorded_at TIMESTAMPTZ;
+    source_item JSONB;
+BEGIN
+    PERFORM pg_advisory_xact_lock(hashtextextended(NEW.principal_ref, 1));
+
+    SELECT max(recorded_at) INTO previous_recorded_at
+      FROM kg_place.reviewer_authority_events
+     WHERE principal_ref = NEW.principal_ref;
+    IF previous_recorded_at IS NOT NULL
+       AND NEW.recorded_at < previous_recorded_at THEN
+        RAISE EXCEPTION 'Reviewer authority recorded_at cannot move backwards'
+            USING ERRCODE = '23514';
+    END IF;
+
+    IF NEW.event_type = 'grant' THEN
+        FOR source_item IN SELECT value FROM jsonb_array_elements(NEW.source_refs)
+        LOOP
+            IF jsonb_typeof(source_item) <> 'string'
+               OR source_item #>> '{}' !~ '^SRC-[0-9]{3}$' THEN
+                RAISE EXCEPTION 'Reviewer grant contains invalid source reference'
+                    USING ERRCODE = '23514';
+            END IF;
+        END LOOP;
+    ELSE
+        SELECT principal_ref INTO grant_principal
+          FROM kg_place.reviewer_authority_events
+         WHERE event_id = NEW.grant_event_id AND event_type = 'grant';
+        IF grant_principal IS NULL OR grant_principal <> NEW.principal_ref THEN
+            RAISE EXCEPTION 'Reviewer revocation must target a grant for the same principal'
+                USING ERRCODE = '23503';
+        END IF;
+        IF EXISTS (
+            SELECT 1 FROM kg_place.reviewer_authority_events
+             WHERE event_type = 'revoke' AND grant_event_id = NEW.grant_event_id
+        ) THEN
+            RAISE EXCEPTION 'Reviewer grant has already been revoked'
+                USING ERRCODE = '23505';
+        END IF;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_validate_reviewer_authority_event
+    BEFORE INSERT ON kg_place.reviewer_authority_events
+    FOR EACH ROW EXECUTE FUNCTION kg_place.validate_reviewer_authority_event();
+CREATE TRIGGER trg_reviewer_authority_no_update_delete
+    BEFORE UPDATE OR DELETE ON kg_place.reviewer_authority_events
+    FOR EACH ROW EXECUTE FUNCTION kg_place.reject_place_history_mutation();
+CREATE TRIGGER trg_reviewer_authority_no_truncate
+    BEFORE TRUNCATE ON kg_place.reviewer_authority_events
+    FOR EACH STATEMENT EXECUTE FUNCTION kg_place.reject_place_history_mutation();
