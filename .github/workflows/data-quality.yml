@@ -47,5 +47,7 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_administrative_timeline.py'
       - name: Test administrative crosswalk query service
         run: python -m unittest discover -s tests -p 'test_crosswalk_query_service.py'
+      - name: Test national gazetteer search
+        run: python -m unittest discover -s tests -p 'test_national_gazetteer_search.py'
       - name: Run data-quality tests
         run: python -m unittest discover -s tests
