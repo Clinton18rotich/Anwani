@@ -5,6 +5,9 @@ from datetime import date, datetime
 from scripts.geometry_validation import GeometryValidationError, assess_polygon_topology
 from scripts.spatial_comparison_engine import ALLOWED_PROJECTED_CRS, MAX_COORDINATES
 
+MAX_DENSIFIED_COORDINATES = 500_000
+MAX_SEGMENT_DEGREES = 0.1
+
 class BoundaryGroupComparisonError(ValueError):
     pass
 
@@ -54,6 +57,7 @@ def compare_boundary_groups(previous,current,*,projected_crs,recorded_at,max_fea
     try:
         import pyproj, shapely
         from pyproj import CRS, Transformer
+        from shapely import get_coordinates, segmentize
         from shapely.geometry import shape
         from shapely.ops import transform, unary_union
     except ImportError as exc:
@@ -65,8 +69,21 @@ def compare_boundary_groups(previous,current,*,projected_crs,recorded_at,max_fea
             for axis in target.axis_info[:2]):
             raise BoundaryGroupComparisonError("comparison CRS must use projected metre axes")
         transformer=Transformer.from_crs("EPSG:4326",target,always_xy=True)
+        densified_coordinate_count = 0
         def project(group):
-            return [transform(transformer.transform,shape(item["geometry"])) for item in group]
+            nonlocal densified_coordinate_count
+            projected = []
+            for item in group:
+                geographic = shape(item["geometry"])
+                # Densify in the source coordinate space before projection.
+                # This keeps a long edge and the same edge split across adjacent
+                # records geometrically comparable after nonlinear map projection.
+                dense = segmentize(geographic, max_segment_length=MAX_SEGMENT_DEGREES)
+                densified_coordinate_count += len(get_coordinates(dense))
+                if densified_coordinate_count > MAX_DENSIFIED_COORDINATES:
+                    raise BoundaryGroupComparisonError("densified groups exceed the coordinate processing limit")
+                projected.append(transform(transformer.transform, dense))
+            return projected
         old_geometries,new_geometries=project(previous),project(current)
         old_union,new_union=unary_union(old_geometries),unary_union(new_geometries)
         if old_union.is_empty or new_union.is_empty or old_union.area<=0 or new_union.area<=0:
