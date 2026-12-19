@@ -29,6 +29,8 @@ jobs:
         run: python scripts/national_data_acquisition.py
       - name: Validate versioned geographic dataset releases
         run: python scripts/validate_geographic_dataset_releases.py
+      - name: Test geographic dataset package verification
+        run: python -m unittest discover -s tests -p 'test_geographic_dataset_package.py'
       - name: Test geographic dataset release governance
         run: python -m unittest discover -s tests -p 'test_geographic_dataset_releases.py'
       - name: Validate administrative change observations
