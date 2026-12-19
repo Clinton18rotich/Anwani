@@ -41,10 +41,10 @@ def validate_address_capture(payload):
     if not isinstance(payload, dict):
         raise AddressCaptureError("INVALID_CAPTURE", "capture must be an object")
     feature = payload.get("feature_type")
-    if feature not in FEATURE_TYPES:
+    if not isinstance(feature, str) or feature not in FEATURE_TYPES:
         raise AddressCaptureError("INVALID_FEATURE_TYPE", "unsupported address feature type")
     method = payload.get("capture_method")
-    if method not in CAPTURE_METHODS:
+    if not isinstance(method, str) or method not in CAPTURE_METHODS:
         raise AddressCaptureError("INVALID_CAPTURE_METHOD", "unsupported location capture method")
     consent_ref = payload.get("consent_record_ref")
     if not isinstance(consent_ref, str) or not consent_ref.strip():
@@ -57,11 +57,29 @@ def validate_address_capture(payload):
         if latitude is not None or longitude is not None or accuracy is not None or captured_at is not None:
             raise AddressCaptureError("LOCATION_METHOD_MISMATCH", "manual description must not contain fabricated coordinates or device capture metadata")
     else:
-        if isinstance(latitude, bool) or not isinstance(latitude, (int, float)) or not math.isfinite(latitude) or not -90 <= latitude <= 90:
+        if isinstance(latitude, bool) or not isinstance(latitude, (int, float)):
             raise AddressCaptureError("INVALID_LATITUDE", "latitude must be a finite WGS84 value from -90 to 90")
-        if isinstance(longitude, bool) or not isinstance(longitude, (int, float)) or not math.isfinite(longitude) or not -180 <= longitude <= 180:
+        try:
+            latitude_finite = math.isfinite(latitude)
+        except (OverflowError, TypeError):
+            latitude_finite = False
+        if not latitude_finite or not -90 <= latitude <= 90:
+            raise AddressCaptureError("INVALID_LATITUDE", "latitude must be a finite WGS84 value from -90 to 90")
+        if isinstance(longitude, bool) or not isinstance(longitude, (int, float)):
             raise AddressCaptureError("INVALID_LONGITUDE", "longitude must be a finite WGS84 value from -180 to 180")
-        if isinstance(accuracy, bool) or not isinstance(accuracy, (int, float)) or not math.isfinite(accuracy) or not 0 <= accuracy <= 100000:
+        try:
+            longitude_finite = math.isfinite(longitude)
+        except (OverflowError, TypeError):
+            longitude_finite = False
+        if not longitude_finite or not -180 <= longitude <= 180:
+            raise AddressCaptureError("INVALID_LONGITUDE", "longitude must be a finite WGS84 value from -180 to 180")
+        if isinstance(accuracy, bool) or not isinstance(accuracy, (int, float)):
+            raise AddressCaptureError("INVALID_ACCURACY", "horizontal accuracy must be a finite value from 0 to 100000 metres")
+        try:
+            accuracy_finite = math.isfinite(accuracy)
+        except (OverflowError, TypeError):
+            accuracy_finite = False
+        if not accuracy_finite or not 0 <= accuracy <= 100000:
             raise AddressCaptureError("INVALID_ACCURACY", "horizontal accuracy must be a finite value from 0 to 100000 metres")
         captured_at = _timestamp(captured_at, "captured_at").isoformat().replace("+00:00", "Z")
 
