@@ -91,7 +91,8 @@ class PlaceHistoryRepository:
                     "known_as_of": known_as_of.isoformat() if known_as_of else None,
                 }
 
-    def timeline(self, place_id: str, known_as_of=None):
+    def timeline(self, place_id: str):
+        """Return event occurrence order; this table has no separate recorded-at clock."""
         with self.connection_factory() as connection:
             with connection.cursor() as cursor:
                 cursor.execute(
@@ -99,9 +100,8 @@ class PlaceHistoryRepository:
                               reason_code, event_metadata, occurred_at
                          FROM kg_place.place_events
                         WHERE place_id = %s
-                          AND (%s IS NULL OR occurred_at <= %s)
                         ORDER BY occurred_at, event_id""",
-                    (place_id, known_as_of, known_as_of),
+                    (place_id,),
                 )
                 return [
                     {"event_id": row[0], "record_version": row[1],
