@@ -68,6 +68,35 @@ class GeographicDatasetPackageTests(unittest.TestCase):
         self.assertEqual(result["archive"]["entry_count"], 1)
         self.assertFalse(result["extraction_performed"])
 
+    def test_rejects_windows_separator_traversal(self):
+        path = self.root / "windows-unsafe.zip"
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("..\\\\private.txt", "secret")
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        with self.assertRaisesRegex(PackageVerificationError, "unsafe path"):
+            verify_package(path, digest)
+
+    def test_rejects_case_colliding_duplicate_paths(self):
+        path = self.root / "duplicate.zip"
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("Areas/County.geojson", "{}")
+            archive.writestr("areas/county.geojson", "{}")
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        with self.assertRaisesRegex(PackageVerificationError, "duplicate"):
+            verify_package(path, digest)
+
+    def test_rejects_zip_symbolic_link(self):
+        import stat
+        path = self.root / "symlink.zip"
+        info = zipfile.ZipInfo("linked.geojson")
+        info.create_system = 3
+        info.external_attr = (stat.S_IFLNK | 0o777) << 16
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr(info, "target.geojson")
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        with self.assertRaisesRegex(PackageVerificationError, "symbolic link"):
+            verify_package(path, digest)
+
     def test_rejects_symlink_package_path(self):
         target = self.write("target.json", b"{}")
         link = self.root / "link.json"
