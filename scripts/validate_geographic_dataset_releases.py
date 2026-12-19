@@ -159,8 +159,8 @@ def validate_registry(document, known_sources):
 
 def main():
     root = Path(__file__).resolve().parents[1]
-    sources = json.loads((root / "data/sources/source-registry.json").read_text(encoding="utf-8"))
-    known = {item["source_ref"] for item in sources["sources"]}
+    sources = json.loads((root / "data/metadata/sources.json").read_text(encoding="utf-8"))
+    known = {item["source_id"] for item in sources["sources"]}
     registry = json.loads((root / "data/staging/geographic-dataset-releases.json").read_text(encoding="utf-8"))
     count = validate_registry(registry, known)
     print(f"Validated {count} geographic dataset release manifests; no national coverage implied.")
