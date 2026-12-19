@@ -37,12 +37,21 @@ class PackageIntakeError(ValueError):
 
 def _private_directory(path: Path) -> Path:
     path = path.expanduser().absolute()
-    if path.exists() and path.is_symlink():
-        raise PackageIntakeError("storage root must not be a symbolic link")
+    cursor = Path(path.anchor)
+    for part in path.parts[1:]:
+        cursor = cursor / part
+        try:
+            component = cursor.lstat()
+        except FileNotFoundError:
+            continue
+        if stat.S_ISLNK(component.st_mode):
+            raise PackageIntakeError("storage root path must not contain symbolic links")
+        if cursor != path and not stat.S_ISDIR(component.st_mode):
+            raise PackageIntakeError("storage root ancestors must be directories")
     path.mkdir(mode=0o700, parents=True, exist_ok=True)
     resolved = path.resolve(strict=True)
-    if not resolved.is_dir():
-        raise PackageIntakeError("storage root is not a directory")
+    if resolved != path or not resolved.is_dir():
+        raise PackageIntakeError("storage root must resolve to its own real directory")
     os.chmod(resolved, 0o700)
     return resolved
 
@@ -108,6 +117,8 @@ def intake_package(package_path, storage_root, metadata, *, known_sources, max_b
                 current = os.fstat(input_fd)
                 if not stat.S_ISREG(current.st_mode):
                     raise PackageIntakeError("package must be a regular file")
+                if (current.st_dev, current.st_ino) != (source_stat.st_dev, source_stat.st_ino):
+                    raise PackageIntakeError("package changed while intake was starting")
                 with os.fdopen(input_fd, "rb", closefd=True) as incoming, os.fdopen(fd, "wb", closefd=True) as outgoing:
                     while True:
                         chunk = incoming.read(CHUNK_SIZE)
