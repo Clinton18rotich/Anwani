@@ -89,6 +89,22 @@ Anwani–Chukua service is not dependent on any one operator. Nationwide
 coverage and regulated postal capabilities are future goals, not current
 service claims.
 
+## Fast address registration and discovery
+
+Anwani follows a **register first, verify progressively** model. A person may
+create a provisional physical address using a device location, adjusted map
+pin or manual description even when village or administrative details are
+unknown. Administrative records, community evidence and official recognition
+improve an address later; they are not universal registration prerequisites.
+
+The domain design is documented in
+`docs/architecture/address-discovery-and-progressive-registration.md`.
+The current registration orchestration is documented in
+`docs/architecture/address-registration-discovery-workflow.md`. It performs
+bounded, consent-based nearby discovery before registration and presents
+possible matches for user review. These are domain foundations, not yet a
+deployed registration API or national address search service.
+
 ## Data quality and integrity principles
 
 - Stable internal identifiers.
