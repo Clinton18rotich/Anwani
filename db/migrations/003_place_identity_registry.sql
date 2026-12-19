@@ -457,3 +457,125 @@ $$;
 CREATE TRIGGER trg_validate_historical_place_event_identity_semantics
     BEFORE INSERT ON kg_place.historical_place_events
     FOR EACH ROW EXECUTE FUNCTION kg_place.validate_historical_place_event_identity_semantics();
+
+
+-- Administrative crosswalk review ledger. Still protected by this migration's DRAFT gate.
+-- Reviewer identity and delegated authority must be authenticated by the application;
+-- this table stores the authenticated principal reference and decision evidence only.
+CREATE TABLE kg_place.crosswalk_decision_events (
+    decision_id VARCHAR(100) PRIMARY KEY
+        CHECK (decision_id ~ '^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$'),
+    relationship_id VARCHAR(100) NOT NULL
+        CHECK (relationship_id ~ '^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$'),
+    from_source_ref VARCHAR(20) NOT NULL
+        CHECK (from_source_ref ~ '^SRC-[0-9]{3}$'),
+    from_record_ref VARCHAR(200) NOT NULL,
+    to_source_ref VARCHAR(20) NOT NULL
+        CHECK (to_source_ref ~ '^SRC-[0-9]{3}$'),
+    to_record_ref VARCHAR(200) NOT NULL,
+    relationship_type VARCHAR(40) NOT NULL
+        CHECK (relationship_type IN (
+            'same_entity', 'contains', 'part_of', 'overlaps', 'adjacent_to',
+            'historical_successor_of', 'historical_predecessor_of',
+            'name_variant_of', 'staffing_serves', 'unresolved_candidate'
+        )),
+    decision VARCHAR(32) NOT NULL
+        CHECK (decision IN (
+            'corroborate', 'confirm', 'dispute', 'reject',
+            'supersede', 'request_more_evidence'
+        )),
+    resulting_status VARCHAR(40) NOT NULL
+        CHECK (resulting_status IN (
+            'candidate', 'corroborated', 'authoritatively_confirmed',
+            'disputed', 'rejected', 'superseded'
+        )),
+    reviewer_principal_ref VARCHAR(160) NOT NULL,
+    reviewer_role VARCHAR(80) NOT NULL
+        CHECK (reviewer_role IN (
+            'geography_reviewer', 'senior_geography_reviewer',
+            'competent_authority_representative'
+        )),
+    reason VARCHAR(4000) NOT NULL
+        CHECK (length(btrim(reason)) >= 10),
+    evidence_refs JSONB NOT NULL
+        CHECK (jsonb_typeof(evidence_refs) = 'array'
+               AND jsonb_array_length(evidence_refs) >= 1),
+    valid_from DATE,
+    valid_to DATE,
+    recorded_at TIMESTAMPTZ NOT NULL,
+    authority_basis VARCHAR(1000),
+    supersedes_decision_id VARCHAR(100)
+        REFERENCES kg_place.crosswalk_decision_events(decision_id)
+        ON DELETE RESTRICT,
+    CONSTRAINT chk_crosswalk_decision_validity
+        CHECK (valid_to IS NULL OR valid_from IS NULL OR valid_to >= valid_from),
+    CONSTRAINT chk_crosswalk_authoritative_confirmation
+        CHECK (
+            resulting_status <> 'authoritatively_confirmed'
+            OR (
+                decision = 'confirm'
+                AND reviewer_role = 'competent_authority_representative'
+                AND authority_basis IS NOT NULL
+                AND length(btrim(authority_basis)) > 0
+            )
+        ),
+    CONSTRAINT chk_crosswalk_rejected_decision
+        CHECK (resulting_status <> 'rejected' OR decision = 'reject'),
+    CONSTRAINT chk_crosswalk_disputed_decision
+        CHECK (resulting_status <> 'disputed' OR decision = 'dispute')
+);
+
+CREATE INDEX idx_crosswalk_decisions_relationship_time
+    ON kg_place.crosswalk_decision_events (relationship_id, recorded_at, decision_id);
+CREATE INDEX idx_crosswalk_decisions_source_pair
+    ON kg_place.crosswalk_decision_events
+       (from_source_ref, from_record_ref, to_source_ref, to_record_ref, recorded_at DESC);
+
+CREATE FUNCTION kg_place.validate_crosswalk_decision_event()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    evidence_item JSONB;
+    previous_recorded_at TIMESTAMPTZ;
+BEGIN
+    -- Serialise concurrent writes for one relationship, including the first insert.
+    PERFORM pg_advisory_xact_lock(hashtextextended(NEW.relationship_id, 0));
+
+    SELECT max(recorded_at)
+      INTO previous_recorded_at
+      FROM kg_place.crosswalk_decision_events
+     WHERE relationship_id = NEW.relationship_id;
+
+    IF previous_recorded_at IS NOT NULL
+       AND NEW.recorded_at < previous_recorded_at THEN
+        RAISE EXCEPTION 'Crosswalk decision recorded_at cannot move backwards'
+            USING ERRCODE = '23514';
+    END IF;
+
+    FOR evidence_item IN
+        SELECT value FROM jsonb_array_elements(NEW.evidence_refs)
+    LOOP
+        IF jsonb_typeof(evidence_item) <> 'object'
+           OR COALESCE(evidence_item ->> 'source_ref', '') !~ '^SRC-[0-9]{3}$'
+           OR COALESCE(evidence_item ->> 'source_record_ref', '') = ''
+           OR COALESCE(evidence_item ->> 'evidence_location', '') = '' THEN
+            RAISE EXCEPTION 'Crosswalk evidence requires source_ref, source_record_ref and evidence_location'
+                USING ERRCODE = '23514';
+        END IF;
+    END LOOP;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_validate_crosswalk_decision_event
+    BEFORE INSERT ON kg_place.crosswalk_decision_events
+    FOR EACH ROW EXECUTE FUNCTION kg_place.validate_crosswalk_decision_event();
+
+CREATE TRIGGER trg_crosswalk_decisions_no_update_delete
+    BEFORE UPDATE OR DELETE ON kg_place.crosswalk_decision_events
+    FOR EACH ROW EXECUTE FUNCTION kg_place.reject_place_history_mutation();
+CREATE TRIGGER trg_crosswalk_decisions_no_truncate
+    BEFORE TRUNCATE ON kg_place.crosswalk_decision_events
+    FOR EACH STATEMENT EXECUTE FUNCTION kg_place.reject_place_history_mutation();
