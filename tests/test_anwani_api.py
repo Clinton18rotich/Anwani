@@ -220,6 +220,62 @@ class AnwaniCountyApiTests(unittest.TestCase):
             create_app(client_credentials=[record, {**record, "client_id": "platform-b"}])
 
 
+    def test_public_source_metadata_requires_its_own_scope_and_is_safely_projected(self):
+        self.app = create_app(client_credentials=[{
+            "client_id": "source-reader",
+            "token_sha256": TOKEN_HASH,
+            "scopes": ["geography:sources:read"],
+            "active": True,
+        }])
+        status, _, body = self.request(
+            "/v1/sources/SRC-005", authorization=f"Bearer {TOKEN}"
+        )
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(body["data"]["source_id"], "SRC-005")
+        self.assertEqual(body["data"]["verification_status"], "document_verified_restricted")
+        self.assertEqual(body["data"]["licensing"], "CC BY-NC-SA 4.0")
+        self.assertEqual(body["data"]["commercial_use"], "permission_required")
+        self.assertNotIn("url", body["data"])
+        self.assertNotIn("notes", body["data"])
+
+        county_status, _, county_body = self.request(
+            "/v1/counties", authorization=f"Bearer {TOKEN}"
+        )
+        self.assertEqual(county_status, "403 Forbidden")
+        self.assertEqual(county_body["error"]["code"], "PERMISSION_DENIED")
+
+    def test_public_source_list_uses_signed_pagination_and_source_not_found(self):
+        self.app = create_app(client_credentials=[{
+            "client_id": "source-reader",
+            "token_sha256": TOKEN_HASH,
+            "scopes": ["geography:sources:read"],
+            "active": True,
+        }])
+        first_status, _, first = self.request(
+            "/v1/sources?limit=2", authorization=f"Bearer {TOKEN}"
+        )
+        self.assertEqual(first_status, "200 OK")
+        self.assertEqual(len(first["data"]["items"]), 2)
+        self.assertEqual(first["data"]["items"][0]["source_id"], "SRC-001")
+        cursor = first["data"]["next_cursor"]
+        self.assertTrue(cursor)
+
+        second_status, _, second = self.request(
+            f"/v1/sources?limit=2&cursor={cursor}",
+            authorization=f"Bearer {TOKEN}",
+        )
+        self.assertEqual(second_status, "200 OK")
+        first_ids = {item["source_id"] for item in first["data"]["items"]}
+        second_ids = {item["source_id"] for item in second["data"]["items"]}
+        self.assertFalse(first_ids.intersection(second_ids))
+
+        missing_status, _, missing = self.request(
+            "/v1/sources/SRC-UNKNOWN", authorization=f"Bearer {TOKEN}"
+        )
+        self.assertEqual(missing_status, "404 Not Found")
+        self.assertEqual(missing["error"]["code"], "NOT_FOUND")
+
+
 if __name__ == "__main__":
     unittest.main()
 
