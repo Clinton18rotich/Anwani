@@ -1,14 +1,16 @@
 {
   "dataset": "Anwani Bomet administrative framework staging",
   "version": "0.1.0",
-  "county_id": "KG-CTY-0005",
+  "county_id": "KG-CTY-0036",
   "county_name": "Bomet",
   "status": "SOURCE_BACKED_STAGING_NOT_VERIFIED_MASTER",
   "source_refs": [
     "SRC-013",
     "SRC-014",
     "SRC-019",
-    "SRC-020"
+    "SRC-020",
+    "SRC-021",
+    "SRC-022"
   ],
   "source_observations": {
     "county_government_webpage": {
@@ -26,6 +28,129 @@
       "reported_locations": 72,
       "reported_sub_locations": 182,
       "reported_villages": 2027
+    },
+    "county_adp_2020_2021": {
+      "source_ref": "SRC-021",
+      "reported_sub_counties": 5,
+      "reported_wards": 25,
+      "reported_locations": 66,
+      "reported_sub_locations": 177,
+      "reported_villages": 1977,
+      "source_attribution": "County Commissioner, Bomet",
+      "sub_county_breakdown": [
+        {
+          "name": "Bomet Central",
+          "locations": 8,
+          "sub_locations": 24,
+          "villages": 294
+        },
+        {
+          "name": "Bomet East",
+          "locations": 10,
+          "sub_locations": 27,
+          "villages": 320
+        },
+        {
+          "name": "Chepalungu",
+          "locations": 15,
+          "sub_locations": 42,
+          "villages": 465
+        },
+        {
+          "name": "Sotik",
+          "locations": 17,
+          "sub_locations": 48,
+          "villages": 471
+        },
+        {
+          "name": "Konoin",
+          "locations": 16,
+          "sub_locations": 36,
+          "villages": 427
+        }
+      ]
+    },
+    "county_adp_2023_2024": {
+      "source_ref": "SRC-022",
+      "reported_sub_counties": 5,
+      "reported_wards": 25,
+      "reported_locations": 77,
+      "reported_sub_locations": 190,
+      "reported_villages": 1275,
+      "source_attribution": "County Governor's Office",
+      "sub_county_breakdown": [
+        {
+          "name": "Bomet Central",
+          "locations": 8,
+          "sub_locations": 24,
+          "villages": 180
+        },
+        {
+          "name": "Bomet East",
+          "locations": 10,
+          "sub_locations": 26,
+          "villages": 205
+        },
+        {
+          "name": "Chepalungu",
+          "locations": 13,
+          "sub_locations": 39,
+          "villages": 265
+        },
+        {
+          "name": "Sotik",
+          "locations": 19,
+          "sub_locations": 51,
+          "villages": 325
+        },
+        {
+          "name": "Konoin",
+          "locations": 27,
+          "sub_locations": 50,
+          "villages": 300
+        }
+      ]
+    },
+    "county_cidp_2023_2027": {
+      "source_ref": "SRC-014",
+      "reported_sub_counties": 5,
+      "reported_wards": 25,
+      "reported_locations": 72,
+      "reported_sub_locations": 182,
+      "reported_villages": 2027,
+      "source_attribution": "Document table cites KNBS 2019; source chain and definitions require confirmation",
+      "sub_county_breakdown": [
+        {
+          "name": "Bomet Central",
+          "locations": 8,
+          "sub_locations": 24,
+          "villages": 294
+        },
+        {
+          "name": "Bomet East",
+          "locations": 10,
+          "sub_locations": 27,
+          "villages": 320
+        },
+        {
+          "name": "Chepalungu",
+          "locations": 15,
+          "sub_locations": 42,
+          "villages": 465
+        },
+        {
+          "name": "Sotik",
+          "locations": 19,
+          "sub_locations": 51,
+          "villages": 501
+        },
+        {
+          "name": "Konoin",
+          "locations": 20,
+          "sub_locations": 38,
+          "villages": 447
+        }
+      ]
     }
   },
   "groups": [
@@ -104,7 +229,9 @@
     "no_official_stable_ward_codes_claimed": true,
     "locations_sub_locations_and_village_counts_remain_unresolved": true,
     "requires_cross_check_against_current_iebc_gazette_and_county_legislation": true,
-    "ward_name_variants_preserved_without_automatic_aliasing": true
+    "ward_name_variants_preserved_without_automatic_aliasing": true,
+    "aggregate_counts_not_village_identity_records": true,
+    "source_attribution_and_reported_classification_must_be_confirmed": true
   },
   "validation": {
     "expected_group_count": 5,
@@ -112,7 +239,8 @@
     "actual_group_count": 5,
     "actual_ward_count": 25,
     "duplicate_ward_names": [],
-    "status": "COUNTS_MATCH_SOURCE_SUMMARY_ONLY"
+    "status": "COUNTS_MATCH_SOURCE_SUMMARY_ONLY",
+    "reported_aggregate_totals_are_not_cross_source_equivalent": true
   },
   "ward_name_variants": [
     {
