@@ -85,7 +85,7 @@ class AnwaniCountyApiTests(unittest.TestCase):
             "/v1/counties/KG-CTY-0047", authorization=f"Bearer {TOKEN}"
         )
         self.assertEqual(status, "200 OK")
-        self.assertEqual(body["data"]["name"], "Nairobi")
+        self.assertEqual(body["data"]["name"], "Nairobi City")
         self.assertNotIn("official_code", body["data"])
 
     def test_rejects_invalid_limit_and_unsupported_parameters(self):
