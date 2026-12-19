@@ -97,6 +97,9 @@ geographic context, durable place identities, physical addresses, entrance
 references and, as validated road/path data becomes available, routing and
 navigation services.
 
+The forward geocoding domain service is implemented in
+`scripts/forward_geocoding.py`; its source, privacy and ambiguity rules are
+documented in `docs/architecture/forward-geocoding-service.md`.
 The reverse geocoding domain service is implemented in
 `scripts/reverse_geocoding.py`; its API, data and privacy boundaries are
 documented in `docs/architecture/reverse-geocoding-service.md`.
