@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anwani Historical Place Event",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "event_type",
+    "subject_place_ids",
+    "successor_place_ids",
+    "valid_from",
+    "valid_to",
+    "recorded_at",
+    "status",
+    "evidence_refs",
+    "relationship_note"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "pattern": "^AHE-[A-Z0-9-]{8,}$"
+    },
+    "event_type": {
+      "enum": [
+        "renamed",
+        "split",
+        "merged",
+        "abolished",
+        "transferred",
+        "boundary_adjusted",
+        "administrative_reclassified",
+        "identity_confirmed"
+      ]
+    },
+    "subject_place_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^ANW-[A-Z0-9-]{8,}$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "successor_place_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^ANW-[A-Z0-9-]{8,}$"
+      },
+      "uniqueItems": true
+    },
+    "valid_from": {
+      "type": "string",
+      "format": "date"
+    },
+    "valid_to": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "enum": [
+        "candidate",
+        "corroborated",
+        "authoritatively_confirmed",
+        "disputed",
+        "rejected",
+        "superseded"
+      ]
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^SRC-[0-9]{3}$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "relationship_note": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 2000
+    },
+    "review_role": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 120
+    },
+    "reviewed_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "split"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "successor_place_ids": {
+            "minItems": 2
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "merged"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "subject_place_ids": {
+            "minItems": 2
+          },
+          "successor_place_ids": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "abolished"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "successor_place_ids": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "event_type": {
+            "const": "renamed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "subject_place_ids": {
+            "minItems": 1,
+            "maxItems": 1
+          },
+          "successor_place_ids": {
+            "minItems": 1,
+            "maxItems": 1
+          }
+        }
+      }
+    }
+  ]
+}

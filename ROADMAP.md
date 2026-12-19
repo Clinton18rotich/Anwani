@@ -81,6 +81,35 @@ businesses and platforms.
 - [ ] Establish boundary version history.
 - [ ] Link approved spatial features to geographical identities.
 
+## Phase 7A — Kenya Village Registry
+
+- [x] Define village-first rural addressing direction and separate village classifications.
+- [x] Define the national-government, county-government, locally recognised and census-EA distinctions.
+- [x] Define source acquisition, governance, privacy, licensing and verification requirements.
+- [x] Define permanent village/place identity, names, memberships, relationships and geometry provenance.
+- [ ] Build a national source inventory and county-by-county acquisition tracker.
+- [x] Prepare formal draft data-request templates for KNBS, the Ministry of Interior, county governments and county commissioners' offices.
+- [x] Register official Ministry of Interior village-elder programme and National Treasury geographic-classification references, without claiming access to personal registers or boundary datasets.
+- [ ] Acquire and review Ministry of Interior administrative-unit Gazette notices and current registers.
+- [ ] Request permitted KNBS 2019 cartographic village references and metadata; exclude confidential household data.
+- [x] Add Parliamentary evidence reproducing KNBS's village/EA mapping explanation and register the March 2026 SCOA classification reference; request the primary KNBS crosswalk before any equivalence is encoded.
+- [ ] Acquire county village-unit legislation, schedules, registers and available boundaries for all 47 counties.
+- [ ] Extract and validate village records with source-page/notice provenance and effective dates.
+- [x] Build a review-only Gazette/register CSV ingestion pipeline with stable source-row candidate IDs, explicit classification, duplicate/conflict flags and parent-relationship exceptions.
+- [x] Add automated tests for no inferred records, no name-based merges, source provenance and no automatic verification.
+- [x] Register three official Bomet source references and record conflicting published counts (1,275 / 1,977 / 2,027 villages; 66 / 72 / 77 locations; 177 / 182 / 190 sub-locations) as unresolved source discrepancies, not verified totals.
+- [x] Create a Bomet pilot source profile and written clarification questions; no village records have been fabricated or loaded.
+- [x] Capture Bomet's five published county group headings and 25 ward names in a separate source-backed staging framework; keep legal hierarchy and IEBC boundary validation open.
+- [x] Cross-check Bomet ward names against the FY 2025/2026 Annual Development Plan and Spatial Plan; preserve spelling/name-order variants as unresolved source observations.
+- [x] Extract per-sub-county location, sub-location and village aggregate counts from the 2020/21 and 2023/24 Bomet ADPs; preserve office attribution and reconcile totals only as source observations.
+- [x] Distinguish the approved March 2023 Bomet CIDP (1,275 county-reported villages) from an earlier Assembly-hosted September 2022 CIDP version (2,027); preserve version status and attribution rather than treating the latter as the approved plan.
+- [x] Register Bomet's 2014 coordination Act, 2019 amendment Bill/committee report and 2021 sub-ward recruitment references; document legal-status uncertainty and prohibit treating sub-wards as villages or sub-locations without operative evidence.
+- [ ] Pilot reconciliation and local verification in Bomet County.
+- [ ] Build a versioned national village gazetteer and read-only API after source and licensing gates.
+- [ ] Expand and publish county-by-county coverage with explicit gaps and quality metrics.
+
+**Exit criteria:** A published release contains only reviewed records with explicit classification, provenance, verification dimensions, parent relationships, geometry quality and reuse permissions. No inferred village names, confidential census household data or unsupported national completeness claims.
+
 ## Phase 8 — Data quality and release management
 
 - [x] Establish source provenance requirements.
@@ -180,3 +209,9 @@ documentation and evidence.
 
 Verified geographical data must remain distinguishable from
 provisional, documentary, staged and unresolved records.
+- [x] Transcribe all 80 named sub-ward references from the Bomet Public Service Board's October 2021 two-page appendix, preserving source spelling, page provenance and unresolved parent/legal status; add count and page-break regression tests.
+- [x] Compare Bomet 2021, 2025 and 2026 sub-ward recruitment schedules; preserve each as a dated operational snapshot and avoid assuming sub-ward/sub-location legal boundary equivalence.
+- [x] Transcribe the 182 numbered rows in Bomet's official 2 April 2026 sub-ward staffing schedule, retaining source page provenance and unresolved parent cells; add regression tests.
+- [x] Record the conflicting official Bomet 2025 sub-ward recruitment schedule versions (177 and 180 positions) without choosing a definitive boundary count.
+- [x] Capture the 8 April 2026 official addendum's four additional Sub-Ward Administrator Assistant III areas as a separate snapshot; verify the 2 April advertisement's explicit supersession of the 2025 public recruitment advertisement.
+- [x] Add a CI validator for Bomet's 2021/2026 base/addendum source snapshots, unique source IDs, exact counts and no-invented-boundary safeguards.

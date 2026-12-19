@@ -1,0 +1,81 @@
+{
+  "dataset": "Bomet County Sub-Ward Administrator Assistant III — 8 April 2026 Addendum",
+  "version": "0.1.0",
+  "county_id": "KG-CTY-0036",
+  "county_name": "Bomet",
+  "source_ref": "SRC-031",
+  "source_document_date": "2026-04-08",
+  "position_title": "Sub-Ward Administrator Assistant III",
+  "base_advertisement_source_ref": "SRC-029",
+  "base_advertised_positions": 182,
+  "additional_positions": 4,
+  "combined_advertised_positions_if_additive": 186,
+  "status": "STAGING_ONLY_NOT_LEGAL_REGISTER",
+  "source_note": "The addendum explicitly labels these as four additional posts. These rows are stored separately from the base 182-row 2 April 2026 schedule. They are not proof of legal or geographic boundaries.",
+  "policy": {
+    "additional_posts_not_merged_into_base_snapshot": true,
+    "source_labels_preserved": true,
+    "no_village_equivalence_inferred": true,
+    "no_national_sub_location_boundary_equivalence_inferred": true,
+    "no_boundaries_or_coordinates_invented": true,
+    "no_permanent_anwani_ids_assigned": true
+  },
+  "candidates": [
+    {
+      "source_record_id": "BOM-SW-2026-ADD-001",
+      "item_number": 1,
+      "source_ref": "SRC-031",
+      "source_date": "2026-04-08",
+      "raw_sub_county_label": "Chepalungu",
+      "raw_parent_ward_label": "Siongiroi",
+      "raw_sub_ward_label": "Siongiroi",
+      "source_classification": "county_sub_ward_additional_staffing_area_reference",
+      "legal_status": "STAFFING_ADDENDUM_ONLY_NOT_BOUNDARY_PROOF",
+      "verification_status": "SOURCE_TRANSCRIBED_UNVERIFIED",
+      "geometry_status": "NO_BOUNDARY_DATA",
+      "permanent_anwani_id": null
+    },
+    {
+      "source_record_id": "BOM-SW-2026-ADD-002",
+      "item_number": 2,
+      "source_ref": "SRC-031",
+      "source_date": "2026-04-08",
+      "raw_sub_county_label": "Sotik",
+      "raw_parent_ward_label": "Kapletundo",
+      "raw_sub_ward_label": "Lelechwet",
+      "source_classification": "county_sub_ward_additional_staffing_area_reference",
+      "legal_status": "STAFFING_ADDENDUM_ONLY_NOT_BOUNDARY_PROOF",
+      "verification_status": "SOURCE_TRANSCRIBED_UNVERIFIED",
+      "geometry_status": "NO_BOUNDARY_DATA",
+      "permanent_anwani_id": null
+    },
+    {
+      "source_record_id": "BOM-SW-2026-ADD-003",
+      "item_number": 3,
+      "source_ref": "SRC-031",
+      "source_date": "2026-04-08",
+      "raw_sub_county_label": "Konoin",
+      "raw_parent_ward_label": "Kimulot",
+      "raw_sub_ward_label": "Mugenyi",
+      "source_classification": "county_sub_ward_additional_staffing_area_reference",
+      "legal_status": "STAFFING_ADDENDUM_ONLY_NOT_BOUNDARY_PROOF",
+      "verification_status": "SOURCE_TRANSCRIBED_UNVERIFIED",
+      "geometry_status": "NO_BOUNDARY_DATA",
+      "permanent_anwani_id": null
+    },
+    {
+      "source_record_id": "BOM-SW-2026-ADD-004",
+      "item_number": 4,
+      "source_ref": "SRC-031",
+      "source_date": "2026-04-08",
+      "raw_sub_county_label": "Bomet East",
+      "raw_parent_ward_label": "Kembu",
+      "raw_sub_ward_label": "Mogoma",
+      "source_classification": "county_sub_ward_additional_staffing_area_reference",
+      "legal_status": "STAFFING_ADDENDUM_ONLY_NOT_BOUNDARY_PROOF",
+      "verification_status": "SOURCE_TRANSCRIBED_UNVERIFIED",
+      "geometry_status": "NO_BOUNDARY_DATA",
+      "permanent_anwani_id": null
+    }
+  ]
+}

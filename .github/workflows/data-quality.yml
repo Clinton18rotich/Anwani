@@ -17,5 +17,61 @@ jobs:
           python-version: "3.12"
       - name: Validate county reference registers
         run: python scripts/validate_county_data.py
+      - name: Validate Kenya village source inventory
+        run: python scripts/validate_village_inventory.py
+      - name: Validate Bomet sub-ward source snapshots
+        run: python scripts/validate_bomet_subward_staging.py
+      - name: Validate historical place identity events
+        run: python scripts/validate_historical_place_events.py
+      - name: Validate national historical gazetteer staging
+        run: python scripts/validate_national_gazetteer.py
+      - name: Validate national geographic data acquisition ledger
+        run: python scripts/national_data_acquisition.py
+      - name: Validate versioned geographic dataset releases
+        run: python scripts/validate_geographic_dataset_releases.py
+      - name: Test geographic dataset package verification
+        run: python -m unittest discover -s tests -p 'test_geographic_dataset_package_intake.py'
+      - name: Test geographic dataset release governance
+        run: python -m unittest discover -s tests -p 'test_geographic_dataset_releases.py'
+      - name: Validate administrative change observations
+        run: python scripts/validate_administrative_change_observations.py
+      - name: Validate spatial reconciliation evidence
+        run: python scripts/spatial_reconciliation.py
+      - name: Validate GeoJSON boundary intake module
+        run: python -m unittest discover -s tests -p 'test_geojson_boundary_import.py'
+      - name: Install isolated GIS topology dependency
+        run: python -m pip install -r requirements-geo.txt
+      - name: Test GEOS topology assessment
+        run: python -m unittest discover -s tests -p 'test_geometry_validation.py'
+      - name: Test projected spatial boundary comparison
+        run: python -m unittest discover -s tests -p 'test_spatial_comparison_engine.py'
+      - name: Test WGS84 geodesic measurement primitives
+        run: python -m unittest discover -s tests -p 'test_geospatial_measurement.py'
+      - name: Test source-aware point-in-area resolver
+        run: python -m unittest discover -s tests -p 'test_point_in_area.py'
+      - name: Test reverse geocoding and privacy controls
+        run: python -m unittest discover -s tests -p 'test_reverse_geocoding.py'
+      - name: Test forward geocoding and privacy controls
+        run: python -m unittest discover -s tests -p 'test_forward_geocoding.py'
+      - name: Test boundary change detection
+        run: python -m unittest discover -s tests -p 'test_boundary_change_detection.py'
+      - name: Test boundary group comparison
+        run: python -m unittest discover -s tests -p 'test_boundary_group_comparison.py'
+      - name: Test administrative timeline read model
+        run: python -m unittest discover -s tests -p 'test_administrative_timeline.py'
+      - name: Test administrative crosswalk query service
+        run: python -m unittest discover -s tests -p 'test_crosswalk_query_service.py'
+      - name: Test national gazetteer search
+        run: python -m unittest discover -s tests -p 'test_national_gazetteer_search.py'
+      - name: Test administrative hierarchy explorer
+        run: python -m unittest discover -s tests -p 'test_administrative_hierarchy_explorer.py'
+      - name: Test GNSS position observation validation
+        run: python -m unittest discover -s tests -p 'test_position_observation.py'
+      - name: Test provisional address capture
+        run: python -m unittest discover -s tests -p 'test_provisional_address_capture.py'
+      - name: Test address duplicate-candidate detection
+        run: python -m unittest discover -s tests -p 'test_address_duplicate_detection.py'
+      - name: Test address registration discovery workflow
+        run: python -m unittest discover -s tests -p 'test_address_registration_workflow.py'
       - name: Run data-quality tests
         run: python -m unittest discover -s tests

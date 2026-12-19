@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anwani Place Identity",
+  "description": "A candidate place record. This contract does not assert that the place is verified, publicly discoverable, or legally recognised.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "place_id",
+    "record_version",
+    "place_class",
+    "lifecycle_status",
+    "names",
+    "privacy_class",
+    "verification_status",
+    "sources",
+    "recorded_at"
+  ],
+  "properties": {
+    "place_id": {
+      "type": "string",
+      "pattern": "^ANW-[A-Z0-9-]{8,}$"
+    },
+    "record_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "place_class": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 80
+    },
+    "lifecycle_status": {
+      "enum": [
+        "candidate",
+        "active",
+        "disputed",
+        "inactive",
+        "superseded",
+        "rejected"
+      ]
+    },
+    "names": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value",
+          "language",
+          "name_type",
+          "valid_from"
+        ],
+        "properties": {
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "language": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 35
+          },
+          "name_type": {
+            "enum": [
+              "official",
+              "common",
+              "local",
+              "historical",
+              "alias",
+              "transliteration"
+            ]
+          },
+          "source_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "valid_from": {
+            "type": "string",
+            "format": "date"
+          },
+          "valid_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        }
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "relationship_type",
+          "target_place_id",
+          "recorded_at",
+          "status"
+        ],
+        "properties": {
+          "relationship_type": {
+            "enum": [
+              "part_of",
+              "located_within",
+              "administered_by",
+              "member_of",
+              "entrance_to",
+              "accesses",
+              "occupies",
+              "successor_to",
+              "predecessor_of",
+              "near",
+              "serves"
+            ]
+          },
+          "target_place_id": {
+            "type": "string",
+            "pattern": "^ANW-[A-Z0-9-]{8,}$"
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "valid_from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "valid_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "status": {
+            "enum": [
+              "candidate",
+              "confirmed",
+              "disputed",
+              "rejected"
+            ]
+          },
+          "source_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "spatial_feature_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 160
+      }
+    },
+    "external_ids": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "issuer",
+          "identifier",
+          "match_status"
+        ],
+        "properties": {
+          "issuer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "identifier": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "source_ref": {
+            "type": "string"
+          },
+          "licence_ref": {
+            "type": "string"
+          },
+          "match_status": {
+            "enum": [
+              "candidate",
+              "confirmed",
+              "rejected"
+            ]
+          }
+        }
+      }
+    },
+    "privacy_class": {
+      "enum": [
+        "public_reference",
+        "public_listing",
+        "private_residential",
+        "restricted_operational",
+        "confidential_access"
+      ]
+    },
+    "verification_status": {
+      "enum": [
+        "UNASSESSED",
+        "USER_SUBMITTED",
+        "DEVICE_CAPTURED",
+        "PHOTO_SUPPORTED",
+        "COMMUNITY_CORROBORATED",
+        "FIELD_CHECKED",
+        "AUTHORITY_CONFIRMED",
+        "DISPUTED",
+        "INACTIVE",
+        "SUPERSEDED"
+      ]
+    },
+    "verification_scope": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "valid_from": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "valid_to": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

@@ -117,6 +117,703 @@
       "source_type": "government_register",
       "verification_status": "document_content_verified",
       "notes": "Publishes county numbers in three-digit format, including 001 for Mombasa and 047 for Nairobi City. Independent cross-reference for the three-digit namespace."
+    },
+    {
+      "source_id": "SRC-009",
+      "authority": "Kenya National Bureau of Statistics",
+      "document": "Census Cartographic Mapping programme information",
+      "classification": [
+        "village_reference",
+        "census_enumeration_area",
+        "homestead_geospatial_mapping_methodology"
+      ],
+      "publication_date": "2017-05-04",
+      "url": "https://www.knbs.or.ke/census-cartographic-mapping/",
+      "source_type": "official_methodology_reference",
+      "verification_status": "document_content_verified",
+      "licensing": "not_established_for_underlying_cartographic_data",
+      "commercial_use": "permission_required_for_underlying_data",
+      "notes": "Confirms the national cartographic mapping programme and its stated use of chiefs, assistant chiefs and village elders to identify village boundaries, and GPS capture/digitisation of homesteads and other features. This webpage documents methodology only; it does not provide the underlying national village dataset or authorise reuse of confidential household-level data."
+    },
+    {
+      "source_id": "SRC-010",
+      "authority": "Ministry of Interior and National Administration",
+      "document": "Government update on the National Government Village Elders programme",
+      "classification": [
+        "national_village_administration",
+        "village_elder_verification_process"
+      ],
+      "publication_date": "2026-11-09",
+      "url": "https://interior.go.ke/news/government-advances-support-programme-for-106000-village-elders",
+      "source_type": "official_ministry_update",
+      "verification_status": "document_content_verified",
+      "licensing": "webpage_reference_only",
+      "commercial_use": "not_a_bulk_personal_data_source",
+      "notes": "Ministry states that verified records were submitted for processing and that records would be available at county commissioners' offices for public verification. This supports institutional source discovery only. It is not permission to obtain or republish personal elder records, national ID numbers, phone numbers or payment data."
+    },
+    {
+      "source_id": "SRC-011",
+      "authority": "National Treasury and Economic Planning",
+      "document": "Standard Chart of Accounts (SCOA) Manual, November 2025 — Geographic Location Segment",
+      "classification": [
+        "geographic_classification_reference",
+        "national_admin_units",
+        "county_devolved_units"
+      ],
+      "publication_date": "2025-11",
+      "url": "https://ifmis.go.ke/sites/default/files/2026-02/SCOA%20Reviewed%20Dec%204%20%202025.pdf",
+      "source_type": "official_government_classification_reference",
+      "verification_status": "document_content_verified",
+      "licensing": "webpage_reference_only",
+      "commercial_use": "not_assessed_for_derived_data",
+      "notes": "Describes multiple non-standardised geographic classifications across government spheres and an ongoing harmonisation effort. Useful evidence that national and county classification systems must remain separate; not itself a village boundary or master village register."
+    },
+    {
+      "source_id": "SRC-012",
+      "authority": "County Government of Bomet",
+      "document": "Bomet County Integrated Development Plan 2023–2027 (Maarifa/CoG hosted copy)",
+      "classification": [
+        "county_sub_county",
+        "county_ward",
+        "national_location",
+        "national_sub_location",
+        "village_reference"
+      ],
+      "publication_date": "2023-03-01",
+      "url": "https://maarifa.cog.go.ke/sites/default/files/2024-06/BOMET%20CIDP-2023-2027.pdf",
+      "source_type": "official_county_planning_document",
+      "verification_status": "document_content_verified",
+      "licensing": "not_established_for_geospatial_extraction",
+      "commercial_use": "permission_required",
+      "notes": "Approved County Integrated Development Plan 2023–2027, cover dated 1 March 2023. The approved document reports 1,275 villages, 77 locations and 190 sub-locations. Table 1-2 attributes the 1,275 village distribution to the County Governor's Office. Preserve these as county-reported aggregates; do not infer village identities or equate them with national-government village registers."
+    },
+    {
+      "source_id": "SRC-013",
+      "authority": "County Government of Bomet",
+      "document": "Bomet County official About / Administrative Units webpage",
+      "classification": [
+        "county_sub_county",
+        "electoral_ward",
+        "national_location",
+        "national_sub_location",
+        "village_reference"
+      ],
+      "publication_date": null,
+      "url": "https://bomet.go.ke/about",
+      "source_type": "official_county_webpage",
+      "verification_status": "document_content_verified",
+      "licensing": "webpage_reference_only",
+      "commercial_use": "not_assessed_for_derived_data",
+      "notes": "Currently published webpage reports five sub-counties, 25 wards, 66 locations, 177 sub-locations and 1,977 villages. These figures differ from Bomet CIDP 2023–2027 and require dated clarification from the county and national administration."
+    },
+    {
+      "source_id": "SRC-014",
+      "authority": "County Government of Bomet",
+      "document": "Bomet County Integrated Development Plan 2023–2027 (County Assembly hosted copy)",
+      "classification": [
+        "county_sub_county",
+        "county_ward",
+        "national_location",
+        "national_sub_location",
+        "village_reference"
+      ],
+      "publication_date": "2022-09-23",
+      "url": "https://www.bometassembly.go.ke/images/easyblog_articles/105/BOMET-CIDP-2023---2027---28.2.2023_compressed.pdf",
+      "source_type": "county_integrated_development_plan_assembly_hosted_earlier_version",
+      "verification_status": "document_content_verified_version_status_unconfirmed",
+      "licensing": "not_established_for_geospatial_extraction",
+      "commercial_use": "permission_required",
+      "notes": "Assembly-hosted CIDP 2023–2027 PDF has a cover date of 23 September 2022 and reports 2,027 villages, 72 locations and 182 sub-locations. Its approval/final-version status is not established. It predates the approved County Government CIDP dated 1 March 2023 (SRC-012), which reports 1,275 villages, 77 locations and 190 sub-locations. Keep the earlier document as a distinct version observation; do not treat it as the approved CIDP or assume the difference is an administrative change."
+    },
+    {
+      "source_id": "SRC-015",
+      "authority": "National Assembly of Kenya — Joint Legal Affairs and Justice and Legal Affairs Committee report",
+      "document": "Joint JLACs report on the Constitution of Kenya (Amendment) Bill, 2020, paragraph 522",
+      "classification": [
+        "village_reference",
+        "census_enumeration_area",
+        "administrative_crosswalk"
+      ],
+      "publication_date": null,
+      "url": "https://parliament.go.ke/sites/default/files/2021-04/JOINT%20JLACS%20COK%20AMENDMENT%20BILL%202020%20REPORT%20-%20NATIONAL%20ASSEMBLY%20%281%29.pdf",
+      "source_type": "parliamentary_report_reproducing_knbs_evidence",
+      "verification_status": "document_content_verified",
+      "licensing": "report_reference_only_underlying_knbs_data_not_provided",
+      "commercial_use": "not_a_data_licence",
+      "notes": "Paragraph 522 reproduces KNBS evidence that cartographic mapping covered villages as the smallest ground unit, referred to a village as an enumeration area in that explanation, and recorded the administrative and political units to which it belonged. Request the original KNBS definitions and village-to-EA crosswalk; do not generalise interchangeability beyond the source's exact dataset and definition."
+    },
+    {
+      "source_id": "SRC-016",
+      "authority": "National Treasury and Economic Planning",
+      "document": "Standard Chart of Accounts (SCOA) Manual, March 2026 — Geographic Location Segment",
+      "classification": [
+        "geographic_classification_reference",
+        "national_admin_units",
+        "county_devolved_units",
+        "constituency",
+        "electoral_ward",
+        "village"
+      ],
+      "publication_date": "2026-03",
+      "url": "https://www.treasury.go.ke/sites/default/files/Latest%20updates/SCOA%20Mar%202026.pdf",
+      "source_type": "official_government_classification_reference",
+      "verification_status": "document_content_verified",
+      "licensing": "webpage_reference_only",
+      "commercial_use": "not_assessed_for_derived_data",
+      "notes": "March 2026 edition sets out distinct National Government administrative, county devolved and IEBC constituency/ward classifications; states village is part of the county-government geographic structure and that national location/sub-location/village harmonisation remains an ongoing exercise. Supersedes the November 2025 reference as the newer edition, but is not a village register."
+    },
+    {
+      "source_id": "SRC-017",
+      "authority": "Kenya National Bureau of Statistics",
+      "document": "2019 Kenya Population and Housing Census Volume II — Distribution of Population by Administrative Units",
+      "classification": [
+        "county",
+        "sub_county",
+        "division",
+        "location",
+        "sub_location",
+        "population_statistics"
+      ],
+      "publication_date": "2019-12",
+      "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/2019-Kenya-population-and-Housing-Census-Volume-2-Distribution-of-Population-by-Administrative-Units.pdf",
+      "source_type": "official_census_publication",
+      "verification_status": "document_content_verified",
+      "licensing": "CC_BY_NC_SA_4.0",
+      "commercial_use": "permission_required",
+      "notes": "Published population tables cover county, sub-county, division, location and sub-location. They do not provide a national village-level population register. Use exact published geography and reference year only; do not allocate sub-location totals to villages."
+    },
+    {
+      "source_id": "SRC-018",
+      "authority": "Kenya National Bureau of Statistics",
+      "document": "2019 Kenya Population and Housing Census Atlas — Section A: Reference Maps",
+      "classification": [
+        "county",
+        "administrative_reference_map",
+        "census_cartography"
+      ],
+      "publication_date": "2022",
+      "url": "https://repository.knbs.or.ke/entities/publication/e1b6527c-4984-4942-bd2b-45557744ba28",
+      "source_type": "official_census_atlas",
+      "verification_status": "document_content_verified",
+      "licensing": "CC_BY_NC_4.0",
+      "commercial_use": "permission_required",
+      "notes": "Published atlas reference maps and county-level administrative/reference information. Repository metadata indicates Attribution-NonCommercial 4.0; do not assume commercial redistribution rights or that the atlas contains village-level vector data."
+    },
+    {
+      "source_id": "SRC-019",
+      "authority": "County Government of Bomet",
+      "document": "County Annual Development Plan FY 2025/2026",
+      "classification": [
+        "county_sub_county",
+        "constituency",
+        "electoral_ward"
+      ],
+      "publication_date": "2025",
+      "url": "https://bomet.go.ke/wp-content/uploads/2024/09/COUNTY-GOVERNMENT-OF-BOMET-CADP-FOR-FY-2025-2026.pdf",
+      "source_type": "official_county_planning_document",
+      "verification_status": "document_content_verified",
+      "licensing": "public_reference_only",
+      "commercial_use": "not_assessed_for_derived_data",
+      "notes": "Table 2 lists constituency and main ward names. It contains spelling/name-order variants relative to the county webpage and other county documents, including Kongasi/Kongasis, Nyangores/Nyongores, Singoroi/Siongiroi, Ndani/Ndanai and Manaret/Rongena. Preserve source-specific variants; no automatic canonicalisation."
+    },
+    {
+      "source_id": "SRC-020",
+      "authority": "County Government of Bomet",
+      "document": "Bomet County Spatial Plan 2022–2031",
+      "classification": [
+        "county_sub_county",
+        "electoral_ward",
+        "spatial_planning"
+      ],
+      "publication_date": "2022",
+      "url": "https://www.maarifa.cog.go.ke/sites/default/files/2025-08/Bomet%20County%20Spatial%20Plan%20%282022-2031%29_0.pdf",
+      "source_type": "official_county_spatial_plan",
+      "verification_status": "document_content_verified",
+      "licensing": "public_reference_only",
+      "commercial_use": "not_assessed_for_derived_data",
+      "notes": "Spatial-plan ward grouping contains additional spelling/name variants including Singoroi/Siongiroi and Cheson/Chesoen. It is a planning reference, not a legal ward-boundary dataset."
+    },
+    {
+      "source_id": "SRC-021",
+      "authority": "County Government of Bomet",
+      "document": "Annual Development Plan FY 2020/2021 — Administrative and Political Units",
+      "classification": [
+        "national_admin_location",
+        "national_admin_sub_location",
+        "village_count_reference",
+        "county_sub_county",
+        "electoral_ward"
+      ],
+      "publication_date": "2020",
+      "url": "https://bomet.go.ke/wp-content/uploads/2021/06/ADP-2020-21.pdf",
+      "source_type": "official_county_planning_document_reproducing_county_commissioner_data",
+      "verification_status": "document_content_verified",
+      "licensing": "public_reference_only",
+      "commercial_use": "not_assessed_for_derived_data",
+      "notes": "Page 16 reproduces a County Commissioner, Bomet source table: 66 locations, 177 sub-locations and 1,977 villages, with per-sub-county breakdowns. Counts are source-reported aggregates, not village identities or boundary data."
+    },
+    {
+      "source_id": "SRC-022",
+      "authority": "County Government of Bomet",
+      "document": "Approved Annual Development Plan FY 2023/2024 — Administrative and Political Units",
+      "classification": [
+        "national_admin_location",
+        "national_admin_sub_location",
+        "village_count_reference",
+        "county_sub_county",
+        "electoral_ward"
+      ],
+      "publication_date": "2023",
+      "url": "https://bomet.go.ke/wp-content/uploads/2023/09/APPROVED-ADP-FY-2023-2024.pdf",
+      "source_type": "official_county_planning_document",
+      "verification_status": "document_content_verified",
+      "licensing": "public_reference_only",
+      "commercial_use": "not_assessed_for_derived_data",
+      "notes": "Page 19 reports 77 locations, 190 sub-locations and 1,275 villages; the table attributes the village distribution to the County Governor's Office. These aggregates are retained as reported and are not assumed equivalent to the County Commissioner/KNBS figures."
+    },
+    {
+      "source_id": "SRC-023",
+      "authority": "County Assembly of Bomet",
+      "document": "The Bomet County Coordination of Government Functions Act, 2014",
+      "classification": [
+        "county_decentralised_administration",
+        "county_community_administration",
+        "county_village_unit_framework"
+      ],
+      "publication_date": "2014-07-21",
+      "url": "https://erepository.bometassembly.go.ke/handle/123456789/2612",
+      "source_type": "primary_county_legislation_repository_record",
+      "verification_status": "act_assent_and_commencement_confirmed_full_primary_text_still_to_extract",
+      "licensing": "repository_item_specific_license_requires_review",
+      "commercial_use": "not_assessed",
+      "notes": "The 2019 County Assembly committee report states the Act was assented to and commenced on 21 July 2014. It describes the Act as establishing county zones, areas and villages, with community administrators, area administrators and village elders. Bomet County's current official administrative-units page independently states that the Act established sub-county, ward, community and village administration and explicitly distinguishes national-government locations/sub-locations. The full 4.96 MB primary PDF and its schedules still require extraction before asserting detailed boundaries or unit counts."
+    },
+    {
+      "source_id": "SRC-024",
+      "authority": "County Assembly of Bomet",
+      "document": "The Bomet County Co-ordination of Government Functions (Amendment) Bill, 2019",
+      "classification": [
+        "proposed_county_legislation",
+        "proposed_sub_ward_units"
+      ],
+      "publication_date": "2019",
+      "url": "https://erepository.bometassembly.go.ke/collections/6f7ce9ad-ad2e-4bde-b04b-5fd3d463defd",
+      "source_type": "county_assembly_bill_repository_listing",
+      "verification_status": "bill_listing_verified_enactment_not_established",
+      "licensing": "repository_item_specific_license_requires_review",
+      "commercial_use": "not_assessed",
+      "notes": "County Assembly Bills collection lists the 2019 Amendment Bill. A Bill is not itself enacted legislation. No assent or Gazette publication evidence for an enacted amendment has been established in this source review."
+    },
+    {
+      "source_id": "SRC-025",
+      "authority": "County Assembly of Bomet",
+      "document": "Committee Report on the Bomet County Co-ordination of Government Functions (Amendment) Bill, 2019",
+      "classification": [
+        "legislative_committee_report",
+        "proposed_county_sub_ward_classification",
+        "county_village_unit_policy"
+      ],
+      "publication_date": "2019",
+      "url": "https://bometassembly.go.ke/upload/Report%20on%20Bomet%20County%20%20Co-ordination%20Government%20Functions%20%28Ammedment%29%20Bill%2C%202019.pdf",
+      "source_type": "primary_county_assembly_committee_report",
+      "verification_status": "document_content_verified",
+      "licensing": "public_reference_only",
+      "commercial_use": "not_assessed",
+      "notes": "The report states the Bill received First Reading on 23 April 2019. It describes proposed sub-wards, recommends that proposed sub-wards be equivalent to County Governments Act section 48 village units, and recommends reconsidering a proposal to make their boundaries identical to national-government sub-locations. It is a committee report/recommendation, not proof the Bill was passed, assented or commenced."
+    },
+    {
+      "source_id": "SRC-026",
+      "authority": "County Government of Bomet Public Service Board",
+      "document": "Vacancies in Administration, Executive and Public Service — Appendix: List of Sub Wards, October 2021",
+      "classification": [
+        "county_sub_ward_name_reference",
+        "county_ward_parent_reference"
+      ],
+      "publication_date": "2021-10-29",
+      "url": "https://bomet.go.ke/wp-content/uploads/2021/10/Bomet-County-Vacancies-Advertisement-Dated-29th-October-2021.pdf",
+      "source_type": "official_county_public_service_board_recruitment_appendix",
+      "verification_status": "document_content_verified_table_layout_and_count_require_reconciliation",
+      "licensing": "public_reference_only",
+      "commercial_use": "not_assessed",
+      "notes": "Appendix pages 10–11 is headed 'List of Sub Wards' and publishes names grouped under sub-county/ward headings. The table footer says TOTAL 80, but text extraction shows continuation rows with blank parent cells and apparent count/layout ambiguities. Treat names as county sub-ward references only, not villages, sub-locations or verified boundaries; inspect original layout and obtain the authoritative register."
+    },
+    {
+      "source_id": "SRC-027",
+      "authority": "County Government of Bomet Public Service Board",
+      "document": "Vacancies Advertisement — Re-advertisement: Sub-Ward Administrator, September 2021",
+      "classification": [
+        "county_sub_ward_administration",
+        "national_sub_location_reference"
+      ],
+      "publication_date": "2021-09-24",
+      "url": "https://bomet.go.ke/wp-content/uploads/2021/09/Bomet-County-Vacancies-Advertisement-24th-September-2021.pdf",
+      "source_type": "official_county_public_service_board_recruitment_notice",
+      "verification_status": "document_content_verified",
+      "licensing": "public_reference_only",
+      "commercial_use": "not_assessed",
+      "notes": "Page 3 lists 14 sub-ward administrator recruitment areas with county sub-county, ward and national-government sub-location columns. This demonstrates an operational relationship in the recruitment notice, not proof that every sub-ward boundary is identical to a sub-location or that the 2019 Bill became law."
+    },
+    {
+      "source_id": "SRC-028",
+      "authority": "County Government of Bomet Public Service Board",
+      "document": "County Government of Bomet Job Indent, 2025 — Sub-Ward Administrator Assistant III staffing schedule (177 positions)",
+      "classification": [
+        "county_sub_ward_administration",
+        "national_sub_location_reference"
+      ],
+      "publication_date": "2025-04-17",
+      "url": "https://bomet.go.ke/wp-content/uploads/2025/04/County-Government-of-Bomet-Job-Indent-1.pdf",
+      "source_type": "official_county_job_indent_or_staffing_estimate",
+      "verification_status": "document_content_verified_table_extraction_partial",
+      "licensing": "public_reference_only",
+      "commercial_use": "not_assessed",
+      "notes": "The County-hosted Job Indent PDF contains a 177-area Sub-Ward Administrator Assistant III schedule. It is a job-indent/staffing planning document, not the same document type as the separately published declared-vacancies advertisement (SRC-030, 180 positions). Do not treat these as two competing final legal registers; preserve the document types and their individual dates. Neither establishes legal boundaries."
+    },
+    {
+      "source_id": "SRC-029",
+      "authority": "County Government of Bomet",
+      "document": "Job Adverts in Various County Departments, 2 April 2026 — Sub-Ward Administrator Assistant III (182 positions)",
+      "classification": [
+        "county_sub_ward_administration",
+        "national_sub_location_reference"
+      ],
+      "publication_date": "2026-04-02",
+      "url": "https://bomet.go.ke/wp-content/uploads/2026/04/Job-Adverts-In-Various-County-Departments-2-4-2026.pdf",
+      "source_type": "official_county_recruitment_notice",
+      "verification_status": "document_content_verified_table_extraction_partial",
+      "licensing": "public_reference_only",
+      "commercial_use": "not_assessed",
+      "notes": "The official advertisement dated 2 April 2026 lists 182 positions and the complete schedule has been transcribed. Its closing section explicitly states that the advertisement supersedes the earlier one issued 17 April 2025. It is therefore the later recruitment advertisement snapshot, while the 2025 job-indent document (SRC-028) remains a distinct planning source. The 8 April 2026 addendum (SRC-031) subsequently advertises four additional posts. Staffing rows do not establish legal boundaries."
+    },
+    {
+      "source_id": "SRC-030",
+      "authority": "County Government of Bomet / County Public Service Board",
+      "document": "Declared Vacancies in Various Departments — 17 April 2025, Sub-Ward Administrator Assistant III schedule (180 positions)",
+      "classification": [
+        "county_sub_ward_administration",
+        "national_sub_location_reference"
+      ],
+      "publication_date": "2025-04-18",
+      "url": "https://bomet.go.ke/wp-content/uploads/2025/04/County-Government-of-Bomet-Declared-Vacancies-in-Various-Departments-17.4.2025-New.pdf",
+      "source_type": "official_county_recruitment_notice",
+      "verification_status": "official_pdf_and_table_content_verified",
+      "licensing": "public_reference_only",
+      "commercial_use": "not_assessed",
+      "notes": "The County careers archive lists the declared-vacancies advertisement on 18 April 2025; the PDF is titled 17.4.2025-New and advertises 180 posts. This is a published recruitment advertisement, distinct from the 177-position Job Indent (SRC-028). The 2 April 2026 advertisement (SRC-029) expressly states that it supersedes the earlier advertisement issued 17 April 2025. These are staffing snapshots, not legal boundary registers."
+    },
+    {
+      "source_id": "SRC-031",
+      "authority": "County Government of Bomet / County Public Service Board",
+      "document": "Addendum: Vacancies in Various Departments, 8 April 2026 — four additional Sub-Ward Administrator Assistant III posts",
+      "classification": [
+        "county_sub_ward_administration",
+        "additional_staffing_area_reference"
+      ],
+      "publication_date": "2026-04-08",
+      "url": "https://bomet.go.ke/document/addendum-job-advert-8-4-2026",
+      "source_type": "official_county_addendum_recruitment_notice",
+      "verification_status": "official_document_page_and_four_row_schedule_verified",
+      "licensing": "public_reference_only",
+      "commercial_use": "not_assessed",
+      "notes": "Official county careers archive lists this addendum dated 8 April 2026. It explicitly describes four additional posts and lists Chepalungu/Siongiroi/Siongiroi; Sotik/Kapletundo/Lelechwet; Konoin/Kimulot/Mugenyi; Bomet East/Kembu/Mogoma. Keep these four rows separate from the base 182-position schedule; combined staffing plan is 186 posts if all four are additive. These are staffing references, not verified administrative boundaries."
+    },
+    {
+      "source_id": "SRC-032",
+      "authority": "County Assembly of Bomet",
+      "document": "Report of the Committee on Administration, Peace, Justice and Legal Affairs on the County Coordination of Government Functions Bill, 2014 (Bills No. 2)",
+      "classification": [
+        "legislative_committee_report",
+        "county_decentralised_administration",
+        "proposed_county_legislation"
+      ],
+      "publication_date": "2024-04-24",
+      "url": "https://erepository.bometassembly.go.ke/collections/71f8382d-5c11-4075-8b00-7ddbe43c1452",
+      "source_type": "primary_county_assembly_committee_repository_catalogue_record",
+      "verification_status": "catalogue_listing_verified_report_and_underlying_bill_not_extracted",
+      "licensing": "repository_item_specific_license_requires_review",
+      "commercial_use": "not_assessed",
+      "notes": "The County Assembly committee collection lists a report dated 24 April 2024 with this title and Bills No. 2. This is a separate lead from the 2019 Amendment Bill. The report and underlying Bill have not yet been retrieved or reviewed; no legislative stage, passage, assent, commencement or legal effect is inferred."
+    },
+    {
+      "source_id": "SRC-033",
+      "authority": "County Government of Bomet",
+      "document": "About Bomet County — Administrative Units",
+      "classification": [
+        "county_administrative_overview",
+        "national_county_administrative_units"
+      ],
+      "publication_date": null,
+      "url": "https://bomet.go.ke/about",
+      "source_type": "official_county_government_webpage",
+      "verification_status": "official_page_observed_current_publication_date_not_stated",
+      "licensing": "website_terms_and_reuse_permissions_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "The page reports five sub-counties (constituencies), 25 wards, 66 locations, 177 sub-locations and 1,977 villages. It explicitly identifies locations and sub-locations as national-government administrative units and says the 2014 Bomet County Coordination Act established county sub-county, ward, community and village administration. Counts are source observations, not a verified current geospatial register."
+    },
+    {
+      "source_id": "SRC-034",
+      "authority": "Secondary legal commentary (Nyongesa Sande Law)",
+      "document": "Bomet County Coordination of Government Functions Act, 2014 — commentary",
+      "classification": [
+        "secondary_legal_commentary",
+        "county_decentralised_administration"
+      ],
+      "publication_date": "2026-09-05",
+      "url": "https://legal.nyongesasande.com/legislation/county-laws/bomet-county-government-functions-act-2014/",
+      "source_type": "secondary_legal_commentary",
+      "verification_status": "secondary_claims_identified_primary_gazette_not_yet_verified",
+      "licensing": "third_party_terms_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "Secondary commentary claims Act No. 8 of 2014 and publication in the Bomet County Gazette Supplement on 28 July 2014, and summarises zones, areas and villages. Treat these as research leads only until corroborated against the official Gazette and complete primary Act. Do not use the commentary to assert village names, counts or boundaries."
+    },
+    {
+      "source_id": "SRC-035",
+      "authority": "County Assembly of Bomet",
+      "document": "Official Hansard Report — 8 May 2014",
+      "classification": [
+        "county_legislative_debate",
+        "principal_act_legislative_history",
+        "administrative_geography_legislative_history"
+      ],
+      "publication_date": "2014-05-08",
+      "url": "https://www.bometassembly.go.ke/media/k2/attachments/Official_Hansard_Report_8th_May_2014.pdf",
+      "source_type": "primary_legislative_hansard",
+      "verification_status": "official_hansard_searchable_text_observed_relevant_debate_page_3",
+      "licensing": "official_site_reuse_terms_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "Page 3 records a motion to rescind the Assembly's prior resolution adopting the Committee of the Whole report on the 2014 Bill and recommit it for further amendments. A member said proposed clause 13(4) deleted locations and sub-locations and created village administration, but the committee report had omitted that amendment. The motion was agreed to. This demonstrates the Bill was still undergoing material amendment on 8 May 2014; it is legislative history, not by itself the final enacted text. Compare the final Act and Gazette."
+    },
+    {
+      "source_id": "SRC-036",
+      "authority": "County Assembly of Bomet, Committee on Administration, Peace, Justice and Legal Affairs",
+      "document": "Report on the County Coordination of Government Functions Bill, 2014",
+      "classification": [
+        "primary_legislative_committee_report",
+        "principal_act_legislative_history",
+        "county_administrative_geography"
+      ],
+      "publication_date": "2014-04-23",
+      "url": "https://erepository.bometassembly.go.ke/items/22e954ea-676d-4db6-b2fd-f61b9547a125",
+      "source_type": "primary_county_assembly_committee_report",
+      "verification_status": "repository_item_and_pdf_listing_verified_full_pdf_not_yet_extracted",
+      "licensing": "item_specific_license_requires_review",
+      "commercial_use": "not_assessed",
+      "notes": "Official repository item lists a 2.48 MB PDF dated 23 April 2014. This is the committee report on the principal 2014 Bill, distinct from the 8 May 2014 Hansard and the later 2019/2024 legislative materials. Full PDF contents and recommendations still need extraction; no clause or schedule claims should be inferred from the catalogue record."
+    },
+    {
+      "source_id": "SRC-037",
+      "authority": "Kenya National Bureau of Statistics (KNBS)",
+      "document": "Use of GIS in Census Management and Mapping: The Kenyan Experience",
+      "classification": [
+        "census_cartographic_methodology",
+        "historical_village_inventory",
+        "enumeration_area_geography"
+      ],
+      "publication_date": null,
+      "url": "https://unstats.un.org/unsd/demographic/meetings/wshops/Zambia_8Oct07/docs/Kenya_Paper.pdf",
+      "source_type": "official_kenyan_census_methodology_paper_hosted_by_un_statistics",
+      "verification_status": "full_paper_searchable_text_observed_relevant_geographic_frame_section",
+      "licensing": "hosted_document_reuse_terms_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "Explains 2009 census geographic frame: processed census data at Enumeration Area level; published results generally tabulated by administrative hierarchy; unpublished EA/Village-level data could be accessed from KNBS offices. Describes inventory of administrative areas, villages and EAs, unique geographic codes, and involvement of assistant chiefs and village elders in updating village/EA boundaries. Methodology evidence, not the actual village list or geospatial dataset."
+    },
+    {
+      "source_id": "SRC-038",
+      "authority": "Kenya National Bureau of Statistics (KNBS)",
+      "document": "2009 Kenya Population and Housing Census — Main Census Questionnaire (Appendix 1(a))",
+      "classification": [
+        "census_questionnaire",
+        "historical_geographic_identifiers",
+        "enumeration_area_metadata"
+      ],
+      "publication_date": "2009-08-24",
+      "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/2009-Kenya-population-and-Housing-Census-Analytical-Report-on-Migration.pdf",
+      "source_type": "official_census_questionnaire_reproduced_in_knbs_analytical_report",
+      "verification_status": "questionnaire_field_listing_observed",
+      "licensing": "official_report_reuse_terms_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "The reproduced questionnaire's administrative/geographic particulars include Province, District, Division, Location, Sub-location, EA number/type/status, household number, Constituency, Ward, Estate and Village. This confirms Village was a captured geographic descriptor on the form; it does not prove a nationally published village-level results table or that every village name was standardised."
+    },
+    {
+      "source_id": "SRC-039",
+      "authority": "Kenya National Bureau of Statistics (KNBS)",
+      "document": "2009 Kenya Population and Housing Census — Volume 1A: Population Distribution by Administrative Units",
+      "classification": [
+        "census_publication",
+        "historical_administrative_population_statistics"
+      ],
+      "publication_date": "2010-08",
+      "url": "https://www.knbs.or.ke/2009-kenya-population-and-housing-census-volume-1a-population-distribution-by-administrative-units/",
+      "source_type": "official_census_publication",
+      "verification_status": "official_publication_description_verified",
+      "licensing": "publication_purchase_and_reuse_terms_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "Public description says tables report sub-locations, locations, divisions, districts and provinces, with sex, households, area and density. It does not describe village-level published tables."
+    },
+    {
+      "source_id": "SRC-040",
+      "authority": "Kenya National Bureau of Statistics (KNBS)",
+      "document": "2009 Kenya Population and Housing Census — Kenya Population Atlas",
+      "classification": [
+        "census_atlas",
+        "historical_administrative_boundaries"
+      ],
+      "publication_date": null,
+      "url": "https://repository.knbs.or.ke/entities/publication/03b31892-1b8a-46cd-a0cf-d2e6c2632371",
+      "source_type": "official_knbs_repository_atlas_record",
+      "verification_status": "repository_metadata_and_license_observed",
+      "licensing": "Creative Commons Attribution-NonCommercial 4.0 International",
+      "commercial_use": "noncommercial_only_unless_separate_permission",
+      "notes": "Repository metadata says Atlas boundaries/units are those of 2009: 158 districts and 7,149 sub-locations. Useful for historical boundary context, not a current village register. Respect stated CC BY-NC 4.0 licence."
+    },
+    {
+      "source_id": "SRC-041",
+      "authority": "Kenya National Bureau of Statistics (KNBS)",
+      "document": "Census Cartographic Mapping",
+      "classification": [
+        "census_cartographic_methodology",
+        "village_boundary_mapping",
+        "enumeration_area_mapping"
+      ],
+      "publication_date": "2017-05-04",
+      "url": "https://www.knbs.or.ke/census-cartographic-mapping/",
+      "source_type": "official_knbs_census_mapping_notice",
+      "verification_status": "official_page_observed",
+      "licensing": "website_terms_and_data_reuse_permissions_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "KNBS says 2019 census cartographic mapping used smartphones; KNBS staff worked with chiefs, assistant chiefs and village elders to identify village boundaries and list homesteads/households. The notice also says household names and household-head names were collected confidentially. Anwani must request only releasable non-personal geographic layers and must not ingest confidential household listings."
+    },
+    {
+      "source_id": "SRC-042",
+      "authority": "Kenya National Bureau of Statistics (KNBS)",
+      "document": "Use of Geographic Information System and Geo-Spatial Technology in Managing and Mapping for the 2019 Kenya Population and Housing Census",
+      "classification": [
+        "census_cartographic_methodology",
+        "enumeration_area_geography",
+        "homestead_gps_mapping"
+      ],
+      "publication_date": null,
+      "url": "https://www.knbs.or.ke/use-of-geographic-information-system-and-geo-spatial-technology-in-managing-and-mapping-for-the-2019-kenya-population-and-housing-census/",
+      "source_type": "official_knbs_methodology_article",
+      "verification_status": "official_page_observed",
+      "licensing": "website_terms_and_data_reuse_permissions_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "KNBS describes mobile/GIS cartographic mapping, GPS coordinates for homesteads, households and other features, digitisation using satellite imagery in rural areas and aerial photographs in urban areas, and production of sub-location and EA maps. This is evidence of mapping methods and map products, not proof that household point data is publicly releasable."
+    },
+    {
+      "source_id": "SRC-043",
+      "authority": "Kenya National Bureau of Statistics (KNBS)",
+      "document": "2019 Kenya Population and Housing Census Volume III — Enumeration Area definition",
+      "classification": [
+        "census_methodology",
+        "enumeration_area_definition"
+      ],
+      "publication_date": "2020-02-21",
+      "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/2019-Kenya-population-and-Housing-Census-Volume-3-Distribution-of-Population-by-Age-and-Sex.pdf",
+      "source_type": "official_census_publication",
+      "verification_status": "definition_observed",
+      "licensing": "publication_reuse_terms_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "Defines an EA as a designated enumeration area averaging about 100 households, varying roughly 50–149, and explicitly states an EA may be a village, group of villages or part of a village. Therefore EA polygons cannot be treated as village boundaries without an authoritative crosswalk."
+    },
+    {
+      "source_id": "SRC-044",
+      "authority": "Kenya National Bureau of Statistics (KNBS)",
+      "document": "2009 Kenya Population and Housing Census — KeNADA catalogue",
+      "classification": [
+        "census_microdata_catalogue",
+        "historical_ea_geographic_coverage"
+      ],
+      "publication_date": "2009-08-24",
+      "url": "https://statistics.knbs.or.ke/nada/index.php/catalog/68",
+      "source_type": "official_knbs_microdata_catalogue",
+      "verification_status": "catalogue_metadata_observed",
+      "licensing": "dataset_access_conditions_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "Catalogue records the census as whole-country coverage with Enumeration Area as geographic unit and household/individual units of analysis. Public reports tabulated population at sub-location and higher levels. Catalogue access and metadata do not prove a downloadable village name register or public EA geometry."
+    },
+    {
+      "source_id": "SRC-045",
+      "authority": "National Assembly Departmental Committee on Justice and Legal Affairs and Senate Standing Committee on Justice, Legal Affairs and Human Rights",
+      "document": "Joint Report on the Constitution of Kenya (Amendment) Bill, 2020",
+      "classification": [
+        "primary_parliamentary_committee_report",
+        "knbs_census_mapping_evidence",
+        "village_geographic_crosswalk"
+      ],
+      "publication_date": "2021-04",
+      "url": "https://parliament.go.ke/sites/default/files/2021-04/JOINT%20JLACS%20COK%20AMENDMENT%20BILL%202020%20REPORT%20-%20NATIONAL%20ASSEMBLY%20%281%29.pdf",
+      "source_type": "official_joint_parliamentary_committee_report_recording_knbs_submission",
+      "verification_status": "full_report_text_observed_relevant_paragraph_522_523",
+      "licensing": "parliamentary_publication_reuse_terms_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "Paragraphs 522–523 record KNBS evidence that census cartographic mapping takes care of every village, identifies the administrative unit a village/EA belongs to, and supports locating it from sub-location through national level and the political ward. This is a parliamentary report recording KNBS's submission; terminology 'village (enumeration area)' must be read alongside KNBS definitions showing an EA can be a village, group of villages or part of a village. Not a release of the underlying register."
+    },
+    {
+      "source_id": "SRC-046",
+      "authority": "Kenya National Bureau of Statistics (KNBS)",
+      "document": "2019 Census Analytical Report on the Older and Vulnerable Population, Volume XIII — Methodology",
+      "classification": [
+        "census_cartographic_methodology",
+        "homestead_gps_accuracy",
+        "enumeration_area_mapping"
+      ],
+      "publication_date": null,
+      "url": "https://www.knbs.or.ke/wp-content/uploads/2024/05/2019-Kenya-population-and-Housing-Census-Analytical-Report-on-The-Older-and-Vulnerable-Population-Vol.XIII_.pdf",
+      "source_type": "official_knbs_census_analytical_report",
+      "verification_status": "methodology_text_observed",
+      "licensing": "publication_reuse_terms_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "States 2019 cartographic GPS coordinates for homesteads, households and other points of interest were collected with stated accuracy +/-5 metres; EA maps were developed over aerial photographs and satellite imagery not more than six months old at field mapping. Accuracy statement is about mapped points in the census exercise, not a guarantee for every point or village boundary and not permission to release household locations."
+    },
+    {
+      "source_id": "SRC-047",
+      "authority": "Kenya National Bureau of Statistics",
+      "document": "Citizens' Service Delivery Charter",
+      "classification": [
+        "data_access_procedure",
+        "cartographic_products_access",
+        "service_standard"
+      ],
+      "publication_date": "2024-03",
+      "url": "https://www.knbs.or.ke/wp-content/uploads/2024/03/Kenya-National-Bureau-of-Statistics-SERVICE-DELIVERY-CHARTER-ENGLISH-ONLINE.pdf",
+      "source_type": "official_service_charter",
+      "verification_status": "document_content_verified",
+      "licensing": "service_procedure_reference",
+      "commercial_use": "not_applicable",
+      "notes": "States written data requests to the Director General or online form/email to datarequest@knbs.or.ke are free with a 10-working-day service standard; cartographic maps require written request to the Director General and are charged according to the Cartographic Products Catalogue, with a 7-working-day standard after payment. Timelines are service standards, not guarantees of data approval or availability."
+    },
+    {
+      "source_id": "SRC-048",
+      "authority": "Kenya National Bureau of Statistics",
+      "document": "KNBS Contacts and Locations",
+      "classification": [
+        "official_contact_directory",
+        "county_office_directory"
+      ],
+      "publication_date": null,
+      "url": "https://www.knbs.or.ke/contacts/",
+      "source_type": "official_contact_directory",
+      "verification_status": "page_content_verified",
+      "licensing": "public_contact_reference",
+      "commercial_use": "not_applicable",
+      "notes": "Lists datarequest@knbs.or.ke, Director General contacts and KNBS county offices including Bomet. Verify contact details immediately before sending any formal request."
+    },
+    {
+      "source_id": "SRC-049",
+      "authority": "Kenya National Bureau of Statistics",
+      "document": "KNBS Data access and dissemination information",
+      "classification": [
+        "data_access_policy_reference",
+        "dataset_access"
+      ],
+      "publication_date": null,
+      "url": "https://www.knbs.or.ke/knbs-data/",
+      "source_type": "official_data_access_information",
+      "verification_status": "page_content_verified",
+      "licensing": "access_policy_requires_review",
+      "commercial_use": "permission_required_as_applicable",
+      "notes": "KNBS states dataset access is governed by its Data Access and Dissemination Policy and requesters submit requests for evaluation. Distinguish public statistical reports from microdata and cartographic products."
     }
   ]
 }

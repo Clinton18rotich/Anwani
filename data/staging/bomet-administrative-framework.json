@@ -1,0 +1,341 @@
+{
+  "dataset": "Anwani Bomet administrative framework staging",
+  "version": "0.1.0",
+  "county_id": "KG-CTY-0036",
+  "county_name": "Bomet",
+  "status": "SOURCE_BACKED_STAGING_NOT_VERIFIED_MASTER",
+  "source_refs": [
+    "SRC-013",
+    "SRC-014",
+    "SRC-019",
+    "SRC-020",
+    "SRC-021",
+    "SRC-022"
+  ],
+  "source_observations": {
+    "county_government_webpage": {
+      "source_ref": "SRC-013",
+      "reported_sub_county_constituency_groups": 5,
+      "reported_wards": 25,
+      "reported_locations": 66,
+      "reported_sub_locations": 177,
+      "reported_villages": 1977
+    },
+    "county_cidp_assembly_copy": {
+      "source_ref": "SRC-014",
+      "reported_sub_counties": 5,
+      "reported_wards": 25,
+      "reported_locations": 72,
+      "reported_sub_locations": 182,
+      "reported_villages": 2027,
+      "document_date": "2022-09-23",
+      "document_version": "Assembly-hosted earlier version; approval/final status unconfirmed",
+      "source_attribution": "Document table cites KNBS 2019; source chain and definitions require confirmation"
+    },
+    "county_adp_2020_2021": {
+      "source_ref": "SRC-021",
+      "reported_sub_counties": 5,
+      "reported_wards": 25,
+      "reported_locations": 66,
+      "reported_sub_locations": 177,
+      "reported_villages": 1977,
+      "source_attribution": "County Commissioner, Bomet",
+      "sub_county_breakdown": [
+        {
+          "name": "Bomet Central",
+          "locations": 8,
+          "sub_locations": 24,
+          "villages": 294
+        },
+        {
+          "name": "Bomet East",
+          "locations": 10,
+          "sub_locations": 27,
+          "villages": 320
+        },
+        {
+          "name": "Chepalungu",
+          "locations": 15,
+          "sub_locations": 42,
+          "villages": 465
+        },
+        {
+          "name": "Sotik",
+          "locations": 17,
+          "sub_locations": 48,
+          "villages": 471
+        },
+        {
+          "name": "Konoin",
+          "locations": 16,
+          "sub_locations": 36,
+          "villages": 427
+        }
+      ]
+    },
+    "county_adp_2023_2024": {
+      "source_ref": "SRC-022",
+      "reported_sub_counties": 5,
+      "reported_wards": 25,
+      "reported_locations": 77,
+      "reported_sub_locations": 190,
+      "reported_villages": 1275,
+      "source_attribution": "County Governor's Office",
+      "sub_county_breakdown": [
+        {
+          "name": "Bomet Central",
+          "locations": 8,
+          "sub_locations": 24,
+          "villages": 180
+        },
+        {
+          "name": "Bomet East",
+          "locations": 10,
+          "sub_locations": 26,
+          "villages": 205
+        },
+        {
+          "name": "Chepalungu",
+          "locations": 13,
+          "sub_locations": 39,
+          "villages": 265
+        },
+        {
+          "name": "Sotik",
+          "locations": 19,
+          "sub_locations": 51,
+          "villages": 325
+        },
+        {
+          "name": "Konoin",
+          "locations": 27,
+          "sub_locations": 50,
+          "villages": 300
+        }
+      ]
+    },
+    "county_cidp_2023_2027": {
+      "source_ref": "SRC-012",
+      "document_version": "approved County Integrated Development Plan 2023–2027",
+      "document_date": "2023-03-01",
+      "reported_sub_counties": 5,
+      "reported_wards": 25,
+      "reported_locations": 77,
+      "reported_sub_locations": 190,
+      "reported_villages": 1275,
+      "source_attribution": "Table 1-2: County Governor's Office, 2023; Table 1-1 locations/sub-locations: Bomet County Commissioner's Office, 2023",
+      "sub_county_breakdown": [
+        {
+          "name": "Bomet Central",
+          "locations": 8,
+          "sub_locations": 24,
+          "villages": 180
+        },
+        {
+          "name": "Bomet East",
+          "locations": 10,
+          "sub_locations": 26,
+          "villages": 205
+        },
+        {
+          "name": "Chepalungu",
+          "locations": 13,
+          "sub_locations": 39,
+          "villages": 265
+        },
+        {
+          "name": "Sotik",
+          "locations": 19,
+          "sub_locations": 51,
+          "villages": 325
+        },
+        {
+          "name": "Konoin",
+          "locations": 27,
+          "sub_locations": 50,
+          "villages": 300
+        }
+      ],
+      "status": "APPROVED_PLAN_SOURCE_OBSERVATION_NOT_VERIFIED_VILLAGE_REGISTER"
+    }
+  },
+  "groups": [
+    {
+      "candidate_id": "BOM-SCG-01",
+      "source_name": "Bomet Central",
+      "classification": "county_sub_county_constituency_group",
+      "source_ref": "SRC-013",
+      "wards": [
+        "Mutarakwa",
+        "Silibwet Township",
+        "Singorwet",
+        "Chesoen",
+        "Ndaraweta"
+      ]
+    },
+    {
+      "candidate_id": "BOM-SCG-02",
+      "source_name": "Bomet East",
+      "classification": "county_sub_county_constituency_group",
+      "source_ref": "SRC-013",
+      "wards": [
+        "Kipreres",
+        "Longisa",
+        "Chemaner",
+        "Kembu",
+        "Merigi"
+      ]
+    },
+    {
+      "candidate_id": "BOM-SCG-03",
+      "source_name": "Chepalungu",
+      "classification": "county_sub_county_constituency_group",
+      "source_ref": "SRC-013",
+      "wards": [
+        "Nyangores",
+        "Kongasis",
+        "Chebunyo",
+        "Sigor",
+        "Siongiroi"
+      ]
+    },
+    {
+      "candidate_id": "BOM-SCG-04",
+      "source_name": "Konoin",
+      "classification": "county_sub_county_constituency_group",
+      "source_ref": "SRC-013",
+      "wards": [
+        "Chepchabas",
+        "Mogogosiek",
+        "Embomos",
+        "Boito",
+        "Kimulot"
+      ]
+    },
+    {
+      "candidate_id": "BOM-SCG-05",
+      "source_name": "Sotik",
+      "classification": "county_sub_county_constituency_group",
+      "source_ref": "SRC-013",
+      "wards": [
+        "Kipsonoi",
+        "Kapletundo",
+        "Chemagel",
+        "Ndanai/Abosi",
+        "Rongena/Manaret"
+      ]
+    }
+  ],
+  "policy": {
+    "groups_are_not_asserted_to_be_national_government_sub_counties": true,
+    "group_to_ward_relationship_is_as_published_on_county_webpage": true,
+    "ward_names_are_source_spelling_not_canonicalised": true,
+    "no_village_names_or_records_inferred": true,
+    "no_geometry_or_boundary_claimed": true,
+    "no_official_stable_ward_codes_claimed": true,
+    "locations_sub_locations_and_village_counts_remain_unresolved": true,
+    "requires_cross_check_against_current_iebc_gazette_and_county_legislation": true,
+    "ward_name_variants_preserved_without_automatic_aliasing": true,
+    "aggregate_counts_not_village_identity_records": true,
+    "source_attribution_and_reported_classification_must_be_confirmed": true,
+    "earlier_assembly_hosted_cidp_is_not_assumed_to_be_approved_final_version": true
+  },
+  "validation": {
+    "expected_group_count": 5,
+    "expected_ward_count": 25,
+    "actual_group_count": 5,
+    "actual_ward_count": 25,
+    "duplicate_ward_names": [],
+    "status": "COUNTS_MATCH_SOURCE_SUMMARY_ONLY",
+    "reported_aggregate_totals_are_not_cross_source_equivalent": true,
+    "approved_cidp_2023_2027_village_total": 1275,
+    "earlier_assembly_hosted_version_village_total": 2027,
+    "version_status_must_be_checked_before_treating_document_as_current": true
+  },
+  "ward_name_variants": [
+    {
+      "entity_candidate": "Kongasis",
+      "observations": [
+        {
+          "source_ref": "SRC-013",
+          "name": "Kongasis"
+        },
+        {
+          "source_ref": "SRC-019",
+          "name": "Kongasi"
+        }
+      ],
+      "decision": "UNRESOLVED"
+    },
+    {
+      "entity_candidate": "Nyangores",
+      "observations": [
+        {
+          "source_ref": "SRC-013",
+          "name": "Nyangores"
+        },
+        {
+          "source_ref": "SRC-012",
+          "name": "Nyongores"
+        }
+      ],
+      "decision": "UNRESOLVED"
+    },
+    {
+      "entity_candidate": "Siongiroi",
+      "observations": [
+        {
+          "source_ref": "SRC-013",
+          "name": "Siongiroi"
+        },
+        {
+          "source_ref": "SRC-020",
+          "name": "Singoroi"
+        }
+      ],
+      "decision": "UNRESOLVED"
+    },
+    {
+      "entity_candidate": "Ndanai/Abosi",
+      "observations": [
+        {
+          "source_ref": "SRC-013",
+          "name": "Ndanai/Abosi"
+        },
+        {
+          "source_ref": "SRC-019",
+          "name": "Ndani/Abosi"
+        }
+      ],
+      "decision": "UNRESOLVED"
+    },
+    {
+      "entity_candidate": "Rongena/Manaret",
+      "observations": [
+        {
+          "source_ref": "SRC-013",
+          "name": "Rongena/Manaret"
+        },
+        {
+          "source_ref": "SRC-019",
+          "name": "Manaret/Rongena"
+        }
+      ],
+      "decision": "UNRESOLVED"
+    },
+    {
+      "entity_candidate": "Chesoen",
+      "observations": [
+        {
+          "source_ref": "SRC-013",
+          "name": "Chesoen"
+        },
+        {
+          "source_ref": "SRC-020",
+          "name": "Cheson"
+        }
+      ],
+      "decision": "UNRESOLVED"
+    }
+  ]
+}

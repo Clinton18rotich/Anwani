@@ -93,6 +93,15 @@ class MigrationSafetyTests(unittest.TestCase):
         migration = ROOT / "db/migrations/001_initial_schema.sql"
         self.assertTrue(migration_is_draft(migration))
 
+    def test_superseded_draft_migration_is_detected_as_draft(self):
+        with tempfile.TemporaryDirectory() as directory:
+            migration = Path(directory) / "002_superseded.sql"
+            migration.write_text(
+                "-- SUPERSEDED DRAFT — DO NOT EXECUTE.\\nSELECT 1;\\n",
+                encoding="utf-8",
+            )
+            self.assertTrue(migration_is_draft(migration))
+
     def test_non_draft_migration_is_detected_correctly(self):
         with tempfile.TemporaryDirectory() as directory:
             migration = Path(directory) / "002_example.sql"

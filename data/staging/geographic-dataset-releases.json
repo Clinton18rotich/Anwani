@@ -1,0 +1,17 @@
+{
+  "registry": "Anwani Geographic Dataset Releases",
+  "version": "0.1.0",
+  "status": "empty_foundation_no_received_dataset_packages",
+  "release_count": 0,
+  "releases": [],
+  "policy": {
+    "immutable_release_manifests": true,
+    "private_package_storage_required": true,
+    "source_and_licence_provenance_required": true,
+    "privacy_review_required": true,
+    "publication_requires_explicit_redistribution_permission": true,
+    "national_coverage_claimed": false,
+    "automatic_place_identity_assignment": false,
+    "automatic_crosswalk_creation": false
+  }
+}

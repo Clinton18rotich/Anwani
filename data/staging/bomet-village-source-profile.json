@@ -1,0 +1,98 @@
+{
+  "county_id": "KG-CTY-0005",
+  "county_name": "Bomet",
+  "status": "source_discovery_pilot_not_verified_master_data",
+  "source_reviewed_at": "2026-12-19",
+  "geographic_units": {
+    "sub_counties": {
+      "reported": 5,
+      "status": "consistent_across_reviewed_sources"
+    },
+    "electoral_wards": {
+      "reported": 25,
+      "status": "consistent_across_reviewed_sources"
+    },
+    "locations": {
+      "status": "conflicting",
+      "observations": [
+        {
+          "count": 77,
+          "source_ref": "SRC-012",
+          "document_section": "CIDP 2023-2027 administrative units"
+        },
+        {
+          "count": 72,
+          "source_ref": "SRC-014",
+          "document_section": "CIDP 2023-2027 administrative units"
+        },
+        {
+          "count": 66,
+          "source_ref": "SRC-013",
+          "document_section": "official county administrative units webpage"
+        }
+      ]
+    },
+    "sub_locations": {
+      "status": "conflicting",
+      "observations": [
+        {
+          "count": 190,
+          "source_ref": "SRC-012",
+          "document_section": "CIDP 2023-2027 administrative units"
+        },
+        {
+          "count": 182,
+          "source_ref": "SRC-014",
+          "document_section": "CIDP 2023-2027 administrative units"
+        },
+        {
+          "count": 177,
+          "source_ref": "SRC-013",
+          "document_section": "official county administrative units webpage"
+        }
+      ]
+    },
+    "villages": {
+      "status": "conflicting",
+      "observations": [
+        {
+          "count": 1275,
+          "source_ref": "SRC-012",
+          "document_section": "CIDP 2023-2027 administrative units"
+        },
+        {
+          "count": 2027,
+          "source_ref": "SRC-014",
+          "document_section": "CIDP 2023-2027 administrative units"
+        },
+        {
+          "count": 1977,
+          "source_ref": "SRC-013",
+          "document_section": "official county administrative units webpage"
+        }
+      ]
+    }
+  },
+  "open_questions": [
+    "Which village count is current and what is the effective date of each count?",
+    "Do the sources use the same definition of village, or do they mix national administrative villages, county-government village units and locally recognised settlements?",
+    "Are the different counts caused by boundary changes, reclassification, updated registers, typographical errors or different reporting scope?",
+    "Which office is authoritative for each classification and who can certify the current register?",
+    "Can the county provide the official village list with stable identifiers, ward relationships, source dates and boundary data?",
+    "Can the County Commissioner provide the corresponding national-government locations, sub-locations and village references?"
+  ],
+  "required_resolution_evidence": [
+    "Written clarification from the County Government of Bomet records custodian",
+    "Applicable county legislation and amendments establishing county village units",
+    "Current national-government administrative-unit register and relevant Gazette notices",
+    "KNBS clarification on the geographic classification behind the 2019 village figures",
+    "Dated and versioned village list with source identifiers"
+  ],
+  "safeguards": {
+    "do_not_select_a_winner_by_recency_or_majority": true,
+    "do_not_load_any_of_these_counts_as_verified_village_records": true,
+    "do_not_infer_village_names_from_aggregate_counts": true,
+    "do_not_merge_county_and_national_village_classifications": true,
+    "no_household_level_census_data": true
+  }
+}

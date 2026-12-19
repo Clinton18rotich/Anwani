@@ -1,6 +1,10 @@
--- Migration: Provisional address identity and capture registry
--- This file is a DRAFT. It must not be executed until schema review,
--- isolated PostgreSQL/PostGIS tests, privacy review and deployment approval.
+-- SUPERSEDED DRAFT — DO NOT EXECUTE.
+-- This file is a DRAFT.
+-- The canonical identity decision is kg_place.place_records. Address capabilities
+-- will be keyed by place_id; this migration's independent address_records identity
+-- is retired and must be removed/reworked as part of the consolidated migration set.
+-- No database is authorised to apply this file. See
+-- docs/architecture/permanent-address-identity-and-versioning.md.
 -- Address records are distinct from legal property ownership and official postal addresses.
 
 CREATE SCHEMA IF NOT EXISTS kg_registry;

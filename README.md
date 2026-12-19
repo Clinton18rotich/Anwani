@@ -47,6 +47,106 @@ County → County Sub-county → Ward → Village Unit
 Relationships between classification systems must be explicitly
 represented and supported by authoritative evidence.
 
+### Village-first addressing
+
+Anwani's Kenyan rural-addressing foundation is the **Kenya Village Registry**.
+It will distinguish national-government administrative villages, county-government
+village units, locally recognised settlements and census enumeration areas.
+These are not interchangeable classifications. Every village/place identity
+will have source-backed names, explicit administrative relationships, versioned
+geometry where available and a permanent Anwani ID. Homesteads, buildings,
+entrances and units will be separately addressable identities within this
+geographic foundation.
+
+The source extraction tool is documented in `docs/operations/village-source-ingestion-pipeline.md` and produces review-only staging candidates; it does not scrape or automatically verify records.
+
+The national historical gazetteer source-record model is documented in
+`docs/architecture/national-historical-gazetteer.md`. Its initial registry is
+intentionally empty; it preserves source namespaces and provenance before any
+permanent place identity or cross-system relationship is approved.
+
+The acquisition and verification model is documented in
+`docs/architecture/kenya-village-registry.md`. No national village coverage
+is claimed until records have been acquired, reconciled and independently
+validated county by county.
+
+Official data acquisition templates for KNBS, the Ministry of Interior, county governments and county commissioners' offices are maintained in
+`docs/operations/kenya-village-registry-data-acquisition-pack.md`. These are draft request templates; no requests have been sent and no dataset permissions are implied.
+
+## Physical addressing and Chukua parcel delivery
+
+Anwani's physical-address network is designed to work with Chukua's
+independent parcel and logistics platform to support door-to-door delivery,
+including rural last-mile delivery. Recipients should not need a P.O. Box,
+postal code or Anwani app account merely to receive a parcel. Addresses,
+postal designations, collection points and shipment destinations remain
+separate concepts.
+
+The shared product and API boundary is documented in
+`docs/architecture/anwani-chukua-door-to-door-parcel-network.md`.
+Posta and other postal operators may be optional integration partners; the
+Anwani–Chukua service is not dependent on any one operator. Nationwide
+coverage and regulated postal capabilities are future goals, not current
+service claims.
+
+## Versioned geographic dataset releases
+
+Received geographic data is tracked through a governed, versioned release
+registry. Each package retains its source namespace, release identity,
+checksum, licence evidence, privacy assessment and review state. The registry
+is intentionally empty until custodians provide datasets and the required
+permissions are assessed.
+
+The release lifecycle and publication gate are documented in
+`docs/architecture/geographic-dataset-release-registry.md` and validated by
+`scripts/validate_geographic_dataset_releases.py`. A package checksum is
+not proof of authority, completeness or redistribution rights.
+
+## GPS-aligned positioning and geospatial intelligence
+
+Anwani is designed to complement GPS/GNSS, not replace satellite positioning.
+Receivers estimate coordinates; Anwani turns those coordinates into useful
+geographic context, durable place identities, physical addresses, entrance
+references and, as validated road/path data becomes available, routing and
+navigation services.
+
+The forward geocoding domain service is implemented in
+`scripts/forward_geocoding.py`; its source, privacy and ambiguity rules are
+documented in `docs/architecture/forward-geocoding-service.md`.
+The reverse geocoding domain service is implemented in
+`scripts/reverse_geocoding.py`; its API, data and privacy boundaries are
+documented in `docs/architecture/reverse-geocoding-service.md`.
+The source-aware point-in-area resolver is implemented in
+`scripts/point_in_area.py`; its scope and current data/API limitations are
+recorded in `docs/architecture/point-in-area-resolution.md`.
+The first geodesic measurement primitives are documented in
+`docs/architecture/geospatial-measurement-primitives.md` and implemented in
+`scripts/geospatial_measurement.py`; these are domain components, not yet a
+public routing or nearby-search API.
+
+The capability architecture is documented in
+`docs/architecture/positioning-and-geospatial-intelligence.md`. The first
+device-reported position observation validator is
+`scripts/position_observation.py`, with its trust boundary documented in
+`docs/architecture/position-observation-validation.md`. These foundations do
+not yet constitute a live geocoding, mapping, routing or navigation service.
+
+## Fast address registration and discovery
+
+Anwani follows a **register first, verify progressively** model. A person may
+create a provisional physical address using a device location, adjusted map
+pin or manual description even when village or administrative details are
+unknown. Administrative records, community evidence and official recognition
+improve an address later; they are not universal registration prerequisites.
+
+The domain design is documented in
+`docs/architecture/address-discovery-and-progressive-registration.md`.
+The current registration orchestration is documented in
+`docs/architecture/address-registration-discovery-workflow.md`. It performs
+bounded, consent-based nearby discovery before registration and presents
+possible matches for user review. These are domain foundations, not yet a
+deployed registration API or national address search service.
+
 ## Data quality and integrity principles
 
 - Stable internal identifiers.
@@ -243,3 +343,24 @@ Product: Anwani
 Former internal project name: KenyaGeo
 Domain: Kenyan geographical data infrastructure
 Initial internal integration customer: FarmDirect
+
+
+Bomet's source-backed five-group/25-ward staging extract is documented in `docs/operations/bomet-administrative-framework.md`; it does not contain village records or claim verified boundaries.
+
+Bomet aggregate-count source observations, including the three per-sub-county breakdowns and unresolved source attribution, are maintained in `data/staging/bomet-administrative-framework.json`.
+
+The Bomet source reconciliation now distinguishes the approved March 2023 CIDP from an earlier Assembly-hosted September 2022 version; see `docs/operations/bomet-administrative-framework.md`.
+
+Bomet county sub-ward legislation and source uncertainty are assessed separately in `data/staging/bomet-subward-source-assessment.json`; sub-ward names are not yet promoted to village identities.
+
+The 80 historical Bomet sub-ward name candidates are staged with full source provenance in `data/staging/bomet-subward-candidates-2021.json`; they are not verified village or boundary records.
+
+Bomet's dated 2021, 2025 and 2026 sub-ward staffing schedules are recorded as separate source snapshots; they are not treated as authoritative boundary crosswalks.
+
+The 2 April 2026 official Bomet vacancy schedule's 182 Sub-Ward Administrator Assistant III area rows are transcribed in `data/staging/bomet-subward-candidates-2026.json`. Blank source parent cells remain unresolved; the records are staffing-area references, not verified legal boundaries.
+
+Bomet's 2025 recruitment evidence includes two separate official county-hosted schedule versions (177 and 180 positions); the discrepancy is retained as unresolved rather than interpreted as a change in legal geography.
+
+The 2026 recruitment sequence is now recorded as 182 base posts in the 2 April advertisement plus four additional posts in the 8 April addendum (186 recruitment posts if additive). The advertisement explicitly supersedes the 2025 public recruitment advertisement; the 177-row 2025 Job Indent is retained as a separate planning source.
+
+A dedicated validator now checks Bomet's 2021 (80), 2026 base (182) and 2026 addendum (4) staging snapshots, source-reference uniqueness, candidate IDs, and the rule that no permanent Anwani IDs or boundary geometries are invented. It runs in GitHub Actions before the unit-test suite.

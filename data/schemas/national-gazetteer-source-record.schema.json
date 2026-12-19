@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anwani National Historical Gazetteer Source Record",
+  "description": "A sourced observation in its original namespace. It is not by itself a verified Anwani place identity or a cross-system equivalence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_record_ref",
+    "source_ref",
+    "source_namespace",
+    "record_classification",
+    "source_name",
+    "source_status",
+    "captured_at",
+    "evidence_location",
+    "privacy_assessment"
+  ],
+  "properties": {
+    "source_record_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "source_ref": {
+      "type": "string",
+      "pattern": "^SRC-[0-9]{3}$"
+    },
+    "source_namespace": {
+      "enum": [
+        "national_government_register",
+        "county_government_register",
+        "census_cartography",
+        "electoral_register",
+        "local_community_record",
+        "operational_staffing_record",
+        "historical_gazette_notice"
+      ]
+    },
+    "record_classification": {
+      "enum": [
+        "national_admin_county",
+        "national_admin_sub_county",
+        "national_admin_location",
+        "national_admin_sub_location",
+        "national_admin_village",
+        "county_admin_county",
+        "county_admin_sub_county",
+        "county_admin_ward",
+        "county_admin_village_unit",
+        "county_admin_zone",
+        "county_admin_area",
+        "locally_recognised_settlement",
+        "census_enumeration_area",
+        "census_village_reference",
+        "electoral_constituency",
+        "electoral_ward",
+        "operational_staffing_area_reference"
+      ]
+    },
+    "source_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "source_language": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 35
+    },
+    "source_parent_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      },
+      "uniqueItems": true
+    },
+    "source_status": {
+      "enum": [
+        "transcribed_candidate",
+        "source_verified",
+        "disputed",
+        "rejected",
+        "superseded"
+      ]
+    },
+    "effective_from": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "effective_to": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "evidence_location": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "geometry_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 200
+    },
+    "geometry_source_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^SRC-[0-9]{3}$"
+    },
+    "privacy_assessment": {
+      "enum": [
+        "public_source_reviewed",
+        "restricted_source",
+        "personal_data_excluded",
+        "pending_review"
+      ]
+    },
+    "licence_assessment": {
+      "enum": [
+        "redistribution_permitted",
+        "permission_required",
+        "reference_only",
+        "restricted",
+        "pending_review"
+      ]
+    },
+    "anwani_place_id": {
+      "type": "null",
+      "description": "Must remain null until identity review and controlled promotion."
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 2000
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "record_classification": {
+            "const": "census_enumeration_area"
+          }
+        },
+        "required": [
+          "record_classification"
+        ]
+      },
+      "then": {
+        "properties": {
+          "anwani_place_id": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}

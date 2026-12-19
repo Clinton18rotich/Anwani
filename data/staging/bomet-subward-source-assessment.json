@@ -1,0 +1,120 @@
+{
+  "dataset": "Anwani Bomet county sub-ward source assessment",
+  "version": "0.1.0",
+  "county_id": "KG-CTY-0036",
+  "county_name": "Bomet",
+  "status": "SOURCE_ASSESSMENT_NOT_VERIFIED_MASTER",
+  "source_refs": [
+    "SRC-023",
+    "SRC-024",
+    "SRC-025",
+    "SRC-026",
+    "SRC-027",
+    "SRC-007",
+    "SRC-003",
+    "SRC-028",
+    "SRC-029",
+    "SRC-029",
+    "SRC-030",
+    "SRC-031"
+  ],
+  "findings": [
+    {
+      "id": "BOM-SW-F001",
+      "subject": "Principal 2014 Act",
+      "finding": "County Assembly repository confirms the principal Act exists and dates from 2014. Full operative provisions, schedules, maps and any boundary schedules have not yet been extracted.",
+      "status": "PARTIALLY_VERIFIED"
+    },
+    {
+      "id": "BOM-SW-F002",
+      "subject": "2019 amendment process",
+      "finding": "The committee report says the Amendment Bill received First Reading on 23 April 2019. A Bill and committee recommendations do not establish enactment, assent, publication or commencement.",
+      "status": "ENACTMENT_NOT_ESTABLISHED"
+    },
+    {
+      "id": "BOM-SW-F003",
+      "subject": "Proposed sub-ward boundary model",
+      "finding": "The Bill proposed sub-ward boundaries identical to national-government sub-location boundaries. The committee report raised concerns and recommended reconsideration, including a location-based option and county legislation for delineation. These are competing proposals, not an operative boundary determination.",
+      "status": "PROPOSAL_ONLY"
+    },
+    {
+      "id": "BOM-SW-F004",
+      "subject": "Village-unit relationship",
+      "finding": "The committee report recommended inserting language equating proposed sub-wards with village units under section 48 of the County Governments Act. The recommendation does not prove the amendment was adopted or that sub-ward names are village names.",
+      "status": "RECOMMENDATION_ONLY"
+    },
+    {
+      "id": "BOM-SW-F005",
+      "subject": "October 2021 sub-ward list",
+      "finding": "The original PDF table has now been read across both pages. Its printed total of 80 is consistent with 80 named entries; the three page-11 continuation entries 5–7 continue the Kapletundo ward row from page 10. The table can be transcribed as a historical source list, while legal status and parent relationships remain subject to official-register confirmation.",
+      "status": "SOURCE_TABLE_CONTINUITY_RESOLVED_LEGAL_STATUS_UNCONFIRMED"
+    },
+    {
+      "id": "BOM-SW-F006",
+      "subject": "September 2021 recruitment notice",
+      "finding": "The notice lists 14 sub-ward administrator recruitment areas and includes national-government sub-location values. This is evidence of administrative/recruitment practice at that time, not proof of legal equivalence between every sub-ward and sub-location.",
+      "status": "OPERATIONAL_REFERENCE_ONLY"
+    },
+    {
+      "id": "BOM-SW-F007",
+      "subject": "2014 Act legal status and county village administration",
+      "finding": "The 2019 County Assembly committee report expressly states that the 2014 Act was assented to and commenced on 21 July 2014. It describes county zones, areas and villages, with community administrators, area administrators and village elders. The current official county website independently says the Act established sub-county, ward, community and village administration and distinguishes national-government locations/sub-locations. The primary Act PDF and schedules still need full extraction before detailed boundary claims.",
+      "status": "ASSENT_AND_COMMENCEMENT_CONFIRMED_STRUCTURE_PARTIALLY_CORROBORATED"
+    },
+    {
+      "id": "BOM-SW-F008",
+      "subject": "October 2021 sub-ward appendix table continuity",
+      "finding": "The original PDF text now exposes the complete two-page table. It lists 80 posts, and the names in the page-11 continuation rows 5–7 follow the preceding Kapletundo entries from page 10. This resolves the earlier extraction ambiguity for the printed list. The table contains 80 named sub-ward references across the county, but the parent labels, spelling and legal classification still require official register confirmation. It remains a recruitment appendix, not the underlying legal boundary schedule.",
+      "status": "80_NAMES_TRANSCRIBED_SOURCE_TABLE_CONTINUITY_READ_PARENT_LEGAL_STATUS_UNCONFIRMED"
+    },
+    {
+      "id": "BOM-SW-F009",
+      "subject": "2025 and 2026 sub-ward assistant recruitment schedules",
+      "finding": "Official county recruitment notices advertise 177 Sub-Ward Administrator Assistant III positions in April 2025 and 182 in April 2026. Their schedules use Ward/Sub Location (2025) and Sub County/Ward/Sub Location (2026) columns. This demonstrates an operational staffing relationship between county sub-ward administration and national sub-location labels, but it does not establish legal identity or exact boundary equivalence. The different counts and names must be treated as dated source snapshots.",
+      "status": "OFFICIAL_OPERATIONAL_SNAPSHOTS_NOT_LEGAL_BOUNDARY_PROOF"
+    },
+    {
+      "id": "BOM-SW-F010",
+      "subject": "2026 official sub-ward staffing schedule row-level transcription",
+      "finding": "The official 2 April 2026 County Government PDF enumerates 182 Sub-Ward Administrator Assistant III staffing-area rows with Sub County, Ward and Sub Location columns. Anw ani has transcribed all 182 item numbers and names. Blank parent cells in continuation tables remain null rather than being guessed. This is a dated operational staffing snapshot, not a legal boundary schedule.",
+      "status": "182_ROWS_TRANSCRIBED_PARENT_GAPS_PRESERVED_NOT_LEGAL_BOUNDARY_PROOF"
+    },
+    {
+      "id": "BOM-SW-F011",
+      "subject": "2025 Bomet job indent and declared-vacancies advertisement are different source types",
+      "finding": "SRC-028 is a County-hosted Job Indent PDF with a 177-area schedule; SRC-030 is the separately published declared-vacancies advertisement with 180 posts. These are not interchangeable records or competing legal registers. Preserve both with their distinct document types. The 2 April 2026 recruitment advertisement (SRC-029) explicitly says it supersedes the earlier advertisement issued 17 April 2025; it does not erase the historical job-indent evidence. None of these staffing documents proves legal sub-ward boundaries.",
+      "status": "DISTINCT_JOB_INDENT_AND_RECRUITMENT_AD_DOCUMENTS_NOT_LEGAL_BOUNDARY_PROOF"
+    },
+    {
+      "id": "BOM-SW-F012",
+      "subject": "8 April 2026 addendum — four additional sub-ward staffing areas",
+      "finding": "The official County Government careers archive lists an 8 April 2026 addendum. It expressly labels four Sub-Ward Administrator Assistant III posts as additional and lists four area tuples: Chepalungu / Siongiroi / Siongiroi; Sotik / Kapletundo / Lelechwet; Konoin / Kimulot / Mugenyi; Bomet East / Kembu / Mogoma. These four records are distinct from the 182 rows in the 2 April base advertisement. If all are additive as the addendum states, the recruitment plan totals 186 positions. They remain staffing-area references, not boundary evidence.",
+      "status": "FOUR_ADDITIONAL_POSTS_OFFICIAL_ADDENDUM_NOT_BOUNDARY_PROOF"
+    },
+    {
+      "id": "BOM-SW-F013",
+      "subject": "2026 advertisement supersession statement",
+      "finding": "The closing section of the 2 April 2026 County recruitment advertisement explicitly states that it supersedes the earlier advertisement issued 17 April 2025. This establishes the recruitment-advertisement sequence for the 2025 public advert and 2026 base advert. It does not make the recruitment schedule a legal boundary register, and the separate 2025 Job Indent remains a distinct planning document.",
+      "status": "SUPERSESSION_EXPLICIT_IN_2026_ADVERTISEMENT"
+    }
+  ],
+  "classification_policy": {
+    "sub_ward_is_not_automatically_a_village": true,
+    "sub_ward_is_not_automatically_a_national_sub_location": true,
+    "bill_and_committee_report_are_not_enacted_law": true,
+    "no_boundaries_or_coordinates_inferred": true,
+    "no_stable_ids_assigned_to_unresolved_names": true,
+    "no_records_promoted_to_verified_master": true,
+    "recruitment_appendix_can_be_transcribed_as_historical_source_names": true,
+    "recruitment_appendix_is_not_legal_boundary_schedule": true
+  },
+  "next_evidence_required": [
+    "Obtain the County Government's 2025 and 2026 authoritative sub-ward/sub-location crosswalk and confirm whether each listed Sub Location is the formal geographic extent of a county sub-ward or merely an administrative staffing reference.",
+    "Obtain and extract the full primary 2014 Act, schedules and any maps; the committee report confirms assent and commencement but does not substitute for the operative text.",
+    "Find the final 2019 Amendment Bill text, Assembly vote/proceedings after committee report, Governor's assent record, County Gazette and Kenya Gazette publication if enacted.",
+    "Obtain the authoritative county sub-ward register and boundary schedule in force on 29 October 2021 and its legal basis.",
+    "Confirm whether the 80 recruitment areas are formally constituted administrative units or a staffing/service-delivery subdivision, and identify any later changes.",
+    "Confirm exact spellings and parent relationships with County Public Service Board and County Department of Administration.",
+    "Keep national-government locations/sub-locations from Ministry of Interior records in separate namespaces."
+  ]
+}

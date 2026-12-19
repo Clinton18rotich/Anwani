@@ -1,0 +1,11 @@
+{
+  "policy": {
+    "observations_loaded": 0,
+    "permanent_anwani_ids_assigned": 0,
+    "no_name_only_identity_matching": true,
+    "source_record_references_required": true,
+    "legal_effect_not_inferred": true,
+    "identity_events_require_separate_review": true
+  },
+  "observations": []
+}

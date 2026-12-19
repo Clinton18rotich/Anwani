@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anwani Evidence Manifest",
+  "description": "Metadata for a privately stored evidence object; never embeds the binary or grants public access.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "evidence_id",
+    "evidence_type",
+    "title",
+    "source_ref",
+    "source_record_ref",
+    "sha256",
+    "media_type",
+    "byte_size",
+    "storage_ref",
+    "privacy_class",
+    "licence_status",
+    "status",
+    "captured_at",
+    "submitted_by",
+    "evidence_location"
+  ],
+  "properties": {
+    "evidence_id": {
+      "type": "string",
+      "pattern": "^AEV-[A-Za-z0-9][A-Za-z0-9._-]{0,195}$"
+    },
+    "evidence_type": {
+      "enum": [
+        "gazette_notice",
+        "legal_instrument",
+        "county_register",
+        "knbs_dataset",
+        "historical_map",
+        "boundary_document",
+        "community_photo",
+        "community_observation",
+        "other"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "source_ref": {
+      "type": "string",
+      "pattern": "^SRC-[0-9]{3}$"
+    },
+    "source_record_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "media_type": {
+      "type": "string",
+      "pattern": "^[a-z0-9.+-]+/[a-z0-9.+-]+$"
+    },
+    "byte_size": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "storage_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "privacy_class": {
+      "enum": [
+        "public",
+        "restricted",
+        "confidential",
+        "personal_data"
+      ]
+    },
+    "licence_status": {
+      "enum": [
+        "redistribution_permitted",
+        "permission_required",
+        "reference_only",
+        "restricted",
+        "unknown",
+        "public_domain"
+      ]
+    },
+    "status": {
+      "enum": [
+        "submitted",
+        "quarantined"
+      ]
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "submitted_by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "evidence_location": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "valid_from": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "valid_to": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "supersedes_evidence_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 200
+    },
+    "redistribution_enabled": {
+      "type": "boolean",
+      "default": false
+    },
+    "public_url": {
+      "type": "null",
+      "description": "Public URLs are intentionally disallowed in manifests; use controlled delivery policy."
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 4000
+    }
+  }
+}
