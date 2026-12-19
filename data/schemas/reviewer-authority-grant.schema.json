@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anwani Reviewer Authority Grant Event",
+  "description": "Grant record only; identity and issuer authority must be independently authenticated.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "principal_ref",
+    "role",
+    "issuer_ref",
+    "grant_basis",
+    "valid_from",
+    "recorded_at"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "principal_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "role": {
+      "enum": [
+        "community_reviewer",
+        "geography_reviewer",
+        "senior_geography_reviewer",
+        "competent_authority_representative"
+      ]
+    },
+    "issuer_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "grant_basis": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 4000
+    },
+    "valid_from": {
+      "type": "string",
+      "format": "date"
+    },
+    "valid_to": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^SRC-[0-9]{3}$"
+      }
+    },
+    "mandate_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "mandate_basis": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 4000
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "role": {
+            "const": "competent_authority_representative"
+          }
+        },
+        "required": [
+          "role"
+        ]
+      },
+      "then": {
+        "required": [
+          "mandate_ref",
+          "mandate_basis"
+        ]
+      }
+    }
+  ]
+}
