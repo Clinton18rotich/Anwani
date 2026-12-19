@@ -101,6 +101,13 @@
       "target": "2019 Census Atlas reference maps and administrative context",
       "status": "published_atlas_registered_not_village_vector_data",
       "access_permission": "CC_BY_NC_4.0_commercial_reuse_not_permitted_without_permission"
+    },
+    {
+      "source_ref": "SRC-013",
+      "custodian": "County Government of Bomet",
+      "target": "Five published county sub-county/constituency headings and 25 ward names for source-acquisition scaffolding",
+      "status": "source_backed_staging_extract_created_requires_legal_and_iebc_cross_check",
+      "access_permission": "reference_only_no_geometry_or_redistribution_claim"
     }
   ],
   "county_workstreams": [
