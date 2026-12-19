@@ -97,6 +97,11 @@ geographic context, durable place identities, physical addresses, entrance
 references and, as validated road/path data becomes available, routing and
 navigation services.
 
+The first geodesic measurement primitives are documented in
+`docs/architecture/geospatial-measurement-primitives.md` and implemented in
+`scripts/geospatial_measurement.py`; these are domain components, not yet a
+public routing or nearby-search API.
+
 The capability architecture is documented in
 `docs/architecture/positioning-and-geospatial-intelligence.md`. The first
 device-reported position observation validator is
