@@ -87,6 +87,8 @@ def intake_package(package_path, storage_root, metadata, *, known_sources, max_b
 
     temp_path = None
     published = False
+    manifest_published = False
+    manifest_path = root / (release_id + ".manifest.json")
     try:
         os.close(lock_fd)
         if target.exists() or target.is_symlink():
@@ -145,8 +147,33 @@ def intake_package(package_path, storage_root, metadata, *, known_sources, max_b
             "release_state": "quarantined",
             "national_coverage_claimed": False,
         })
-        return validate_release(manifest, set(known_sources))
+        validated = validate_release(manifest, set(known_sources))
+        if manifest_path.exists() or manifest_path.is_symlink():
+            raise PackageIntakeError("release manifest already exists")
+        manifest_fd, manifest_temp_name = tempfile.mkstemp(
+            prefix=release_id + ".", suffix=".manifest.part", dir=root
+        )
+        manifest_temp = Path(manifest_temp_name)
+        try:
+            os.fchmod(manifest_fd, 0o600)
+            with os.fdopen(manifest_fd, "w", encoding="utf-8") as output:
+                json.dump(validated, output, indent=2, sort_keys=True)
+                output.write("\\n")
+                output.flush()
+                os.fsync(output.fileno())
+            os.replace(manifest_temp, manifest_path)
+            manifest_published = True
+        finally:
+            manifest_temp.unlink(missing_ok=True)
+        directory_fd = os.open(root, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+        try:
+            os.fsync(directory_fd)
+        finally:
+            os.close(directory_fd)
+        return validated
     except Exception:
+        if manifest_published and manifest_path.exists():
+            manifest_path.unlink()
         if published and target.exists():
             target.unlink()
         raise
