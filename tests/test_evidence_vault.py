@@ -49,9 +49,9 @@ class EvidenceVaultTests(unittest.TestCase):
         with self.assertRaisesRegex(EvidenceVaultError, "does not permit"):
             validate_manifest(manifest(licence_status="unknown",redistribution_enabled=True))
 
-    def test_accepted_evidence_requires_known_licence(self):
-        with self.assertRaisesRegex(EvidenceVaultError, "unknown licence"):
-            validate_manifest(manifest(status="accepted",licence_status="unknown"))
+    def test_manifest_cannot_skip_initial_review_stages(self):
+        with self.assertRaisesRegex(EvidenceVaultError, "initial evidence status"):
+            validate_manifest(manifest(status="accepted"))
 
     def test_supersession_keeps_prior_record(self):
         self.vault.register(manifest())
