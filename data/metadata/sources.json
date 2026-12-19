@@ -665,6 +665,72 @@
       "licensing": "Creative Commons Attribution-NonCommercial 4.0 International",
       "commercial_use": "noncommercial_only_unless_separate_permission",
       "notes": "Repository metadata says Atlas boundaries/units are those of 2009: 158 districts and 7,149 sub-locations. Useful for historical boundary context, not a current village register. Respect stated CC BY-NC 4.0 licence."
+    },
+    {
+      "source_id": "SRC-041",
+      "authority": "Kenya National Bureau of Statistics (KNBS)",
+      "document": "Census Cartographic Mapping",
+      "classification": [
+        "census_cartographic_methodology",
+        "village_boundary_mapping",
+        "enumeration_area_mapping"
+      ],
+      "publication_date": "2017-05-04",
+      "url": "https://www.knbs.or.ke/census-cartographic-mapping/",
+      "source_type": "official_knbs_census_mapping_notice",
+      "verification_status": "official_page_observed",
+      "licensing": "website_terms_and_data_reuse_permissions_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "KNBS says 2019 census cartographic mapping used smartphones; KNBS staff worked with chiefs, assistant chiefs and village elders to identify village boundaries and list homesteads/households. The notice also says household names and household-head names were collected confidentially. Anwani must request only releasable non-personal geographic layers and must not ingest confidential household listings."
+    },
+    {
+      "source_id": "SRC-042",
+      "authority": "Kenya National Bureau of Statistics (KNBS)",
+      "document": "Use of Geographic Information System and Geo-Spatial Technology in Managing and Mapping for the 2019 Kenya Population and Housing Census",
+      "classification": [
+        "census_cartographic_methodology",
+        "enumeration_area_geography",
+        "homestead_gps_mapping"
+      ],
+      "publication_date": null,
+      "url": "https://www.knbs.or.ke/use-of-geographic-information-system-and-geo-spatial-technology-in-managing-and-mapping-for-the-2019-kenya-population-and-housing-census/",
+      "source_type": "official_knbs_methodology_article",
+      "verification_status": "official_page_observed",
+      "licensing": "website_terms_and_data_reuse_permissions_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "KNBS describes mobile/GIS cartographic mapping, GPS coordinates for homesteads, households and other features, digitisation using satellite imagery in rural areas and aerial photographs in urban areas, and production of sub-location and EA maps. This is evidence of mapping methods and map products, not proof that household point data is publicly releasable."
+    },
+    {
+      "source_id": "SRC-043",
+      "authority": "Kenya National Bureau of Statistics (KNBS)",
+      "document": "2019 Kenya Population and Housing Census Volume III — Enumeration Area definition",
+      "classification": [
+        "census_methodology",
+        "enumeration_area_definition"
+      ],
+      "publication_date": "2020-02-21",
+      "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/2019-Kenya-population-and-Housing-Census-Volume-3-Distribution-of-Population-by-Age-and-Sex.pdf",
+      "source_type": "official_census_publication",
+      "verification_status": "definition_observed",
+      "licensing": "publication_reuse_terms_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "Defines an EA as a designated enumeration area averaging about 100 households, varying roughly 50–149, and explicitly states an EA may be a village, group of villages or part of a village. Therefore EA polygons cannot be treated as village boundaries without an authoritative crosswalk."
+    },
+    {
+      "source_id": "SRC-044",
+      "authority": "Kenya National Bureau of Statistics (KNBS)",
+      "document": "2009 Kenya Population and Housing Census — KeNADA catalogue",
+      "classification": [
+        "census_microdata_catalogue",
+        "historical_ea_geographic_coverage"
+      ],
+      "publication_date": "2009-08-24",
+      "url": "https://statistics.knbs.or.ke/nada/index.php/catalog/68",
+      "source_type": "official_knbs_microdata_catalogue",
+      "verification_status": "catalogue_metadata_observed",
+      "licensing": "dataset_access_conditions_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "Catalogue records the census as whole-country coverage with Enumeration Area as geographic unit and household/individual units of analysis. Public reports tabulated population at sub-location and higher levels. Catalogue access and metadata do not prove a downloadable village name register or public EA geometry."
     }
   ]
 }
