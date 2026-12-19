@@ -48,6 +48,15 @@ class BometAdministrativeFrameworkTests(unittest.TestCase):
             self.assertEqual(sum(row["locations"] for row in breakdown), observation["reported_locations"])
             self.assertEqual(sum(row["sub_locations"] for row in breakdown), observation["reported_sub_locations"])
 
+    def test_approved_and_earlier_cidp_versions_are_distinguished(self):
+        approved = self.data["source_observations"]["county_cidp_2023_2027"]
+        earlier = self.data["source_observations"]["county_cidp_assembly_copy"]
+        self.assertEqual(approved["document_date"], "2023-03-01")
+        self.assertEqual(approved["reported_villages"], 1275)
+        self.assertEqual(earlier["document_date"], "2022-09-23")
+        self.assertEqual(earlier["reported_villages"], 2027)
+        self.assertTrue(self.data["policy"]["earlier_assembly_hosted_cidp_is_not_assumed_to_be_approved_final_version"])
+
     def test_aggregate_counts_are_not_misrepresented_as_village_records(self):
         self.assertTrue(self.data["policy"]["aggregate_counts_not_village_identity_records"])
         self.assertTrue(self.data["validation"]["reported_aggregate_totals_are_not_cross_source_equivalent"])
