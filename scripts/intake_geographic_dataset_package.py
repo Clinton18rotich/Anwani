@@ -86,6 +86,7 @@ def intake_package(package_path, storage_root, metadata, *, max_bytes=MAX_PACKAG
         raise PackageIntakeError("release ID is already being processed or exists") from exc
 
     temp_path = None
+    published = False
     try:
         os.close(lock_fd)
         if target.exists() or target.is_symlink():
@@ -123,6 +124,7 @@ def intake_package(package_path, storage_root, metadata, *, max_bytes=MAX_PACKAG
             if byte_size == 0:
                 raise PackageIntakeError("empty packages are not accepted")
             os.replace(temp_path, target)
+            published = True
             temp_path = None
             os.chmod(target, 0o600)
             directory_fd = os.open(root, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
@@ -147,7 +149,7 @@ def intake_package(package_path, storage_root, metadata, *, max_bytes=MAX_PACKAG
         # other release invariants before a manifest can be returned.
         return validate_release(manifest, {manifest.get("source_ref")})
     except Exception:
-        if target.exists():
+        if published and target.exists():
             target.unlink()
         raise
     finally:
