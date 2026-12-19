@@ -1,6 +1,6 @@
 # Address Registration Discovery Workflow
 
-**Status:** Domain orchestration implemented; production repository, API and client are not connected.
+**Status:** Domain orchestration implemented; production repository, API and client are not connected. Persistence is blocked pending the [canonical permanent-address identity model](permanent-address-identity-and-versioning.md).
 
 ## Purpose
 
@@ -32,6 +32,10 @@ It must:
 - never return exact private data to the API caller through this method.
 
 The workflow caps one lookup at 250 records. The existing pairwise comparison engine is therefore bounded to a manageable request size. The repository must fail closed if it cannot enforce the privacy policy.
+
+## Permanent identity gate
+
+A duplicate candidate is not an identity match and must never trigger an automatic merge. The final repository must allocate one permanent ID atomically, make creation idempotent, preserve version history and enforce privacy in the database. The current separate address and place draft registries must be reconciled before production persistence.
 
 ## Important limitations
 
