@@ -47,6 +47,22 @@ County → County Sub-county → Ward → Village Unit
 Relationships between classification systems must be explicitly
 represented and supported by authoritative evidence.
 
+### Village-first addressing
+
+Anwani's Kenyan rural-addressing foundation is the **Kenya Village Registry**.
+It will distinguish national-government administrative villages, county-government
+village units, locally recognised settlements and census enumeration areas.
+These are not interchangeable classifications. Every village/place identity
+will have source-backed names, explicit administrative relationships, versioned
+geometry where available and a permanent Anwani ID. Homesteads, buildings,
+entrances and units will be separately addressable identities within this
+geographic foundation.
+
+The acquisition and verification model is documented in
+`docs/architecture/kenya-village-registry.md`. No national village coverage
+is claimed until records have been acquired, reconciled and independently
+validated county by county.
+
 ## Data quality and integrity principles
 
 - Stable internal identifiers.
