@@ -28,6 +28,7 @@ CLASSIFICATIONS = {
     "county_village_unit",
     "locally_recognised_settlement",
     "census_village_reference",
+    "census_enumeration_area",
 }
 REQUIRED_COLUMNS = {
     "source_id",
@@ -234,6 +235,7 @@ SOURCE_NAMESPACE_BY_CLASSIFICATION = {
     "county_village_unit": "county_government_register",
     "locally_recognised_settlement": "local_community_record",
     "census_village_reference": "census_cartography",
+    "census_enumeration_area": "census_cartography",
 }
 
 
