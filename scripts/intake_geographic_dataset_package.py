@@ -46,7 +46,7 @@ def _private_directory(path: Path) -> Path:
     return resolved
 
 
-def intake_package(package_path, storage_root, metadata, *, max_bytes=MAX_PACKAGE_BYTES):
+def intake_package(package_path, storage_root, metadata, *, known_sources, max_bytes=MAX_PACKAGE_BYTES):
     """Copy one package into private quarantine and return its verified manifest.
 
     metadata must contain the provenance and review fields required by the
@@ -145,9 +145,7 @@ def intake_package(package_path, storage_root, metadata, *, max_bytes=MAX_PACKAG
             "release_state": "quarantined",
             "national_coverage_claimed": False,
         })
-        # The source registry is checked by the caller/CLI; this validates all
-        # other release invariants before a manifest can be returned.
-        return validate_release(manifest, {manifest.get("source_ref")})
+        return validate_release(manifest, set(known_sources))
     except Exception:
         if published and target.exists():
             target.unlink()
@@ -165,7 +163,7 @@ def main():
     args = parser.parse_args()
     try:
         metadata = json.loads(Path(args.metadata).read_text(encoding="utf-8"))
-        manifest = intake_package(args.package, args.storage_root, metadata, max_bytes=args.max_bytes)
+        root = Path(__file__).resolve().parents[1]\n        source_registry = json.loads((root / "data/metadata/sources.json").read_text(encoding="utf-8"))\n        known_sources = {entry["source_id"] for entry in source_registry["sources"]}\n        manifest = intake_package(args.package, args.storage_root, metadata, known_sources=known_sources, max_bytes=args.max_bytes)
     except (OSError, json.JSONDecodeError, PackageIntakeError, ReleaseManifestError) as exc:
         parser.error(str(exc))
     print(json.dumps(manifest, indent=2, sort_keys=True))
