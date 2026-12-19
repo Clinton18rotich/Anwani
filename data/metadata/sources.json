@@ -224,6 +224,43 @@
       "licensing": "not_established_for_geospatial_extraction",
       "commercial_use": "permission_required",
       "notes": "The accessible document reports 2,027 villages, 72 locations and 182 sub-locations and attributes the village figure to KNBS 2019 and county/IEBC sources in different tables. These are source claims, not imported registry totals. Conflicts with other official Bomet materials require formal reconciliation."
+    },
+    {
+      "source_id": "SRC-015",
+      "authority": "National Assembly of Kenya — Joint Legal Affairs and Justice and Legal Affairs Committee report",
+      "document": "Joint JLACs report on the Constitution of Kenya (Amendment) Bill, 2020, paragraph 522",
+      "classification": [
+        "village_reference",
+        "census_enumeration_area",
+        "administrative_crosswalk"
+      ],
+      "publication_date": null,
+      "url": "https://parliament.go.ke/sites/default/files/2021-04/JOINT%20JLACS%20COK%20AMENDMENT%20BILL%202020%20REPORT%20-%20NATIONAL%20ASSEMBLY%20%281%29.pdf",
+      "source_type": "parliamentary_report_reproducing_knbs_evidence",
+      "verification_status": "document_content_verified",
+      "licensing": "report_reference_only_underlying_knbs_data_not_provided",
+      "commercial_use": "not_a_data_licence",
+      "notes": "Paragraph 522 reproduces KNBS evidence that cartographic mapping covered villages as the smallest ground unit, referred to a village as an enumeration area in that explanation, and recorded the administrative and political units to which it belonged. Request the original KNBS definitions and village-to-EA crosswalk; do not generalise interchangeability beyond the source's exact dataset and definition."
+    },
+    {
+      "source_id": "SRC-016",
+      "authority": "National Treasury and Economic Planning",
+      "document": "Standard Chart of Accounts (SCOA) Manual, March 2026 — Geographic Location Segment",
+      "classification": [
+        "geographic_classification_reference",
+        "national_admin_units",
+        "county_devolved_units",
+        "constituency",
+        "electoral_ward",
+        "village"
+      ],
+      "publication_date": "2026-03-01",
+      "url": "https://www.treasury.go.ke/sites/default/files/Latest%20updates/SCOA%20Mar%202026.pdf",
+      "source_type": "official_government_classification_reference",
+      "verification_status": "document_content_verified",
+      "licensing": "webpage_reference_only",
+      "commercial_use": "not_assessed_for_derived_data",
+      "notes": "March 2026 edition sets out distinct National Government administrative, county devolved and IEBC constituency/ward classifications; states village is part of the county-government geographic structure and that national location/sub-location/village harmonisation remains an ongoing exercise. Supersedes the November 2025 reference as the newer edition, but is not a village register."
     }
   ]
 }
