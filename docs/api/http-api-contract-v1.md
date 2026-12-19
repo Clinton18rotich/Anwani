@@ -17,7 +17,7 @@ This contract defines the boundary before implementation. It does not claim that
 
 ## 2. Authentication and client isolation
 
-The current development API accepts separate platform credentials through `ANWANI_API_CLIENTS_JSON`. Each record contains a unique client ID, a SHA-256 token digest, explicit geography scopes and an active flag. The older single-token `ANWANI_API_TOKEN_SHA256` setting remains a local-development compatibility option. The current service has no credential issuance or rotation endpoint; disabling a client requires protected configuration change and service restart. Production requests must use registered client credentials over TLS. Credentials must be stored hashed, scoped, revocable, rotated and rate-limited. A client may access only products and fields included in its entitlement. The current WSGI process applies a bounded per-client fixed-window request limit (default 120 requests per minute); production must add a shared distributed limit and network-level abuse protection.
+The current development API accepts separate platform credentials through `ANWANI_API_CLIENTS_JSON`. County data and source metadata use separate scopes (`geography:counties:read` and `geography:sources:read`); the source endpoints return an allowlisted public metadata projection and never return raw documents, source URLs or private evidence. Each record contains a unique client ID, a SHA-256 token digest, explicit geography scopes and an active flag. The older single-token `ANWANI_API_TOKEN_SHA256` setting remains a local-development compatibility option. The current service has no credential issuance or rotation endpoint; disabling a client requires protected configuration change and service restart. Production requests must use registered client credentials over TLS. Credentials must be stored hashed, scoped, revocable, rotated and rate-limited. A client may access only products and fields included in its entitlement. The current WSGI process applies a bounded per-client fixed-window request limit (default 120 requests per minute); production must add a shared distributed limit and network-level abuse protection.
 
 Do not place API credentials in query strings. Do not expose privileged source/evidence records through public search endpoints. Development fixtures must use synthetic credentials and data.
 
@@ -59,7 +59,8 @@ Do not include stack traces, SQL details, credentials or private source material
 | `GET /v1/admin-units/{unitId}` | Retrieve an approved administrative unit | Unit type and verification metadata |
 | `GET /v1/admin-units/{unitId}/ancestors` | Retrieve explicitly supported parent relationships | Relationship evidence must be approved |
 | `GET /v1/admin-units/{unitId}/children` | List supported child relationships | Relationship evidence must be approved |
-| `GET /v1/sources/{sourceId}` | Retrieve public source metadata | Exclude restricted evidence and documents |
+| `GET /v1/sources` | List public source-register metadata with bounded, signed pagination | Requires `geography:sources:read`; excludes source documents and private evidence |
+| `GET /v1/sources/{sourceId}` | Retrieve one public source metadata record | Requires `geography:sources:read`; returns licensing/verification metadata only |
 
 Do not expose the documentary IEBC registration-centre extraction as verified ward, village or address master data. Preserve EXC-001 and other open exceptions in the data-quality process.
 
