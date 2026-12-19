@@ -277,3 +277,5 @@ Bomet county sub-ward legislation and source uncertainty are assessed separately
 The 80 historical Bomet sub-ward name candidates are staged with full source provenance in `data/staging/bomet-subward-candidates-2021.json`; they are not verified village or boundary records.
 
 Bomet's dated 2021, 2025 and 2026 sub-ward staffing schedules are recorded as separate source snapshots; they are not treated as authoritative boundary crosswalks.
+
+The 2 April 2026 official Bomet vacancy schedule's 182 Sub-Ward Administrator Assistant III area rows are transcribed in `data/staging/bomet-subward-candidates-2026.json`. Blank source parent cells remain unresolved; the records are staffing-area references, not verified legal boundaries.
