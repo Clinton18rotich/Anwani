@@ -91,3 +91,16 @@ No historical events are currently loaded. The model is prepared, not a claim th
 - No event is promoted from name similarity alone.
 - Rejected and disputed assertions remain auditable.
 - No event automatically changes a delivery destination or discloses private coordinates.
+
+
+## Historical relationship query behaviour
+
+The historical event query layer is implemented in:
+- `scripts/historical_relationship_repository_postgres.py`
+- `scripts/historical_relationship_service.py`
+
+A caller with `places:history:read` can retrieve events where a place appears as a subject or successor. Queries can be constrained by valid date and by the time Anwani recorded the event. Callers can request only authoritatively confirmed events or include candidate, corroborated, disputed, rejected and superseded records with their status preserved.
+
+The service classifies each relationship relative to the requested place as predecessor, successor or same-identity. It returns related permanent IDs and evidence metadata. It deliberately does **not** choose a current destination or redirect a customer to a successor. Historical relationships are not proof of present-day reachability or delivery suitability; the current destination must be resolved and confirmed independently.
+
+This is a direct event lookup, not yet a recursive multi-generation lineage graph. Recursive traversal must preserve event status, valid-time ordering, cycles, ambiguity and branch splits rather than selecting a single successor automatically.
