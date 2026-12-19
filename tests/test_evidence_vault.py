@@ -63,6 +63,10 @@ class EvidenceVaultTests(unittest.TestCase):
 
     def test_review_history_is_append_only(self):
         self.vault.register(manifest())
+        self.vault.record_review("AEV-0001","quarantined","SYSTEM:INGEST",
+                                 "File placed in quarantine for scanning.","2026-12-19T09:30:00Z")
+        self.vault.record_review("AEV-0001","reviewed","REVIEWER-1",
+                                 "Initial source inspection completed.","2026-12-19T09:45:00Z")
         self.vault.record_review("AEV-0001","disputed","REVIEWER-1",
                                  "Source scan is incomplete.","2026-12-19T10:00:00Z")
         self.vault.record_review("AEV-0001","accepted","REVIEWER-2",
@@ -72,11 +76,19 @@ class EvidenceVaultTests(unittest.TestCase):
 
     def test_review_timestamp_cannot_move_backwards(self):
         self.vault.register(manifest())
+        self.vault.record_review("AEV-0001","quarantined","SYSTEM:INGEST",
+                                 "File placed in quarantine for scanning.","2026-12-19T09:30:00Z")
         self.vault.record_review("AEV-0001","reviewed","REVIEWER-1",
                                  "Initial inspection completed.","2026-12-19T10:00:00Z")
         with self.assertRaisesRegex(EvidenceVaultError, "move backwards"):
             self.vault.record_review("AEV-0001","rejected","REVIEWER-2",
                                      "Evidence is not authentic.","2026-12-19T09:00:00Z")
+
+    def test_evidence_cannot_skip_quarantine_review(self):
+        self.vault.register(manifest())
+        with self.assertRaisesRegex(EvidenceVaultError,"invalid evidence status transition"):
+            self.vault.record_review("AEV-0001","accepted","REVIEWER-1",
+                                     "Attempt to skip review stage.","2026-12-19T10:00:00Z")
 
     def test_sha256_helper(self):
         self.assertEqual(sha256_bytes(b"abc"),
