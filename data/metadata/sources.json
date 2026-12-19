@@ -332,6 +332,44 @@
       "licensing": "public_reference_only",
       "commercial_use": "not_assessed_for_derived_data",
       "notes": "Spatial-plan ward grouping contains additional spelling/name variants including Singoroi/Siongiroi and Cheson/Chesoen. It is a planning reference, not a legal ward-boundary dataset."
+    },
+    {
+      "source_id": "SRC-021",
+      "authority": "County Government of Bomet",
+      "document": "Annual Development Plan FY 2020/2021 — Administrative and Political Units",
+      "classification": [
+        "national_admin_location",
+        "national_admin_sub_location",
+        "village_count_reference",
+        "county_sub_county",
+        "electoral_ward"
+      ],
+      "publication_date": "2020",
+      "url": "https://bomet.go.ke/wp-content/uploads/2021/06/ADP-2020-21.pdf",
+      "source_type": "official_county_planning_document_reproducing_county_commissioner_data",
+      "verification_status": "document_content_verified",
+      "licensing": "public_reference_only",
+      "commercial_use": "not_assessed_for_derived_data",
+      "notes": "Page 16 reproduces a County Commissioner, Bomet source table: 66 locations, 177 sub-locations and 1,977 villages, with per-sub-county breakdowns. Counts are source-reported aggregates, not village identities or boundary data."
+    },
+    {
+      "source_id": "SRC-022",
+      "authority": "County Government of Bomet",
+      "document": "Approved Annual Development Plan FY 2023/2024 — Administrative and Political Units",
+      "classification": [
+        "national_admin_location",
+        "national_admin_sub_location",
+        "village_count_reference",
+        "county_sub_county",
+        "electoral_ward"
+      ],
+      "publication_date": "2023",
+      "url": "https://bomet.go.ke/wp-content/uploads/2023/09/APPROVED-ADP-FY-2023-2024.pdf",
+      "source_type": "official_county_planning_document",
+      "verification_status": "document_content_verified",
+      "licensing": "public_reference_only",
+      "commercial_use": "not_assessed_for_derived_data",
+      "notes": "Page 19 reports 77 locations, 190 sub-locations and 1,275 villages; the table attributes the village distribution to the County Governor's Office. These aggregates are retained as reported and are not assumed equivalent to the County Commissioner/KNBS figures."
     }
   ]
 }
