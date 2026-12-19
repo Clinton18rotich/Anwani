@@ -1,5 +1,5 @@
 import unittest
-from scripts.reviewer_authority import InMemoryReviewerAuthorityRegistry, ReviewerAuthorityError
+from scripts.reviewer_authority import InMemoryReviewerAuthorityRegistry, ReviewerAuthorityError, authorise_decision
 
 
 def grant(**overrides):
@@ -87,6 +87,32 @@ class ReviewerAuthorityTests(unittest.TestCase):
     def test_malformed_source_scope_rejected_cleanly(self):
         with self.assertRaisesRegex(ReviewerAuthorityError, "array of strings"):
             self.registry.grant(grant(source_refs=[{}]))
+
+    def test_decision_authorisation_checks_both_source_records(self):
+        self.registry.grant(grant(source_refs=[]))
+        decision = {"decision":"corroborate","reviewer_ref":"PERSON-1",
+                    "reviewer_role":"geography_reviewer",
+                    "from_source_ref":"SRC-003","to_source_ref":"SRC-004",
+                    "recorded_at":"2026-12-19T08:30:00Z"}
+        self.assertEqual(len(authorise_decision(self.registry, decision)), 2)
+
+    def test_decision_cannot_be_retroactively_authorised(self):
+        self.registry.grant(grant(source_refs=[], recorded_at="2026-12-19T09:00:00Z"))
+        decision = {"decision":"corroborate","reviewer_ref":"PERSON-1",
+                    "reviewer_role":"geography_reviewer",
+                    "from_source_ref":"SRC-003","to_source_ref":"SRC-004",
+                    "recorded_at":"2026-12-19T08:30:00Z"}
+        with self.assertRaisesRegex(ReviewerAuthorityError, "no active grant"):
+            authorise_decision(self.registry, decision)
+
+    def test_decision_role_must_match_grant(self):
+        self.registry.grant(grant(source_refs=[]))
+        decision = {"decision":"corroborate","reviewer_ref":"PERSON-1",
+                    "reviewer_role":"senior_geography_reviewer",
+                    "from_source_ref":"SRC-003","to_source_ref":"SRC-004",
+                    "recorded_at":"2026-12-19T08:30:00Z"}
+        with self.assertRaisesRegex(ReviewerAuthorityError, "does not match"):
+            authorise_decision(self.registry, decision)
 
     def test_expired_grant_does_not_authorise(self):
         self.registry.grant(grant(valid_to="2026-06-30"))
