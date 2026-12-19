@@ -59,6 +59,26 @@ class ReviewerAuthorityTests(unittest.TestCase):
                                          "2026-12-19T08:30:00Z")
         self.assertEqual(result["role"], "geography_reviewer")
 
+    def test_revocation_cannot_target_another_principal(self):
+        self.registry.grant(grant())
+        with self.assertRaisesRegex(ReviewerAuthorityError, "does not match"):
+            self.registry.revoke({"event_id":"REVOKE-1","grant_event_id":"GRANT-1",
+                                  "revoked_by":"ADMIN-1","principal_ref":"PERSON-2",
+                                  "reason":"Wrong principal was supplied.",
+                                  "recorded_at":"2026-12-19T09:00:00Z"})
+
+    def test_revocation_cannot_predate_grant(self):
+        self.registry.grant(grant())
+        with self.assertRaisesRegex(ReviewerAuthorityError, "predate"):
+            self.registry.revoke({"event_id":"REVOKE-1","grant_event_id":"GRANT-1",
+                                  "revoked_by":"ADMIN-1","principal_ref":"PERSON-1",
+                                  "reason":"Incorrect earlier timestamp.",
+                                  "recorded_at":"2025-12-19T09:00:00Z"})
+
+    def test_malformed_source_scope_rejected_cleanly(self):
+        with self.assertRaisesRegex(ReviewerAuthorityError, "array of strings"):
+            self.registry.grant(grant(source_refs=[{}]))
+
     def test_expired_grant_does_not_authorise(self):
         self.registry.grant(grant(valid_to="2026-06-30"))
         with self.assertRaisesRegex(ReviewerAuthorityError, "no active grant"):
