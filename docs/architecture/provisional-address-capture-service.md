@@ -1,6 +1,6 @@
 # Provisional Address Capture Domain Service
 
-**Status:** Domain validation and repository contract implemented; private discovery orchestration is implemented as a separate domain service. No HTTP endpoint or production database adapter is connected. Migration 002 remains DRAFT.
+**Status:** Domain validation and repository contract implemented; private discovery orchestration is implemented as a separate domain service. No HTTP endpoint or production database adapter is connected. Migrations 002 and 003 remain DRAFT pending the canonical identity and private-spatial-storage redesign in [Permanent Address Identity and Versioning](permanent-address-identity-and-versioning.md).
 
 ## Scope
 
@@ -34,6 +34,10 @@ The separate `address_registration_workflow.py` coordinates the capture validato
 ## Repository contract
 
 The injected repository implements `create_address_with_event(record, event_type, actor)` as one transaction. Production PostgreSQL/PostGIS adapter, API authentication, owner access, versioned edits, consent ledger, retention, encryption, QR issuance and real device permission UI are not part of this slice.
+
+## Identity and Chukua integration gate
+
+The capture service currently issues an opaque address ID through an injected issuer and delegates persistence to a repository. This is a domain contract only. It must not be wired to the current draft migrations until the canonical identity model is enforced by database constraints and atomic operations. A permanent address ID and version must be retained independently of coordinates, names and verification changes. Chukua consumes the ID/version and provenance under the target API contract; it does not create or own that identity. See [the Anwani–Chukua address disclosure API contract](chukua-address-disclosure-api-contract-v1.md).
 
 ## Non-claims
 
