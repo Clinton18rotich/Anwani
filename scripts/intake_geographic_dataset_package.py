@@ -192,7 +192,8 @@ def main():
         metadata = json.loads(Path(args.metadata).read_text(encoding="utf-8"))
         root = Path(__file__).resolve().parents[1]
         source_registry = json.loads((root / "data/metadata/sources.json").read_text(encoding="utf-8"))
-        known_sources = {entry["source_id"] for entry in source_registry["sources"]}\n        manifest = intake_package(args.package, args.storage_root, metadata, known_sources=known_sources, max_bytes=args.max_bytes)
+        known_sources = {entry["source_id"] for entry in source_registry["sources"]}
+        manifest = intake_package(args.package, args.storage_root, metadata, known_sources=known_sources, max_bytes=args.max_bytes)
     except (OSError, json.JSONDecodeError, PackageIntakeError, ReleaseManifestError) as exc:
         parser.error(str(exc))
     print(json.dumps(manifest, indent=2, sort_keys=True))
