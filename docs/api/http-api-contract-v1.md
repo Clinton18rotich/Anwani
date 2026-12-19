@@ -1,6 +1,6 @@
 # Anwani HTTP API Contract — Version 1 Design
 
-**Status:** Contract baseline; endpoints are not yet implemented or deployed.
+**Status:** Contract baseline with a partial county-reference API implementation; the initial WSGI service is development-only and is not deployed for production use.
 **Base path:** `/v1`
 **Primary consumers:** FarmDirect Logistics and other separately authorised clients.
 
@@ -17,7 +17,7 @@ This contract defines the boundary before implementation. It does not claim that
 
 ## 2. Authentication and client isolation
 
-Production requests use a registered client credential over TLS. Credentials must be stored hashed where feasible, scoped, revocable, rotated and rate-limited. A client may access only products and fields included in its entitlement.
+The current development API accepts one configured bearer credential whose SHA-256 digest is supplied through `ANWANI_API_TOKEN_SHA256`; it does not yet provide a per-client credential registry, scopes, rotation or revocation. Production requests must use registered client credentials over TLS. Credentials must be stored hashed, scoped, revocable, rotated and rate-limited. A client may access only products and fields included in its entitlement. The current WSGI process applies a bounded fixed-window request limit (default 120 requests per minute); production must add a shared distributed limit and network-level abuse protection.
 
 Do not place API credentials in query strings. Do not expose privileged source/evidence records through public search endpoints. Development fixtures must use synthetic credentials and data.
 
