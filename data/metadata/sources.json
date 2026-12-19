@@ -298,6 +298,40 @@
       "licensing": "CC_BY_NC_4.0",
       "commercial_use": "permission_required",
       "notes": "Published atlas reference maps and county-level administrative/reference information. Repository metadata indicates Attribution-NonCommercial 4.0; do not assume commercial redistribution rights or that the atlas contains village-level vector data."
+    },
+    {
+      "source_id": "SRC-019",
+      "authority": "County Government of Bomet",
+      "document": "County Annual Development Plan FY 2025/2026",
+      "classification": [
+        "county_sub_county",
+        "constituency",
+        "electoral_ward"
+      ],
+      "publication_date": "2025",
+      "url": "https://bomet.go.ke/wp-content/uploads/2024/09/COUNTY-GOVERNMENT-OF-BOMET-CADP-FOR-FY-2025-2026.pdf",
+      "source_type": "official_county_planning_document",
+      "verification_status": "document_content_verified",
+      "licensing": "public_reference_only",
+      "commercial_use": "not_assessed_for_derived_data",
+      "notes": "Table 2 lists constituency and main ward names. It contains spelling/name-order variants relative to the county webpage and other county documents, including Kongasi/Kongasis, Nyangores/Nyongores, Singoroi/Siongiroi, Ndani/Ndanai and Manaret/Rongena. Preserve source-specific variants; no automatic canonicalisation."
+    },
+    {
+      "source_id": "SRC-020",
+      "authority": "County Government of Bomet",
+      "document": "Bomet County Spatial Plan 2022–2031",
+      "classification": [
+        "county_sub_county",
+        "electoral_ward",
+        "spatial_planning"
+      ],
+      "publication_date": "2022",
+      "url": "https://www.maarifa.cog.go.ke/sites/default/files/2025-08/Bomet%20County%20Spatial%20Plan%20%282022-2031%29_0.pdf",
+      "source_type": "official_county_spatial_plan",
+      "verification_status": "document_content_verified",
+      "licensing": "public_reference_only",
+      "commercial_use": "not_assessed_for_derived_data",
+      "notes": "Spatial-plan ward grouping contains additional spelling/name variants including Singoroi/Siongiroi and Cheson/Chesoen. It is a planning reference, not a legal ward-boundary dataset."
     }
   ]
 }
