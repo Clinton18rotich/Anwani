@@ -582,6 +582,23 @@
       "licensing": "official_site_reuse_terms_require_review",
       "commercial_use": "not_assessed",
       "notes": "Page 3 records a motion to rescind the Assembly's prior resolution adopting the Committee of the Whole report on the 2014 Bill and recommit it for further amendments. A member said proposed clause 13(4) deleted locations and sub-locations and created village administration, but the committee report had omitted that amendment. The motion was agreed to. This demonstrates the Bill was still undergoing material amendment on 8 May 2014; it is legislative history, not by itself the final enacted text. Compare the final Act and Gazette."
+    },
+    {
+      "source_id": "SRC-036",
+      "authority": "County Assembly of Bomet, Committee on Administration, Peace, Justice and Legal Affairs",
+      "document": "Report on the County Coordination of Government Functions Bill, 2014",
+      "classification": [
+        "primary_legislative_committee_report",
+        "principal_act_legislative_history",
+        "county_administrative_geography"
+      ],
+      "publication_date": "2014-04-23",
+      "url": "https://erepository.bometassembly.go.ke/items/22e954ea-676d-4db6-b2fd-f61b9547a125",
+      "source_type": "primary_county_assembly_committee_report",
+      "verification_status": "repository_item_and_pdf_listing_verified_full_pdf_not_yet_extracted",
+      "licensing": "item_specific_license_requires_review",
+      "commercial_use": "not_assessed",
+      "notes": "Official repository item lists a 2.48 MB PDF dated 23 April 2014. This is the committee report on the principal 2014 Bill, distinct from the 8 May 2014 Hansard and the later 2019/2024 legislative materials. Full PDF contents and recommendations still need extraction; no clause or schedule claims should be inferred from the catalogue record."
     }
   ]
 }
