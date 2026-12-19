@@ -1,0 +1,24 @@
+{
+  "registry": "Anwani National Historical Gazetteer",
+  "version": "0.1.0",
+  "status": "foundation_only_no_place_records_loaded",
+  "policy": {
+    "place_records_loaded": 0,
+    "national_coverage_claimed": false,
+    "permanent_anwani_ids_assigned": 0,
+    "no_name_only_identity_matching": true,
+    "source_names_preserved_verbatim": true,
+    "administrative_namespaces_separate": true,
+    "no_geometry_inferred": true,
+    "no_household_level_census_data": true,
+    "no_unlicensed_source_republication": true
+  },
+  "records": [],
+  "relationships": [],
+  "notes": [
+    "This registry is an empty structural foundation, not a national gazetteer dataset.",
+    "Source observations must be captured in their original namespace before any crosswalk is proposed.",
+    "Permanent Anwani place IDs are assigned only after duplicate, identity, provenance and privacy review.",
+    "A census enumeration area is not automatically a village, and a staffing area is not automatically a legal administrative unit."
+  ]
+}
