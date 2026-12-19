@@ -81,6 +81,23 @@ businesses and platforms.
 - [ ] Establish boundary version history.
 - [ ] Link approved spatial features to geographical identities.
 
+## Phase 7A — Kenya Village Registry
+
+- [x] Define village-first rural addressing direction and separate village classifications.
+- [x] Define the national-government, county-government, locally recognised and census-EA distinctions.
+- [x] Define source acquisition, governance, privacy, licensing and verification requirements.
+- [x] Define permanent village/place identity, names, memberships, relationships and geometry provenance.
+- [ ] Build a national source inventory and county-by-county acquisition tracker.
+- [ ] Acquire and review Ministry of Interior administrative-unit Gazette notices and current registers.
+- [ ] Request permitted KNBS 2019 cartographic village references and metadata; exclude confidential household data.
+- [ ] Acquire county village-unit legislation, schedules, registers and available boundaries for all 47 counties.
+- [ ] Extract and validate village records with source-page/notice provenance and effective dates.
+- [ ] Pilot reconciliation and local verification in Bomet County.
+- [ ] Build a versioned national village gazetteer and read-only API after source and licensing gates.
+- [ ] Expand and publish county-by-county coverage with explicit gaps and quality metrics.
+
+**Exit criteria:** A published release contains only reviewed records with explicit classification, provenance, verification dimensions, parent relationships, geometry quality and reuse permissions. No inferred village names, confidential census household data or unsupported national completeness claims.
+
 ## Phase 8 — Data quality and release management
 
 - [x] Establish source provenance requirements.
