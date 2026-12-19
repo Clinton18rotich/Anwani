@@ -22,7 +22,7 @@ It does not expose nearby place coordinates, assign permanent Anwani identities,
 
 ## Privacy
 
-Private residential, restricted operational and confidential-access records are excluded by default. Including them requires the caller to explicitly supply the `places:private:read` scope. A production API must derive scopes from authenticated server-side credentials; it must never trust a client-provided scope list.
+Private residential, restricted operational and confidential-access records are excluded by default. Including them requires an authenticated `Principal` carrying the `places:private:read` scope. A production API must construct that principal from verified server-side credentials; it must never trust a client-provided identity or scope list.
 
 The domain service is not itself an authentication boundary. Private coordinates and access instructions are not part of the returned nearby-place records.
 
