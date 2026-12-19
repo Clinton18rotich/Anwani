@@ -1,7 +1,7 @@
 import hashlib
 import unittest
 from scripts.national_data_acquisition import (
-    AcquisitionError, validate_request, validate_package, verify_package_bytes
+    AcquisitionError, validate_request, validate_package, verify_package_bytes, validate_all
 )
 
 SOURCES={"SRC-003","SRC-004","SRC-009"}
@@ -19,6 +19,11 @@ BASE={
 }
 
 class AcquisitionTests(unittest.TestCase):
+ def test_repository_acquisition_ledger_is_valid_and_planning_only(self):
+  result=validate_all()
+  self.assertEqual(result["requests"],4)
+  self.assertEqual(result["packages"],0)
+  self.assertFalse(result["external_requests_sent"])
  def test_valid_ready_request(self):
   self.assertEqual(validate_request(BASE,SOURCES)["status"],"ready_for_ingestion")
  def test_unregistered_source_rejected(self):
