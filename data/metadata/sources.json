@@ -167,6 +167,63 @@
       "licensing": "webpage_reference_only",
       "commercial_use": "not_assessed_for_derived_data",
       "notes": "Describes multiple non-standardised geographic classifications across government spheres and an ongoing harmonisation effort. Useful evidence that national and county classification systems must remain separate; not itself a village boundary or master village register."
+    },
+    {
+      "source_id": "SRC-012",
+      "authority": "County Government of Bomet",
+      "document": "Bomet County Integrated Development Plan 2023–2027 (Maarifa/CoG hosted copy)",
+      "classification": [
+        "county_sub_county",
+        "county_ward",
+        "national_location",
+        "national_sub_location",
+        "village_reference"
+      ],
+      "publication_date": "2023-02-28",
+      "url": "https://maarifa.cog.go.ke/sites/default/files/2024-06/BOMET%20CIDP-2023-2027.pdf",
+      "source_type": "official_county_planning_document",
+      "verification_status": "document_content_verified",
+      "licensing": "not_established_for_geospatial_extraction",
+      "commercial_use": "permission_required",
+      "notes": "The document reports 1,275 villages, 77 locations and 190 sub-locations in one section and cites the County Commissioner/Governor's Office. Counts are source claims, not imported registry totals. Conflicts with other official Bomet materials require resolution. Extract relevant tables/maps only after permission review."
+    },
+    {
+      "source_id": "SRC-013",
+      "authority": "County Government of Bomet",
+      "document": "Bomet County official About / Administrative Units webpage",
+      "classification": [
+        "county_sub_county",
+        "electoral_ward",
+        "national_location",
+        "national_sub_location",
+        "village_reference"
+      ],
+      "publication_date": null,
+      "url": "https://bomet.go.ke/about",
+      "source_type": "official_county_webpage",
+      "verification_status": "document_content_verified",
+      "licensing": "webpage_reference_only",
+      "commercial_use": "not_assessed_for_derived_data",
+      "notes": "Currently published webpage reports five sub-counties, 25 wards, 66 locations, 177 sub-locations and 1,977 villages. These figures differ from Bomet CIDP 2023–2027 and require dated clarification from the county and national administration."
+    },
+    {
+      "source_id": "SRC-014",
+      "authority": "County Government of Bomet",
+      "document": "Bomet County Integrated Development Plan 2023–2027 (County Assembly hosted copy)",
+      "classification": [
+        "county_sub_county",
+        "county_ward",
+        "national_location",
+        "national_sub_location",
+        "village_reference"
+      ],
+      "publication_date": "2023-02-28",
+      "url": "https://www.bometassembly.go.ke/images/easyblog_articles/105/BOMET-CIDP-2023---2027---28.2.2023_compressed.pdf",
+      "source_type": "official_county_planning_document",
+      "verification_status": "document_content_verified",
+      "licensing": "not_established_for_geospatial_extraction",
+      "commercial_use": "permission_required",
+      "notes": "The accessible document reports 2,027 villages, 72 locations and 182 sub-locations and attributes the village figure to KNBS 2019 and county/IEBC sources in different tables. These are source claims, not imported registry totals. Conflicts with other official Bomet materials require formal reconciliation."
     }
   ]
 }
