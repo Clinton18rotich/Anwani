@@ -143,6 +143,30 @@ class InMemoryEvidenceVault:
         self._records[evidence_id]["status"] = status
         return deepcopy(event)
 
+    def record_event(self, evidence_id, event_type, actor_ref, purpose, recorded_at, metadata=None, reason=None):
+        if evidence_id not in self._records:
+            raise EvidenceVaultError("unknown evidence_id")
+        if event_type not in {"integrity_checked","access_granted","accessed","exported","licence_reviewed"}:
+            raise EvidenceVaultError("unsupported evidence event type")
+        if not isinstance(actor_ref,str) or not REF_RE.fullmatch(actor_ref):
+            raise EvidenceVaultError("invalid actor_ref")
+        if not isinstance(purpose,str) or not purpose.strip() or len(purpose) > 500:
+            raise EvidenceVaultError("event purpose is required")
+        if metadata is not None and not isinstance(metadata,dict):
+            raise EvidenceVaultError("event metadata must be an object")
+        try: instant = datetime.fromisoformat(recorded_at.replace("Z","+00:00"))
+        except (ValueError,TypeError,AttributeError) as exc: raise EvidenceVaultError("recorded_at must be ISO date-time") from exc
+        if instant.tzinfo is None: raise EvidenceVaultError("recorded_at must include timezone")
+        previous = [e for e in self._events if e["evidence_id"] == evidence_id]
+        if previous and instant < datetime.fromisoformat(previous[-1]["at"]):
+            raise EvidenceVaultError("evidence event time cannot move backwards")
+        event = {"event":"audit","evidence_id":evidence_id,"event_type":event_type,
+                 "actor_ref":actor_ref,"purpose":purpose,"reason":reason,
+                 "metadata":deepcopy(metadata or {}),
+                 "at":instant.astimezone(timezone.utc).isoformat()}
+        self._events.append(event)
+        return deepcopy(event)
+
     def get(self, evidence_id):
         item = self._records.get(evidence_id)
         return deepcopy(item) if item else None
