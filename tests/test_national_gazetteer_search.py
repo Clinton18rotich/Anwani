@@ -34,7 +34,7 @@ class NationalGazetteerSearchTests(unittest.TestCase):
     def test_search_returns_multiple_source_identities_separately(self):
         result = self.searcher.search("Waigeri")
         self.assertEqual(result["total_matches"], 4)
-        self.assertEqual({x["source_record"]["source_ref"] for x in result["results"]}, {"SRC-003", "SRC-004"})
+        self.assertEqual({x["source_record"]["source_ref"] for x in result["results"]}, {"SRC-003", "SRC-004", "SRC-037"})
         self.assertTrue(all(not x["identity_assigned"] for x in result["results"]))
 
     def test_unicode_and_spacing_normalisation_is_search_only(self):
