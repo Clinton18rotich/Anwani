@@ -88,6 +88,8 @@ businesses and platforms.
 - [x] Define source acquisition, governance, privacy, licensing and verification requirements.
 - [x] Define permanent village/place identity, names, memberships, relationships and geometry provenance.
 - [ ] Build a national source inventory and county-by-county acquisition tracker.
+- [x] Prepare formal draft data-request templates for KNBS, the Ministry of Interior, county governments and county commissioners' offices.
+- [x] Register official Ministry of Interior village-elder programme and National Treasury geographic-classification references, without claiming access to personal registers or boundary datasets.
 - [ ] Acquire and review Ministry of Interior administrative-unit Gazette notices and current registers.
 - [ ] Request permitted KNBS 2019 cartographic village references and metadata; exclude confidential household data.
 - [ ] Acquire county village-unit legislation, schedules, registers and available boundaries for all 47 counties.
