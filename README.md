@@ -161,6 +161,8 @@ available for local development. Credential issuance, rotation and revocation
 workflows are not yet exposed; production must manage this configuration
 through a protected secret/configuration service.
 
+See `docs/operations/api-client-configuration.md` for the client configuration contract and operational limitations.
+
 Run locally with:
 
 ```sh
