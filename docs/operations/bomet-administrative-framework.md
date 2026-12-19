@@ -1,0 +1,25 @@
+# Bomet administrative framework — source-backed staging
+
+This file captures only the five sub-county/constituency group headings and 25 ward names as displayed by the County Government of Bomet. It is a source-backed staging extract, not a verified master administrative boundary dataset.
+
+## Source and limitations
+
+The County Government of Bomet webpage groups the 25 wards under five headings: Bomet Central, Bomet East, Chepalungu, Konoin and Sotik. The same page reports 66 locations, 177 sub-locations and 1,977 villages. The County Assembly-hosted CIDP copy reports 72 locations, 182 sub-locations and 2,027 villages. Those counts conflict and remain unresolved. See SRC-013 and SRC-014.
+
+The county webpage labels the five headings “Sub-Counties (Constituencies)”. This staging file preserves that source terminology as a combined group label; it does not assert that the county's group is interchangeable with the national-government administrative sub-county. Electoral ward names and boundaries must be checked against the current IEBC Gazette and official boundary sources.
+
+## What is captured
+
+- Five source headings and the 25 ward names listed under them.
+- Exact source spelling, including source variants such as “Kippreres”.
+- Source references and the reported aggregate figures, with conflicting observations preserved.
+
+## What is not captured
+
+- No village names, village IDs or village counts as records.
+- No locations or sub-locations.
+- No boundaries, centroids, geometry or household coordinates.
+- No official ward codes or legal effective dates.
+- No claim that the five group headings are the national-government sub-county hierarchy.
+
+The data can be used to organise source acquisition and cross-checks. It must not be published as a verified administrative register until the current legal and electoral sources have been reconciled.
