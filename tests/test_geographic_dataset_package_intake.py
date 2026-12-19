@@ -64,6 +64,16 @@ class GeographicPackageIntakeTests(unittest.TestCase):
         self.assertEqual(os.stat(self.storage).st_mode & 0o777, 0o700)
         self.assertEqual(os.stat(stored).st_mode & 0o777, 0o600)
 
+    def test_rejects_symbolic_link_in_storage_ancestor(self):
+        real_parent = self.root / "real-parent"
+        real_parent.mkdir()
+        linked_parent = self.root / "linked-parent"
+        linked_parent.symlink_to(real_parent, target_is_directory=True)
+        unsafe_storage = linked_parent / "private-store"
+        with self.assertRaisesRegex(PackageIntakeError, "symbolic links"):
+            intake(self.source, unsafe_storage, metadata())
+        self.assertFalse((real_parent / "private-store").exists())
+
     def test_rejects_symbolic_link_input(self):
         link = self.root / "linked.geojson"
         link.symlink_to(self.source)
