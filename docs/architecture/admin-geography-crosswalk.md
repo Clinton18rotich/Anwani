@@ -75,3 +75,9 @@ The Bomet source set currently contains aggregate counts, ward/group name observ
 - No relationship loses its valid-time interval or source evidence.
 - Disputed and superseded assertions remain queryable historically.
 - A user can inspect why two records are linked and who/what authority supports that link.
+
+## Evidence and decision ledger
+
+Reviewer decisions are represented as append-only events in the separate evidence and decision ledger specification. Each event preserves source-scoped record references, precise evidence locations, reviewer role, explanation, valid time and recorded time. An authoritative confirmation requires a documented competent-authority basis; a role label alone is not proof of authority.
+
+The current Python ledger is an in-memory domain/test adapter only. It is not durable storage, does not authenticate reviewers and does not promote any relationship into this crosswalk. Production persistence and reviewer governance remain explicit acceptance gates. See `docs/architecture/crosswalk-evidence-decision-ledger.md`.
