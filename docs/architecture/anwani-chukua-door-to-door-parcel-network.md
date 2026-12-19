@@ -1,6 +1,6 @@
 # Anwani–Chukua Physical Address and Door-to-Door Parcel Network
 
-**Status:** Proposed binding cross-platform architecture decision, pending explicit product approval  
+**Status:** Approved — binding cross-platform architecture baseline  
 **Scope:** Kenya-first; future regional expansion  
 **Owners:** Anwani (addressing) and Chukua (postal/parcel transport)  
 **Decision principle:** Build an independent physical-address and parcel-delivery network. Do not make Posta or any single postal operator a prerequisite.
@@ -130,6 +130,29 @@ Anwani and Chukua maintain separate pricing, contracts, accounts and revenue rec
 - Address corrections after booking must not silently redirect an active shipment. The sender/recipient must confirm a destination change and Chukua must record it as a shipment event.
 - Shipment status events are authored by Chukua and delivered to Anwani only where needed for an authorised address-holder experience; Anwani must not reinterpret them as address verification.
 - Use idempotent API calls, versioned contracts, bounded retries, durable event delivery and reconciliation. Either platform must continue to operate through the other's outage, with clearly marked stale or unavailable enrichment.
+
+
+## 10A. Binding Anwani–Chukua address and operational-location contract
+
+The following ownership boundary is mandatory:
+
+- **Anwani is authoritative** for permanent geographic/place/address identities, stable IDs, address/entrance identity where registered, version history, geographic relationships, source provenance and verification status.
+- **Chukua is authoritative** for shipment-specific pickup/drop-off selection, customer-confirmed operational entrance or safe handover point, route/dispatch execution, driver GPS/telemetry, custody and proof of delivery.
+- Chukua must never create a second permanent address registry, assign its own competing Anwani identity, or write shipment telemetry/delivery evidence back as authoritative address truth.
+- A shipment's Anwani address ID and address version are immutable historical references. A later Anwani correction creates a newer address version; it must not rewrite an existing shipment or redirect it.
+- A sender/recipient may confirm a different entrance or handover point for one shipment. That is an operational override for that shipment only, recorded with actor, consent, time and provenance; it does not mutate Anwani's permanent address.
+- A Chukua shipment binding must preserve the Anwani API version, dataset release, source/provenance references, verification state and retrieval timestamp. No version, source, coordinate or verification claim may be invented when the current API cannot supply it.
+- Exact coordinates, recipient contact details, gate codes and access instructions are not part of the public address binding. Where needed, Chukua stores a separate encrypted shipment-scoped operational snapshot, retaining the source address ID/version, source release/API version, provenance, retrieval/capture timestamps and consent/disclosure reference.
+- The snapshot is a protected cache/evidence copy for one shipment, not a new address identity. It must be disclosed only to an authorised participant for the relevant purpose and time window, and must expire/revoke under the applicable retention and lawful-evidence rules.
+- An Anwani ID does not grant access to private location data. Address registration consent is not blanket courier-disclosure consent.
+- A temporary Anwani outage must not corrupt an existing shipment. Chukua may continue from a previously authorised, encrypted snapshot and must mark the enrichment's freshness accurately.
+- Centroids, administrative boundaries and approximate GPS observations are not proof of a reachable delivery entrance. Chukua must obtain customer confirmation and independently determine operational reachability.
+
+### Current API limitation and implementation gate
+
+Anwani's current development API exposes county reference and public source metadata only. It does not yet expose permanent address/place resolution, versioned address retrieval or shipment-scoped private disclosure. Therefore this contract defines the required future integration; it does not claim that the endpoints are live. Chukua must treat manually supplied/customer-confirmed locations as operational inputs with explicit provenance, never fabricate an Anwani ID, address version or official verification state.
+
+The companion Chukua contract is `docs/architecture/anwani-shipment-destination-contract.md`, with the non-secret payload schema at `docs/contracts/shipment-destination-binding-v1.schema.json`. Both must evolve together through reviewed, versioned changes.
 
 ## 11. Rollout sequence
 
