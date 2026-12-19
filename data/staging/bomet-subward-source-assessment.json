@@ -11,7 +11,9 @@
     "SRC-026",
     "SRC-027",
     "SRC-007",
-    "SRC-003"
+    "SRC-003",
+    "SRC-028",
+    "SRC-029"
   ],
   "findings": [
     {
@@ -61,6 +63,12 @@
       "subject": "October 2021 sub-ward appendix table continuity",
       "finding": "The original PDF text now exposes the complete two-page table. It lists 80 posts, and the names in the page-11 continuation rows 5–7 follow the preceding Kapletundo entries from page 10. This resolves the earlier extraction ambiguity for the printed list. The table contains 80 named sub-ward references across the county, but the parent labels, spelling and legal classification still require official register confirmation. It remains a recruitment appendix, not the underlying legal boundary schedule.",
       "status": "80_NAMES_TRANSCRIBED_SOURCE_TABLE_CONTINUITY_READ_PARENT_LEGAL_STATUS_UNCONFIRMED"
+    },
+    {
+      "id": "BOM-SW-F009",
+      "subject": "2025 and 2026 sub-ward assistant recruitment schedules",
+      "finding": "Official county recruitment notices advertise 177 Sub-Ward Administrator Assistant III positions in April 2025 and 182 in April 2026. Their schedules use Ward/Sub Location (2025) and Sub County/Ward/Sub Location (2026) columns. This demonstrates an operational staffing relationship between county sub-ward administration and national sub-location labels, but it does not establish legal identity or exact boundary equivalence. The different counts and names must be treated as dated source snapshots.",
+      "status": "OFFICIAL_OPERATIONAL_SNAPSHOTS_NOT_LEGAL_BOUNDARY_PROOF"
     }
   ],
   "classification_policy": {
@@ -74,6 +82,7 @@
     "recruitment_appendix_is_not_legal_boundary_schedule": true
   },
   "next_evidence_required": [
+    "Obtain the County Government's 2025 and 2026 authoritative sub-ward/sub-location crosswalk and confirm whether each listed Sub Location is the formal geographic extent of a county sub-ward or merely an administrative staffing reference.",
     "Obtain and extract the full primary 2014 Act, schedules and any maps; the committee report confirms assent and commencement but does not substitute for the operative text.",
     "Find the final 2019 Amendment Bill text, Assembly vote/proceedings after committee report, Governor's assent record, County Gazette and Kenya Gazette publication if enacted.",
     "Obtain the authoritative county sub-ward register and boundary schedule in force on 29 October 2021 and its legal basis.",
