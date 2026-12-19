@@ -16,7 +16,7 @@ class PlaceIdentityMigrationContractTests(unittest.TestCase):
 
     def test_permanent_opaque_place_identity(self):
         self.assertIn("place_id VARCHAR(80) PRIMARY KEY", self.sql)
-        self.assertRegex(self.sql, r"ANW-\[A-Z0-9-\]\{8,72\}")
+        self.assertRegex(self.sql, r"ANW-[A-Z0-9-]{8,72}")
 
     def test_identity_versioning_is_sequential_and_deferred(self):
         self.assertIn("DEFERRABLE INITIALLY DEFERRED", self.sql)
