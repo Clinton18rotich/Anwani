@@ -89,6 +89,21 @@ Anwani–Chukua service is not dependent on any one operator. Nationwide
 coverage and regulated postal capabilities are future goals, not current
 service claims.
 
+## GPS-aligned positioning and geospatial intelligence
+
+Anwani is designed to complement GPS/GNSS, not replace satellite positioning.
+Receivers estimate coordinates; Anwani turns those coordinates into useful
+geographic context, durable place identities, physical addresses, entrance
+references and, as validated road/path data becomes available, routing and
+navigation services.
+
+The capability architecture is documented in
+`docs/architecture/positioning-and-geospatial-intelligence.md`. The first
+device-reported position observation validator is
+`scripts/position_observation.py`, with its trust boundary documented in
+`docs/architecture/position-observation-validation.md`. These foundations do
+not yet constitute a live geocoding, mapping, routing or navigation service.
+
 ## Fast address registration and discovery
 
 Anwani follows a **register first, verify progressively** model. A person may
