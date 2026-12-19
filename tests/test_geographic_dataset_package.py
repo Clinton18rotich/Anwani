@@ -71,7 +71,7 @@ class GeographicDatasetPackageTests(unittest.TestCase):
     def test_rejects_windows_separator_traversal(self):
         path = self.root / "windows-unsafe.zip"
         with zipfile.ZipFile(path, "w") as archive:
-            archive.writestr("..\\\\private.txt", "secret")
+            archive.writestr("..\\private.txt", "secret")
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         with self.assertRaisesRegex(PackageVerificationError, "unsafe path"):
             verify_package(path, digest)
