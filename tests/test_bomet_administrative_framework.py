@@ -36,6 +36,22 @@ class BometAdministrativeFrameworkTests(unittest.TestCase):
         self.assertTrue(all(item["decision"] == "UNRESOLVED" for item in variants))
         self.assertTrue(self.data["policy"]["ward_name_variants_preserved_without_automatic_aliasing"])
 
+    def test_county_id_matches_bomet_in_master_namespace(self):
+        self.assertEqual(self.data["county_id"], "KG-CTY-0036")
+        self.assertEqual(self.data["county_name"], "Bomet")
+
+    def test_each_reported_subcounty_breakdown_sums_to_its_source_total(self):
+        for key in ("county_adp_2020_2021", "county_adp_2023_2024", "county_cidp_2023_2027"):
+            observation = self.data["source_observations"][key]
+            breakdown = observation["sub_county_breakdown"]
+            self.assertEqual(sum(row["villages"] for row in breakdown), observation["reported_villages"])
+            self.assertEqual(sum(row["locations"] for row in breakdown), observation["reported_locations"])
+            self.assertEqual(sum(row["sub_locations"] for row in breakdown), observation["reported_sub_locations"])
+
+    def test_aggregate_counts_are_not_misrepresented_as_village_records(self):
+        self.assertTrue(self.data["policy"]["aggregate_counts_not_village_identity_records"])
+        self.assertTrue(self.data["validation"]["reported_aggregate_totals_are_not_cross_source_equivalent"])
+
     def test_source_count_discrepancies_remain_open(self):
         self.assertEqual(self.data["source_observations"]["county_government_webpage"]["reported_villages"], 1977)
         self.assertEqual(self.data["source_observations"]["county_cidp_assembly_copy"]["reported_villages"], 2027)
