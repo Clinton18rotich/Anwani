@@ -378,3 +378,51 @@ CREATE TRIGGER trg_historical_place_events_no_update_delete
 CREATE TRIGGER trg_historical_place_events_no_truncate
     BEFORE TRUNCATE ON kg_place.historical_place_events
     FOR EACH STATEMENT EXECUTE FUNCTION kg_place.reject_place_history_mutation();
+
+
+CREATE FUNCTION kg_place.validate_historical_place_event_references()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    place_ref TEXT;
+    item_count INTEGER;
+    distinct_count INTEGER;
+BEGIN
+    SELECT count(*), count(DISTINCT value)
+      INTO item_count, distinct_count
+      FROM jsonb_array_elements_text(NEW.subject_place_ids) AS value;
+    IF item_count <> distinct_count THEN
+        RAISE EXCEPTION 'Historical event subject place IDs must be unique'
+            USING ERRCODE = '23514';
+    END IF;
+
+    SELECT count(*), count(DISTINCT value)
+      INTO item_count, distinct_count
+      FROM jsonb_array_elements_text(NEW.successor_place_ids) AS value;
+    IF item_count <> distinct_count THEN
+        RAISE EXCEPTION 'Historical event successor place IDs must be unique'
+            USING ERRCODE = '23514';
+    END IF;
+
+    FOR place_ref IN
+        SELECT value FROM jsonb_array_elements_text(NEW.subject_place_ids)
+        UNION
+        SELECT value FROM jsonb_array_elements_text(NEW.successor_place_ids)
+    LOOP
+        IF place_ref !~ '^ANW-[A-Z0-9-]{8,72}$'
+           OR NOT EXISTS (
+               SELECT 1 FROM kg_place.place_records WHERE place_id = place_ref
+           ) THEN
+            RAISE EXCEPTION 'Historical event references an unknown or invalid place ID'
+                USING ERRCODE = '23503';
+        END IF;
+    END LOOP;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_validate_historical_place_event_references
+    BEFORE INSERT ON kg_place.historical_place_events
+    FOR EACH ROW EXECUTE FUNCTION kg_place.validate_historical_place_event_references();
