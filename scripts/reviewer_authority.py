@@ -102,7 +102,7 @@ class InMemoryReviewerAuthorityRegistry:
     def revoke(self, event):
         if not isinstance(event, dict):
             raise ReviewerAuthorityError("revocation event must be an object")
-        for key in ("event_id", "grant_event_id", "revoked_by", "reason", "recorded_at"):
+        for key in ("event_id", "grant_event_id", "principal_ref", "revoked_by", "reason", "recorded_at"):
             if key not in event:
                 raise ReviewerAuthorityError(f"missing {key}")
         grant = next((g for g in self._grants if g["event_id"] == event["grant_event_id"]), None)
@@ -120,6 +120,8 @@ class InMemoryReviewerAuthorityRegistry:
         when = _instant(event["recorded_at"], "recorded_at")
         if when < _instant(grant["recorded_at"], "recorded_at"):
             raise ReviewerAuthorityError("revocation cannot predate grant")
+        if any(r["grant_event_id"] == event["grant_event_id"] for r in self._revocations):
+            raise ReviewerAuthorityError("grant has already been revoked")
         item = deepcopy(event)
         self._revocations.append(item)
         self._event_ids.add(event["event_id"])
