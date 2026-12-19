@@ -40,6 +40,12 @@ The source review now captures the full reported table breakdowns rather than on
 | FY 2023/24 ADP, attributed to County Governor's Office | 180 | 205 | 265 | 325 | 300 | 1,275 |
 | CIDP 2023–27 Assembly copy, table cites KNBS 2019 | 294 | 320 | 465 | 501 | 447 | 2,027 |
 
-These are **reported counts**, not lists of village identities. The 1,275 table is attributed to a different office than the 1,977 table. The 2,027 table's cited source chain and definitions also need confirmation. The 1,977 and 2,027 breakdowns share identical counts for Bomet Central, Bomet East and Chepalungu; the difference is in Sotik (+30) and Konoin (+20) in the latter. This pattern is a useful reconciliation lead, not proof of a simple update.
+These are **reported counts**, not lists of village identities. The 1,275 table is attributed to a different office than the 1,977 table. The 2,027 table comes from an Assembly-hosted copy with a cover date of 23 September 2022; its approval/final status is not established. The approved County Government CIDP has a cover date of 1 March 2023 and reports 1,275. This is a version-control issue as well as a source-definition issue. The 1,977 and 2,027 breakdowns share identical counts for Bomet Central, Bomet East and Chepalungu; the difference is in Sotik (+30) and Konoin (+20) in the latter. This pattern is a useful reconciliation lead, not proof of a simple update.
 
 Location and sub-location totals also vary between tables. Anwani keeps every observation with its source attribution and does not add, subtract, or reconcile them automatically.
+
+## CIDP version control finding
+
+The Assembly-hosted CIDP PDF reporting 2,027 villages has a cover date of **23 September 2022**. Its approval/final status has not been established. The approved County Government CIDP hosted by the county and mirrored by the Council of Governors has a cover date of **1 March 2023** and reports **1,275 villages**, with the same 180/205/265/325/300 distribution shown in the approved plan's Table 1-2.
+
+This means the 2,027 figure must not be presented as the approved 2023–2027 CIDP total. It is retained as an earlier Assembly-hosted document observation pending confirmation of its formal status and underlying source. The approved CIDP's Table 1-1 separately attributes the location/sub-location table to the County Commissioner’s Office and Table 1-2 attributes the county-government village distribution to the County Governor’s Office. The different attribution and classification context are important evidence; they still do not prove how either list maps to the national-government administrative village register.
