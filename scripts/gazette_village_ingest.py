@@ -314,6 +314,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", required=True, type=Path, help="Human-reviewed source extract CSV")
     parser.add_argument("--output", required=True, type=Path, help="Staging JSON output path")
+    parser.add_argument("--gazetteer-output", type=Path,
+                        help="Optional separate national gazetteer source-observation output")
+    parser.add_argument("--captured-at", help="Timezone-aware ISO timestamp for extraction")
+    parser.add_argument("--privacy-assessment",
+                        choices=["public_source_reviewed", "restricted_source", "personal_data_excluded", "pending_review"])
+    parser.add_argument("--licence-assessment",
+                        choices=["redistribution_permitted", "permission_required", "reference_only", "restricted", "pending_review"])
     args = parser.parse_args()
     try:
         result = ingest_rows(
@@ -328,7 +335,7 @@ def main() -> int:
             "candidate_count": result["candidate_count"],
             "exception_count": len(result["exceptions"]),
             "duplicate_groups": len(result["duplicate_candidates"]),
-            "output": str(args.output),
+            "output": str(args.output),\n            "gazetteer_output": str(args.gazetteer_output) if args.gazetteer_output else None,
         }, indent=2))
         return 0
     except GazetteIngestError as error:
