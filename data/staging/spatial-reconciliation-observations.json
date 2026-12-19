@@ -1,0 +1,10 @@
+{
+  "policy": {
+    "observations_loaded": 0,
+    "spatial_identity_decisions": 0,
+    "no_geometry_implied_identity": true,
+    "licence_review_required": true,
+    "geometry_provenance_required": true
+  },
+  "observations": []
+}
