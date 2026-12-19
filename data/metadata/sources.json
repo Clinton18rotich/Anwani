@@ -731,6 +731,40 @@
       "licensing": "dataset_access_conditions_require_review",
       "commercial_use": "not_assessed",
       "notes": "Catalogue records the census as whole-country coverage with Enumeration Area as geographic unit and household/individual units of analysis. Public reports tabulated population at sub-location and higher levels. Catalogue access and metadata do not prove a downloadable village name register or public EA geometry."
+    },
+    {
+      "source_id": "SRC-045",
+      "authority": "National Assembly Departmental Committee on Justice and Legal Affairs and Senate Standing Committee on Justice, Legal Affairs and Human Rights",
+      "document": "Joint Report on the Constitution of Kenya (Amendment) Bill, 2020",
+      "classification": [
+        "primary_parliamentary_committee_report",
+        "knbs_census_mapping_evidence",
+        "village_geographic_crosswalk"
+      ],
+      "publication_date": "2021-04",
+      "url": "https://parliament.go.ke/sites/default/files/2021-04/JOINT%20JLACS%20COK%20AMENDMENT%20BILL%202020%20REPORT%20-%20NATIONAL%20ASSEMBLY%20%281%29.pdf",
+      "source_type": "official_joint_parliamentary_committee_report_recording_knbs_submission",
+      "verification_status": "full_report_text_observed_relevant_paragraph_522_523",
+      "licensing": "parliamentary_publication_reuse_terms_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "Paragraphs 522–523 record KNBS evidence that census cartographic mapping takes care of every village, identifies the administrative unit a village/EA belongs to, and supports locating it from sub-location through national level and the political ward. This is a parliamentary report recording KNBS's submission; terminology 'village (enumeration area)' must be read alongside KNBS definitions showing an EA can be a village, group of villages or part of a village. Not a release of the underlying register."
+    },
+    {
+      "source_id": "SRC-046",
+      "authority": "Kenya National Bureau of Statistics (KNBS)",
+      "document": "2019 Census Analytical Report on the Older and Vulnerable Population, Volume XIII — Methodology",
+      "classification": [
+        "census_cartographic_methodology",
+        "homestead_gps_accuracy",
+        "enumeration_area_mapping"
+      ],
+      "publication_date": null,
+      "url": "https://www.knbs.or.ke/wp-content/uploads/2024/05/2019-Kenya-population-and-Housing-Census-Analytical-Report-on-The-Older-and-Vulnerable-Population-Vol.XIII_.pdf",
+      "source_type": "official_knbs_census_analytical_report",
+      "verification_status": "methodology_text_observed",
+      "licensing": "publication_reuse_terms_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "States 2019 cartographic GPS coordinates for homesteads, households and other points of interest were collected with stated accuracy +/-5 metres; EA maps were developed over aerial photographs and satellite imagery not more than six months old at field mapping. Accuracy statement is about mapped points in the census exercise, not a guarantee for every point or village boundary and not permission to release household locations."
     }
   ]
 }
