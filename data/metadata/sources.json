@@ -599,6 +599,72 @@
       "licensing": "item_specific_license_requires_review",
       "commercial_use": "not_assessed",
       "notes": "Official repository item lists a 2.48 MB PDF dated 23 April 2014. This is the committee report on the principal 2014 Bill, distinct from the 8 May 2014 Hansard and the later 2019/2024 legislative materials. Full PDF contents and recommendations still need extraction; no clause or schedule claims should be inferred from the catalogue record."
+    },
+    {
+      "source_id": "SRC-037",
+      "authority": "Kenya National Bureau of Statistics (KNBS)",
+      "document": "Use of GIS in Census Management and Mapping: The Kenyan Experience",
+      "classification": [
+        "census_cartographic_methodology",
+        "historical_village_inventory",
+        "enumeration_area_geography"
+      ],
+      "publication_date": null,
+      "url": "https://unstats.un.org/unsd/demographic/meetings/wshops/Zambia_8Oct07/docs/Kenya_Paper.pdf",
+      "source_type": "official_kenyan_census_methodology_paper_hosted_by_un_statistics",
+      "verification_status": "full_paper_searchable_text_observed_relevant_geographic_frame_section",
+      "licensing": "hosted_document_reuse_terms_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "Explains 2009 census geographic frame: processed census data at Enumeration Area level; published results generally tabulated by administrative hierarchy; unpublished EA/Village-level data could be accessed from KNBS offices. Describes inventory of administrative areas, villages and EAs, unique geographic codes, and involvement of assistant chiefs and village elders in updating village/EA boundaries. Methodology evidence, not the actual village list or geospatial dataset."
+    },
+    {
+      "source_id": "SRC-038",
+      "authority": "Kenya National Bureau of Statistics (KNBS)",
+      "document": "2009 Kenya Population and Housing Census — Main Census Questionnaire (Appendix 1(a))",
+      "classification": [
+        "census_questionnaire",
+        "historical_geographic_identifiers",
+        "enumeration_area_metadata"
+      ],
+      "publication_date": "2009-08-24",
+      "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/2009-Kenya-population-and-Housing-Census-Analytical-Report-on-Migration.pdf",
+      "source_type": "official_census_questionnaire_reproduced_in_knbs_analytical_report",
+      "verification_status": "questionnaire_field_listing_observed",
+      "licensing": "official_report_reuse_terms_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "The reproduced questionnaire's administrative/geographic particulars include Province, District, Division, Location, Sub-location, EA number/type/status, household number, Constituency, Ward, Estate and Village. This confirms Village was a captured geographic descriptor on the form; it does not prove a nationally published village-level results table or that every village name was standardised."
+    },
+    {
+      "source_id": "SRC-039",
+      "authority": "Kenya National Bureau of Statistics (KNBS)",
+      "document": "2009 Kenya Population and Housing Census — Volume 1A: Population Distribution by Administrative Units",
+      "classification": [
+        "census_publication",
+        "historical_administrative_population_statistics"
+      ],
+      "publication_date": "2010-08",
+      "url": "https://www.knbs.or.ke/2009-kenya-population-and-housing-census-volume-1a-population-distribution-by-administrative-units/",
+      "source_type": "official_census_publication",
+      "verification_status": "official_publication_description_verified",
+      "licensing": "publication_purchase_and_reuse_terms_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "Public description says tables report sub-locations, locations, divisions, districts and provinces, with sex, households, area and density. It does not describe village-level published tables."
+    },
+    {
+      "source_id": "SRC-040",
+      "authority": "Kenya National Bureau of Statistics (KNBS)",
+      "document": "2009 Kenya Population and Housing Census — Kenya Population Atlas",
+      "classification": [
+        "census_atlas",
+        "historical_administrative_boundaries"
+      ],
+      "publication_date": null,
+      "url": "https://repository.knbs.or.ke/entities/publication/03b31892-1b8a-46cd-a0cf-d2e6c2632371",
+      "source_type": "official_knbs_repository_atlas_record",
+      "verification_status": "repository_metadata_and_license_observed",
+      "licensing": "Creative Commons Attribution-NonCommercial 4.0 International",
+      "commercial_use": "noncommercial_only_unless_separate_permission",
+      "notes": "Repository metadata says Atlas boundaries/units are those of 2009: 158 districts and 7,149 sub-locations. Useful for historical boundary context, not a current village register. Respect stated CC BY-NC 4.0 licence."
     }
   ]
 }
