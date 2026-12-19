@@ -828,7 +828,7 @@ BEGIN
             (previous_state = 'submitted' AND NEW.resulting_status = 'quarantined')
             OR (previous_state = 'quarantined' AND NEW.resulting_status IN ('reviewed','rejected'))
             OR (previous_state = 'reviewed' AND NEW.resulting_status IN ('accepted','disputed','rejected'))
-            OR (previous_state = 'disputed' AND NEW.resulting_status IN ('reviewed','rejected'))
+            OR (previous_state = 'disputed' AND NEW.resulting_status IN ('reviewed','accepted','rejected'))
             OR (previous_state = 'accepted' AND NEW.resulting_status IN ('disputed','superseded'))
         ) THEN
             RAISE EXCEPTION 'Invalid evidence status transition: % to %',
