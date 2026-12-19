@@ -99,3 +99,17 @@ The next implementation slice is a PostgreSQL repository adapter with transactio
 Unit tests use a fake DB-API connection to verify the transaction boundary, insert set, current-version lookup and rollback on a simulated constraint error. These tests do not replace integration tests against a real PostgreSQL/PostGIS instance.
 
 **Not yet implemented:** append-version and relationship persistence, geometry repository operations, SQL role/row-level security policies, HTTP routes and live database integration tests. Do not enable the adapter in production until those gates pass.
+
+
+## 9. Versioned mutations and relationship assertions
+
+The PostgreSQL repository now adds:
+- optimistic version checks under `SELECT ... FOR UPDATE`;
+- sequential attribute revisions, with the previous version's names copied into the new snapshot;
+- append-only name additions tied to the current version;
+- typed relationship assertions tied to the source version;
+- audit events for revisions, names and relationships.
+
+The domain service exposes separately scoped operations for attribute revision, name addition and relationship assertion. Relationship assertions default to `candidate`; they do not establish legal or administrative truth. Self-links, unsupported relationship types, malformed target IDs and stale version preconditions are rejected.
+
+The repository's row lock serialises competing writes. A caller holding an old version receives a conflict rather than silently overwriting newer state. The migration remains DRAFT. Real PostgreSQL/PostGIS concurrency and trigger tests are still required; fake DB-API unit tests are not proof of database correctness.
