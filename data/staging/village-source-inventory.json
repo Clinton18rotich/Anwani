@@ -87,6 +87,20 @@
       "target": "March 2026 geographic classification standard across national, county and electoral systems",
       "status": "newer_official_classification_reference_registered",
       "access_permission": "reference_only_no_village_dataset_claimed"
+    },
+    {
+      "source_ref": "SRC-017",
+      "custodian": "Kenya National Bureau of Statistics",
+      "target": "Published 2019 population statistics at county, sub-county, division, location and sub-location levels",
+      "status": "published_reference_registered_not_village_master",
+      "access_permission": "CC_BY_NC_SA_4.0_commercial_reuse_not_permitted_without_permission"
+    },
+    {
+      "source_ref": "SRC-018",
+      "custodian": "Kenya National Bureau of Statistics",
+      "target": "2019 Census Atlas reference maps and administrative context",
+      "status": "published_atlas_registered_not_village_vector_data",
+      "access_permission": "CC_BY_NC_4.0_commercial_reuse_not_permitted_without_permission"
     }
   ],
   "county_workstreams": [
