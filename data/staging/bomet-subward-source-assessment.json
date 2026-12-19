@@ -1,0 +1,70 @@
+{
+  "dataset": "Anwani Bomet county sub-ward source assessment",
+  "version": "0.1.0",
+  "county_id": "KG-CTY-0036",
+  "county_name": "Bomet",
+  "status": "SOURCE_ASSESSMENT_NOT_VERIFIED_MASTER",
+  "source_refs": [
+    "SRC-023",
+    "SRC-024",
+    "SRC-025",
+    "SRC-026",
+    "SRC-027",
+    "SRC-007",
+    "SRC-003"
+  ],
+  "findings": [
+    {
+      "id": "BOM-SW-F001",
+      "subject": "Principal 2014 Act",
+      "finding": "County Assembly repository confirms the principal Act exists and dates from 2014. Full operative provisions, schedules, maps and any boundary schedules have not yet been extracted.",
+      "status": "PARTIALLY_VERIFIED"
+    },
+    {
+      "id": "BOM-SW-F002",
+      "subject": "2019 amendment process",
+      "finding": "The committee report says the Amendment Bill received First Reading on 23 April 2019. A Bill and committee recommendations do not establish enactment, assent, publication or commencement.",
+      "status": "ENACTMENT_NOT_ESTABLISHED"
+    },
+    {
+      "id": "BOM-SW-F003",
+      "subject": "Proposed sub-ward boundary model",
+      "finding": "The Bill proposed sub-ward boundaries identical to national-government sub-location boundaries. The committee report raised concerns and recommended reconsideration, including a location-based option and county legislation for delineation. These are competing proposals, not an operative boundary determination.",
+      "status": "PROPOSAL_ONLY"
+    },
+    {
+      "id": "BOM-SW-F004",
+      "subject": "Village-unit relationship",
+      "finding": "The committee report recommended inserting language equating proposed sub-wards with village units under section 48 of the County Governments Act. The recommendation does not prove the amendment was adopted or that sub-ward names are village names.",
+      "status": "RECOMMENDATION_ONLY"
+    },
+    {
+      "id": "BOM-SW-F005",
+      "subject": "October 2021 sub-ward list",
+      "finding": "The Public Service Board published an appendix titled List of Sub Wards with names grouped by sub-county and ward. The printed total is 80, but extracted continuation rows have blank parent cells and a count/layout ambiguity. Do not create 80 canonical entities or guess missing parent links from this appendix alone.",
+      "status": "STAGING_SOURCE_REQUIRES_LAYOUT_AND_REGISTER_RECONCILIATION"
+    },
+    {
+      "id": "BOM-SW-F006",
+      "subject": "September 2021 recruitment notice",
+      "finding": "The notice lists 14 sub-ward administrator recruitment areas and includes national-government sub-location values. This is evidence of administrative/recruitment practice at that time, not proof of legal equivalence between every sub-ward and sub-location.",
+      "status": "OPERATIONAL_REFERENCE_ONLY"
+    }
+  ],
+  "classification_policy": {
+    "sub_ward_is_not_automatically_a_village": true,
+    "sub_ward_is_not_automatically_a_national_sub_location": true,
+    "bill_and_committee_report_are_not_enacted_law": true,
+    "no_boundaries_or_coordinates_inferred": true,
+    "no_stable_ids_assigned_to_unresolved_names": true,
+    "no_records_promoted_to_verified_master": true
+  },
+  "next_evidence_required": [
+    "Obtain and extract the full 2014 Act, schedules and any maps.",
+    "Find the final 2019 Bill text, Assembly vote/proceedings after committee report, Governor's assent record, County Gazette and Kenya Gazette publication if enacted.",
+    "Obtain the authoritative county sub-ward register and boundary schedule in force on 29 October 2021, including the parent ward for continuation rows.",
+    "Reconcile the printed total of 80 against the actual appendix rows and its layout.",
+    "Obtain subsequent amendments, administrative changes and current county confirmation.",
+    "Keep national-government locations/sub-locations from Ministry of Interior records in separate namespaces."
+  ]
+}
