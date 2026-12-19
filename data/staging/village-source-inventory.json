@@ -38,6 +38,20 @@
       "target": "County-government village units, legislation, registers and maps",
       "status": "county_by_county_acquisition_not_started",
       "access_permission": "assess_each_county_source"
+    },
+    {
+      "source_ref": "SRC-010",
+      "custodian": "Ministry of Interior and National Administration",
+      "target": "Institutional guidance on national-government village elder structure and county-office verification channels",
+      "status": "official_programme_reference_registered_no_personal_register_acquired",
+      "access_permission": "public_web_reference_only_personal_data_not_requested"
+    },
+    {
+      "source_ref": "SRC-011",
+      "custodian": "National Treasury and Economic Planning",
+      "target": "Cross-government geographic classification reference and harmonisation context",
+      "status": "official_classification_reference_registered",
+      "access_permission": "reference_only_no_boundary_dataset_claimed"
     }
   ],
   "county_workstreams": [
