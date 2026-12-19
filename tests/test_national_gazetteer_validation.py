@@ -59,6 +59,13 @@ class NationalGazetteerValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(GazetteerError, "namespace mismatch"):
             validate_gazetteer(registry, self.sources)
 
+
+    def test_accepts_gazette_notice_as_historical_evidence_namespace(self):
+        registry = self.sample()
+        registry["records"][0]["source_namespace"] = "historical_gazette_notice"
+        result = validate_gazetteer(registry, self.sources)
+        self.assertEqual(result["records"], 1)
+
     def test_rejects_duplicate_source_record_reference(self):
         registry = self.sample()
         registry["records"].append(copy.deepcopy(registry["records"][0]))
