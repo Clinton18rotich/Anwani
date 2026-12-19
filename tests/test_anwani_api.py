@@ -51,6 +51,8 @@ class AnwaniCountyApiTests(unittest.TestCase):
         self.assertEqual(status, "200 OK")
         self.assertEqual(body["meta"]["api_version"], "v1")
         self.assertEqual(body["meta"]["dataset_release"], "0.1.0")
+        self.assertTrue(headers["Cache-Control"].startswith("private"))
+        self.assertEqual(headers["Vary"], "Authorization")
         self.assertEqual(len(body["data"]["items"]), 2)
         first = body["data"]["items"][0]
         self.assertEqual(first["id"], "KG-CTY-0001")
