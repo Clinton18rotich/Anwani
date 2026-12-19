@@ -94,6 +94,8 @@ businesses and platforms.
 - [ ] Request permitted KNBS 2019 cartographic village references and metadata; exclude confidential household data.
 - [ ] Acquire county village-unit legislation, schedules, registers and available boundaries for all 47 counties.
 - [ ] Extract and validate village records with source-page/notice provenance and effective dates.
+- [x] Register three official Bomet source references and record conflicting published counts (1,275 / 1,977 / 2,027 villages; 66 / 72 / 77 locations; 177 / 182 / 190 sub-locations) as unresolved source discrepancies, not verified totals.
+- [x] Create a Bomet pilot source profile and written clarification questions; no village records have been fabricated or loaded.
 - [ ] Pilot reconciliation and local verification in Bomet County.
 - [ ] Build a versioned national village gazetteer and read-only API after source and licensing gates.
 - [ ] Expand and publish county-by-county coverage with explicit gaps and quality metrics.
