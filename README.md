@@ -150,9 +150,12 @@ to publication and commercial-use review.
 
 A first read-only WSGI API is implemented in `scripts/anwani_api.py`.
 It exposes `GET /healthz`, `GET /v1/counties` and
-`GET /v1/counties/{countyId}`, with bearer-client authentication,
-dataset-release metadata, source provenance, bounded pagination and
-machine-readable errors.
+`GET /v1/counties/{countyId}`, with bearer authentication, dataset-release
+metadata, source provenance, HMAC-signed pagination cursors, bounded
+pagination, request IDs, a process-local request limit (default 120 per
+minute) and machine-readable errors. The current development service uses
+one configured bearer credential; a per-client credential registry, scopes,
+rotation and revocation are still required for production.
 
 Run locally with:
 
