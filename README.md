@@ -63,6 +63,9 @@ The acquisition and verification model is documented in
 is claimed until records have been acquired, reconciled and independently
 validated county by county.
 
+Official data acquisition templates for KNBS, the Ministry of Interior, county governments and county commissioners' offices are maintained in
+`docs/operations/kenya-village-registry-data-acquisition-pack.md`. These are draft request templates; no requests have been sent and no dataset permissions are implied.
+
 ## Data quality and integrity principles
 
 - Stable internal identifiers.
