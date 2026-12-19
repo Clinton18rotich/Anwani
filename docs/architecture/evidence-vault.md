@@ -42,4 +42,10 @@ Do not store raw household coordinates, identity documents or private contact de
 - `tests/test_evidence_vault.py`: validation, privacy, licensing, supersession and history tests.
 - PostgreSQL persistence is drafted separately in migration 003; it has not been executed.
 
-The evidence vault does not yet accept uploads or expose a public API.
+## Ingestion orchestration
+
+`scripts/evidence_ingestion.py` adds an injected-adapter pipeline for content already supplied by trusted private storage. It verifies byte count and SHA-256, registers the item in quarantine, requires a scanner verdict with matching digest and engine identity, and blocks OCR unless the scan is clean. Malware detections are rejected; scan errors remain quarantined. OCR output is only an unverified candidate with page and confidence metadata.
+
+The pipeline records scan attestations as audit events. PostgreSQL repository methods support the same audit and review operations. No scanner or OCR engine is bundled, and OCR text is not persisted by this foundation.
+
+The evidence vault does not yet accept HTTP uploads or expose a public API.
