@@ -72,7 +72,7 @@ class EvidenceVaultTests(unittest.TestCase):
         self.vault.record_review("AEV-0001","accepted","REVIEWER-2",
                                  "Independent full copy was checked.","2026-12-19T11:00:00Z")
         self.assertEqual([e["status"] for e in self.vault.events("AEV-0001") if "status" in e],
-                         ["disputed","accepted"])
+                         ["quarantined","reviewed","disputed","accepted"])
 
     def test_review_timestamp_cannot_move_backwards(self):
         self.vault.register(manifest())
