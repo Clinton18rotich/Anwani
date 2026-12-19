@@ -103,6 +103,7 @@ businesses and platforms.
 - [x] Cross-check Bomet ward names against the FY 2025/2026 Annual Development Plan and Spatial Plan; preserve spelling/name-order variants as unresolved source observations.
 - [x] Extract per-sub-county location, sub-location and village aggregate counts from the 2020/21 and 2023/24 Bomet ADPs; preserve office attribution and reconcile totals only as source observations.
 - [x] Distinguish the approved March 2023 Bomet CIDP (1,275 county-reported villages) from an earlier Assembly-hosted September 2022 CIDP version (2,027); preserve version status and attribution rather than treating the latter as the approved plan.
+- [x] Register Bomet's 2014 coordination Act, 2019 amendment Bill/committee report and 2021 sub-ward recruitment references; document legal-status uncertainty and prohibit treating sub-wards as villages or sub-locations without operative evidence.
 - [ ] Pilot reconciliation and local verification in Bomet County.
 - [ ] Build a versioned national village gazetteer and read-only API after source and licensing gates.
 - [ ] Expand and publish county-by-county coverage with explicit gaps and quality metrics.
