@@ -100,6 +100,21 @@ class AddressRegistrationWorkflowTests(unittest.TestCase):
         self.assertEqual(result["preview"]["discovery_status"], "completed")
         self.assertEqual(self.repo.records, [])
 
+    def test_manual_description_needs_no_spatial_discovery_consent(self):
+        service = ProvisionalAddressCaptureService(
+            self.repo, lambda: "ANW-12345678ABCDEF",
+            lambda principal, consent, purpose: purpose == "address_registration",
+        )
+        workflow = AddressRegistrationWorkflow(service, self.repo)
+        result = workflow.register("user:1", payload(
+            capture_method="manual_description",
+            latitude=None, longitude=None, horizontal_accuracy_m=None,
+            captured_at=None,
+        ), confirm_new_address=True)
+        self.assertEqual(result["discovery_status"], "not_spatially_resolved")
+        self.assertEqual(len(self.repo.records), 1)
+        self.assertEqual(self.repo.calls, [])
+
     def test_explicit_confirmation_creates_provisional_address(self):
         result = self.workflow.register("user:1", payload(), confirm_new_address=True)
         self.assertEqual(result["address_id"], "ANW-12345678ABCDEF")
