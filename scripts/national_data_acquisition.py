@@ -153,3 +153,22 @@ def verify_package_bytes(manifest, content, max_bytes=2*1024*1024*1024):
         raise AcquisitionError("package SHA-256 mismatch")
     return {"package_id":manifest["package_id"],"sha256":manifest["sha256"],
             "byte_size":len(raw),"integrity":"verified","ingestion_status":"not_started"}
+
+
+def validate_all():
+    import json
+    from pathlib import Path
+    root=Path(__file__).resolve().parents[1]
+    with (root/"data/staging/national-data-acquisition-ledger.json").open(encoding="utf-8") as stream:
+        ledger=json.load(stream)
+    with (root/"data/metadata/sources.json").open(encoding="utf-8") as stream:
+        sources=json.load(stream)
+    return validate_acquisition_ledger(ledger,sources)
+
+
+if __name__=="__main__":
+    import json
+    try:
+        print(json.dumps(validate_all(),indent=2))
+    except AcquisitionError as error:
+        raise SystemExit(f"NATIONAL ACQUISITION ERROR: {error}")
