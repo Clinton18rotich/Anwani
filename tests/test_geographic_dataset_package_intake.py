@@ -142,6 +142,16 @@ class GeographicPackageIntakeTests(unittest.TestCase):
             intake(self.source, self.storage, metadata())
         self.assertEqual(list(self.storage.iterdir()), [])
 
+    def test_rejects_nested_personal_data_property_names(self):
+        self.source.write_text(
+            '{"type":"FeatureCollection","features":[{"type":"Feature",'
+            '"geometry":{"type":"Point","coordinates":[36.8,-0.4]},'
+            '"properties":{"contact":{"phone":"0700000000"}}}]}'
+        )
+        with self.assertRaisesRegex(Exception, "personal-data"):
+            intake(self.source, self.storage, metadata())
+        self.assertEqual(list(self.storage.iterdir()), [])
+
     def test_rejects_bad_release_metadata_and_cleans_partial_file(self):
         with self.assertRaises(Exception):
             intake(self.source, self.storage, metadata(dataset_name=""))
