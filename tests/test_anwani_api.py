@@ -291,6 +291,19 @@ class AnwaniCountyApiTests(unittest.TestCase):
         self.assertNotIn("GET /v1/geocode", resources["county_reference"]["endpoints"])
 
 
+    def test_malformed_cursor_payloads_return_client_error_not_server_error(self):
+        for cursor in ("W10", "bnVsbA", "eyJyZWxlYXNlIjoiMC4xLjAiLCJvZmZzZXQiOiJub3QtYW4taW50ZWdlciJ9"):
+            status, _, body = self.request(
+                f"/v1/counties?cursor={cursor}", authorization=f"Bearer {TOKEN}"
+            )
+            self.assertEqual(status, "400 Bad Request")
+            self.assertEqual(body["error"]["code"], "INVALID_REQUEST")
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
 if __name__ == "__main__":
     unittest.main()
 
