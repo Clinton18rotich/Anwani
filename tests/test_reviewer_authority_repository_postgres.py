@@ -34,7 +34,7 @@ class ReviewerAuthorityRepositoryTests(unittest.TestCase):
         query, params = self.connection.calls[0]
         self.assertIn("INSERT INTO kg_place.reviewer_authority_events", query)
         self.assertIn("%s::jsonb", query)
-        self.assertEqual(params[6], '["SRC-003"]')
+        self.assertEqual(params[5], '["SRC-003"]')
         self.assertTrue(self.connection.committed)
 
     def test_revocation_is_append_only_event(self):
