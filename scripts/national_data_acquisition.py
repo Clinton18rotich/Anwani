@@ -112,6 +112,37 @@ def validate_package(item, known_sources, request_ids):
     return item
 
 
+def validate_acquisition_ledger(ledger, sources_doc):
+    if not isinstance(ledger,dict) or not isinstance(ledger.get("requests"),list) or not isinstance(ledger.get("packages"),list):
+        raise AcquisitionError("ledger must contain request and package arrays")
+    sources={item.get("source_id") for item in sources_doc.get("sources",[]) if isinstance(item,dict)}
+    request_ids=set()
+    for request in ledger["requests"]:
+        validate_request(request,sources)
+        if request["request_id"] in request_ids:
+            raise AcquisitionError("duplicate acquisition request_id")
+        request_ids.add(request["request_id"])
+    package_ids=set()
+    for package in ledger["packages"]:
+        validate_package(package,sources,request_ids)
+        if package["package_id"] in package_ids:
+            raise AcquisitionError("duplicate acquisition package_id")
+        package_ids.add(package["package_id"])
+        request=next(x for x in ledger["requests"] if x["request_id"]==package["request_id"])
+        if request["status"]!="ready_for_ingestion":
+            raise AcquisitionError("package request is not ready for ingestion")
+        if request["source_ref"]!=package["source_ref"]:
+            raise AcquisitionError("package source does not match acquisition request")
+    if ledger.get("requests_loaded")!=len(ledger["requests"]):
+        raise AcquisitionError("requests_loaded must match request count")
+    if ledger.get("packages_received")!=len(ledger["packages"]):
+        raise AcquisitionError("packages_received must match package count")
+    if ledger.get("external_requests_sent") is not False:
+        raise AcquisitionError("this foundation must not claim external requests were sent")
+    return {"requests":len(request_ids),"packages":len(package_ids),
+            "external_requests_sent":False,"status":"valid"}
+
+
 def verify_package_bytes(manifest, content, max_bytes=2*1024*1024*1024):
     if not isinstance(content,(bytes,bytearray,memoryview)):
         raise AcquisitionError("package content must be bytes")
