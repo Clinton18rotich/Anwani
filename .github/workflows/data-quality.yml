@@ -45,6 +45,8 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_point_in_area.py'
       - name: Test reverse geocoding and privacy controls
         run: python -m unittest discover -s tests -p 'test_reverse_geocoding.py'
+      - name: Test forward geocoding and privacy controls
+        run: python -m unittest discover -s tests -p 'test_forward_geocoding.py'
       - name: Test boundary change detection
         run: python -m unittest discover -s tests -p 'test_boundary_change_detection.py'
       - name: Test boundary group comparison
