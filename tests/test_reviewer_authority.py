@@ -52,12 +52,21 @@ class ReviewerAuthorityTests(unittest.TestCase):
 
     def test_known_as_of_before_revocation_preserves_prior_view(self):
         self.registry.grant(grant())
-        self.registry.revoke({"event_id":"REVOKE-1","grant_event_id":"GRANT-1",
+        self.registry.revoke({"event_id":"REVOKE-1","grant_event_id":"GRANT-1","principal_ref":"PERSON-1",
                               "revoked_by":"ADMIN-1","reason":"Reviewer appointment ended.",
                               "recorded_at":"2026-12-19T09:00:00Z"})
         result = self.registry.authorise("PERSON-1", "corroborate", "2026-12-19", "SRC-003",
                                          "2026-12-19T08:30:00Z")
         self.assertEqual(result["role"], "geography_reviewer")
+
+    def test_grant_cannot_be_revoked_twice(self):
+        self.registry.grant(grant())
+        event = {"event_id":"REVOKE-1","grant_event_id":"GRANT-1","principal_ref":"PERSON-1",
+                 "revoked_by":"ADMIN-1","reason":"Reviewer appointment ended.",
+                 "recorded_at":"2026-12-19T09:00:00Z"}
+        self.registry.revoke(event)
+        with self.assertRaisesRegex(ReviewerAuthorityError, "already been revoked"):
+            self.registry.revoke({**event, "event_id":"REVOKE-2"})
 
     def test_revocation_cannot_target_another_principal(self):
         self.registry.grant(grant())
