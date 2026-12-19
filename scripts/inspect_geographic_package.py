@@ -107,10 +107,17 @@ def inspect_geojson(path: Path):
         properties = feature.get("properties")
         if properties is not None and not isinstance(properties, dict):
             raise GeoJSONInspectionError(f"feature {index} properties must be an object or null")
-        for key in (properties or {}):
-            normalised = str(key).strip().lower().replace("-", "_").replace(" ", "_")
-            if normalised in PERSONAL_PROPERTY_TERMS:
-                personal_keys.add(normalised)
+        def collect_property_keys(value):
+            if isinstance(value, dict):
+                for key, nested in value.items():
+                    normalised = str(key).strip().lower().replace("-", "_").replace(" ", "_")
+                    if normalised in PERSONAL_PROPERTY_TERMS:
+                        personal_keys.add(normalised)
+                    collect_property_keys(nested)
+            elif isinstance(value, list):
+                for nested in value:
+                    collect_property_keys(nested)
+        collect_property_keys(properties or {})
     if personal_keys:
         raise GeoJSONInspectionError(
             "potential personal-data properties detected: " + ", ".join(sorted(personal_keys))
