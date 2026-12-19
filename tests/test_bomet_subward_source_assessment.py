@@ -15,6 +15,12 @@ class BometSubwardSourceAssessmentTests(unittest.TestCase):
         cls.data = json.loads(ASSESSMENT.read_text(encoding="utf-8"))
         cls.candidates = json.loads(CANDIDATES.read_text(encoding="utf-8"))
 
+    def test_source_register_has_unique_source_ids(self):
+        from pathlib import Path
+        sources = json.loads((Path(__file__).resolve().parents[1] / "data/metadata/sources.json").read_text(encoding="utf-8"))["sources"]
+        ids = [item["source_id"] for item in sources]
+        self.assertEqual(len(ids), len(set(ids)))
+
     def test_assessment_is_not_a_verified_master(self):
         self.assertEqual(self.data["status"], "SOURCE_ASSESSMENT_NOT_VERIFIED_MASTER")
 
@@ -66,11 +72,15 @@ class BometSubwardSourceAssessmentTests(unittest.TestCase):
         self.assertEqual(finding["status"], "182_ROWS_TRANSCRIBED_PARENT_GAPS_PRESERVED_NOT_LEGAL_BOUNDARY_PROOF")
         self.assertIn("SRC-029", self.data["source_refs"])
 
-    def test_conflicting_2025_official_versions_remain_unresolved(self):
+    def test_2025_job_indent_and_public_advert_are_distinct_source_types(self):
         finding = next(item for item in self.data["findings"] if item["id"] == "BOM-SW-F011")
-        self.assertEqual(finding["status"], "OFFICIAL_SOURCE_VERSION_CONFLICT_177_VS_180_UNRESOLVED")
+        self.assertEqual(finding["status"], "DISTINCT_JOB_INDENT_AND_RECRUITMENT_AD_DOCUMENTS_NOT_LEGAL_BOUNDARY_PROOF")
         self.assertIn("SRC-028", self.data["source_refs"])
         self.assertIn("SRC-030", self.data["source_refs"])
+
+    def test_2026_advert_explicitly_supersedes_2025_public_advert(self):
+        finding = next(item for item in self.data["findings"] if item["id"] == "BOM-SW-F013")
+        self.assertEqual(finding["status"], "SUPERSESSION_EXPLICIT_IN_2026_ADVERTISEMENT")
 
     def test_no_legal_or_geographic_status_is_invented(self):
         policy = self.candidates["policy"]
