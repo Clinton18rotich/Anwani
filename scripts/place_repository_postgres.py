@@ -14,6 +14,10 @@ class PlacePersistenceError(RuntimeError):
     pass
 
 
+class PlaceVersionConflict(PlacePersistenceError):
+    pass
+
+
 class PostgresPlaceRepository:
     def __init__(self, connection_factory: Callable):
         if not callable(connection_factory):
