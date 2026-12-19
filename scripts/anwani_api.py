@@ -212,9 +212,21 @@ def create_app(
             return response(start_response, "403 Forbidden", {
                 "error": {"code": "CLIENT_NOT_ACTIVE", "message": "This client account is paused. Contact Anwani support.", "request_id": request_id}
             }, [("Cache-Control", "no-store")])
-        if "geography:counties:read" not in matched_client["scopes"]:
+        county_path = path == "/v1/counties" or re.fullmatch(r"/v1/counties/[^/]+", path)
+        source_path = path == "/v1/sources" or re.fullmatch(r"/v1/sources/[^/]+", path)
+        required_scope = (
+            "geography:counties:read" if county_path
+            else "geography:sources:read" if source_path
+            else None
+        )
+        if required_scope and required_scope not in matched_client["scopes"]:
+            resource = "county reference data" if required_scope == "geography:counties:read" else "public source metadata"
             return response(start_response, "403 Forbidden", {
-                "error": {"code": "PERMISSION_DENIED", "message": "This client is not allowed to read county reference data.", "request_id": request_id}
+                "error": {
+                    "code": "PERMISSION_DENIED",
+                    "message": "This client is not allowed to read " + resource + ".",
+                    "request_id": request_id,
+                }
             }, [("Cache-Control", "no-store")])
         cursor_secret = bytes.fromhex(matched_client["token_sha256"])
 
@@ -294,11 +306,74 @@ def create_app(
                 "meta": meta,
             })
 
+        if path == "/v1/sources":
+            query = environ.get("QUERY_STRING", "")
+            try:
+                parsed = parse_qs(query, keep_blank_values=True, strict_parsing=True, max_num_fields=10)
+            except ValueError:
+                return response(start_response, "400 Bad Request", {
+                    "error": {"code": "INVALID_REQUEST", "message": "The query string is malformed.", "request_id": request_id}
+                }, [("Cache-Control", "no-store")])
+            if any(len(values) != 1 for values in parsed.values()):
+                return response(start_response, "400 Bad Request", {
+                    "error": {"code": "INVALID_REQUEST", "message": "Duplicate query parameter.", "request_id": request_id}
+                }, [("Cache-Control", "no-store")])
+            params = {key: values[0] for key, values in parsed.items()}
+            if set(params) - {"limit", "cursor"}:
+                return response(start_response, "400 Bad Request", {
+                    "error": {"code": "INVALID_REQUEST", "message": "Unsupported query parameter.", "request_id": request_id}
+                }, [("Cache-Control", "no-store")])
+            try:
+                limit = int(params.get("limit", "50"))
+                if not 1 <= limit <= 100:
+                    raise ValueError
+                offset = _cursor_decode(params["cursor"], release, cursor_secret) if "cursor" in params else 0
+            except (ValueError, TypeError, KeyError, json.JSONDecodeError):
+                return response(start_response, "400 Bad Request", {
+                    "error": {"code": "INVALID_REQUEST", "message": "Invalid limit or continuation cursor.", "request_id": request_id}
+                }, [("Cache-Control", "no-store")])
+            ordered = sorted(sources.values(), key=lambda item: item["source_id"])
+            page = ordered[offset:offset + limit]
+            next_offset = offset + len(page)
+            next_cursor = _cursor_encode(next_offset, release, cursor_secret) if next_offset < len(ordered) else None
+            return response(start_response, "200 OK", {
+                "data": {"items": [_public_source(item) for item in page], "next_cursor": next_cursor},
+                "meta": meta,
+            })
+
+        match = re.fullmatch(r"/v1/sources/([^/]+)", path)
+        if match:
+            source_id = match.group(1)
+            source = sources.get(source_id)
+            if source is None:
+                return response(start_response, "404 Not Found", {
+                    "error": {"code": "NOT_FOUND", "message": "Source metadata was not found.", "request_id": request_id}
+                }, [("Cache-Control", "no-store")])
+            return response(start_response, "200 OK", {
+                "data": _public_source(source),
+                "meta": meta,
+            })
+
         return response(start_response, "404 Not Found", {
             "error": {"code": "NOT_FOUND", "message": "Endpoint was not found.", "request_id": request_id}
         }, [("Cache-Control", "no-store")])
 
     return app
+
+
+def _public_source(source: dict) -> dict:
+    """Return a safe source-register projection, never source documents or private evidence."""
+    return {
+        "source_id": source["source_id"],
+        "authority": source.get("authority"),
+        "document": source.get("document"),
+        "classification": source.get("classification", []),
+        "publication_date": source.get("publication_date"),
+        "source_type": source.get("source_type"),
+        "verification_status": source.get("verification_status"),
+        "licensing": source.get("licensing"),
+        "commercial_use": source.get("commercial_use"),
+    }
 
 
 def _public_county(county: dict, sources: dict) -> dict:
