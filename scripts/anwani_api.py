@@ -40,6 +40,8 @@ def _cursor_decode(value: str, release: str) -> int:
         raise ValueError("Invalid continuation cursor")
     padded = value + ("=" * (-len(value) % 4))
     payload = json.loads(base64.urlsafe_b64decode(padded).decode("utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("Invalid continuation cursor")
     if payload.get("release") != release:
         raise ValueError("Cursor belongs to a different dataset release")
     offset = payload.get("offset")
