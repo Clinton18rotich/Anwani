@@ -113,3 +113,21 @@ The PostgreSQL repository now adds:
 The domain service exposes separately scoped operations for attribute revision, name addition and relationship assertion. Relationship assertions default to `candidate`; they do not establish legal or administrative truth. Self-links, unsupported relationship types, malformed target IDs and stale version preconditions are rejected.
 
 The repository's row lock serialises competing writes. A caller holding an old version receives a conflict rather than silently overwriting newer state. The migration remains DRAFT. Real PostgreSQL/PostGIS concurrency and trigger tests are still required; fake DB-API unit tests are not proof of database correctness.
+
+
+## 10. Historical read/query layer
+
+Added `scripts/place_history_postgres.py` and `scripts/place_history_service.py`.
+
+The repository supports:
+- selecting the place-version snapshot valid on a requested date;
+- constraining results to assertions recorded by a supplied `known_as_of` timestamp;
+- returning names and typed relationships valid for the same date/version;
+- exact-name lookup that returns separate candidate identities rather than merging them;
+- place event timeline retrieval.
+
+The service requires explicit history/search scopes and filters private residential, restricted operational and confidential-access place candidates unless the caller also has `places:private:read`.
+
+**Important model limitation:** `place_events.occurred_at` records event occurrence and is not a second recorded-time clock. The timeline therefore does not claim a bitemporal “what Anwani knew at time T” view. Version and name assertions use their own `recorded_at` fields for `known_as_of` filtering. The current schema also does not yet implement the full dedicated rename/split/merge/abolition event model specified in `historical-place-identity.md`; these queries provide bitemporal version/name snapshots and typed relationship reads, not a complete historical legal gazetteer.
+
+No public HTTP route is enabled by this slice. Real database integration, permission-boundary tests against PostgreSQL, and a dedicated historical event schema remain required.
