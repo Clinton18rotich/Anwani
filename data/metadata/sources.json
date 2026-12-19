@@ -516,6 +516,22 @@
       "licensing": "public_reference_only",
       "commercial_use": "not_assessed",
       "notes": "This official county notice advertises 180 Sub-Ward Administrator Assistant III positions and its detailed schedule enumerates 180 area rows. A separate official county-hosted 2025 job-indent PDF (SRC-028) advertises 177 positions. Both are retained as separate dated/versioned source observations; Anw ani does not choose one as the definitive legal register or assume the difference means geographic creation/deletion."
+    },
+    {
+      "source_id": "SRC-031",
+      "authority": "County Government of Bomet / County Public Service Board",
+      "document": "Addendum: Vacancies in Various Departments, 8 April 2026 — four additional Sub-Ward Administrator Assistant III posts",
+      "classification": [
+        "county_sub_ward_administration",
+        "additional_staffing_area_reference"
+      ],
+      "publication_date": "2026-04-08",
+      "url": "https://bomet.go.ke/document/addendum-job-advert-8-4-2026",
+      "source_type": "official_county_addendum_recruitment_notice",
+      "verification_status": "official_document_page_and_four_row_schedule_verified",
+      "licensing": "public_reference_only",
+      "commercial_use": "not_assessed",
+      "notes": "Official county careers archive lists this addendum dated 8 April 2026. It explicitly describes four additional posts and lists Chepalungu/Siongiroi/Siongiroi; Sotik/Kapletundo/Lelechwet; Konoin/Kimulot/Mugenyi; Bomet East/Kembu/Mogoma. Keep these four rows separate from the base 182-position schedule; combined staffing plan is 186 posts if all four are additive. These are staffing references, not verified administrative boundaries."
     }
   ]
 }
