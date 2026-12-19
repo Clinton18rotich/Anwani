@@ -270,7 +270,7 @@ def to_gazetteer_observations(staging, captured_at, privacy_assessment,
     for candidate in staging.get("candidates", []):
         classification = candidate["record_classification"]
         source_ref = candidate["source_refs"][0]
-        parents = [value for value in candidate["parent_refs"].values() if value]
+        parents = list(dict.fromkeys(value for value in candidate["parent_refs"].values() if value))
         observations.append({
             "source_record_ref": candidate["source_record_ref"],
             "source_ref": source_ref,
