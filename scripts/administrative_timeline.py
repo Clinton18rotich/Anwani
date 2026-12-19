@@ -21,6 +21,17 @@ def _parse_date(value, field, nullable=False):
         raise AdministrativeTimelineError(f"{field} must be an ISO date") from exc
 
 
+def _within_valid_time(valid_from, valid_to, cutoff):
+    """Return whether a date falls inside an inclusive valid-time interval."""
+    if cutoff is None:
+        return True
+    if valid_from is not None and valid_from > cutoff:
+        return False
+    if valid_to is not None and valid_to < cutoff:
+        return False
+    return True
+
+
 def _parse_timestamp(value, field):
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
@@ -70,7 +81,7 @@ def build_administrative_timeline(
         recorded = _parse_timestamp(event.get("recorded_at"), f"historical_events[{index}].recorded_at")
         if valid_to and valid_to < valid_from:
             raise AdministrativeTimelineError(f"historical_events[{index}] has reversed validity")
-        if cutoff and valid_from > cutoff:
+        if not _within_valid_time(valid_from, valid_to, cutoff):
             continue
         if known_cutoff and recorded > known_cutoff:
             continue
@@ -96,8 +107,9 @@ def build_administrative_timeline(
         if observation.get("place_id") != place_id:
             continue
         valid_from = _parse_date(observation.get("current_valid_from"), f"boundary_observations[{index}].current_valid_from")
+        valid_to = _parse_date(observation.get("current_valid_to"), f"boundary_observations[{index}].current_valid_to", nullable=True)
         recorded = _parse_timestamp(observation.get("recorded_at"), f"boundary_observations[{index}].recorded_at")
-        if cutoff and valid_from > cutoff:
+        if not _within_valid_time(valid_from, valid_to, cutoff):
             continue
         if known_cutoff and recorded > known_cutoff:
             continue
@@ -107,7 +119,7 @@ def build_administrative_timeline(
             "event_type": observation.get("classification", "boundary_comparison"),
             "place_id": place_id,
             "valid_from": valid_from.isoformat(),
-            "valid_to": None,
+            "valid_to": valid_to.isoformat() if valid_to else None,
             "recorded_at": recorded.isoformat(),
             "status": observation.get("status", "spatial_evidence_only"),
             "source_refs": [
@@ -125,8 +137,11 @@ def build_administrative_timeline(
         if version.get("place_id") != place_id:
             continue
         valid_from = _parse_date(version.get("valid_from"), f"place_versions[{index}].valid_from", nullable=True)
+        valid_to = _parse_date(version.get("valid_to"), f"place_versions[{index}].valid_to", nullable=True)
         recorded = _parse_timestamp(version.get("recorded_at"), f"place_versions[{index}].recorded_at")
-        if cutoff and valid_from and valid_from > cutoff:
+        if valid_from and valid_to and valid_to < valid_from:
+            raise AdministrativeTimelineError(f"place_versions[{index}] has reversed validity")
+        if not _within_valid_time(valid_from, valid_to, cutoff):
             continue
         if known_cutoff and recorded > known_cutoff:
             continue
@@ -140,7 +155,7 @@ def build_administrative_timeline(
             "lifecycle_status": version.get("lifecycle_status"),
             "verification_status": version.get("verification_status"),
             "valid_from": valid_from.isoformat() if valid_from else None,
-            "valid_to": version.get("valid_to"),
+            "valid_to": valid_to.isoformat() if valid_to else None,
             "recorded_at": recorded.isoformat(),
             "source_refs": version.get("source_refs", []),
         })
@@ -158,8 +173,11 @@ def build_administrative_timeline(
         }:
             raise AdministrativeTimelineError(f"source_classifications[{index}] has an unknown namespace")
         valid_from = _parse_date(assertion.get("valid_from"), f"source_classifications[{index}].valid_from", nullable=True)
+        valid_to = _parse_date(assertion.get("valid_to"), f"source_classifications[{index}].valid_to", nullable=True)
         recorded = _parse_timestamp(assertion.get("recorded_at"), f"source_classifications[{index}].recorded_at")
-        if cutoff and valid_from and valid_from > cutoff:
+        if valid_from and valid_to and valid_to < valid_from:
+            raise AdministrativeTimelineError(f"source_classifications[{index}] has reversed validity")
+        if not _within_valid_time(valid_from, valid_to, cutoff):
             continue
         if known_cutoff and recorded > known_cutoff:
             continue
@@ -173,7 +191,7 @@ def build_administrative_timeline(
             "source_ref": assertion.get("source_ref"),
             "source_record_ref": assertion.get("source_record_ref"),
             "valid_from": valid_from.isoformat() if valid_from else None,
-            "valid_to": assertion.get("valid_to"),
+            "valid_to": valid_to.isoformat() if valid_to else None,
             "recorded_at": recorded.isoformat(),
             "status": assertion.get("status"),
             "is_census_enumeration_area": namespace == "census_enumeration_area",
