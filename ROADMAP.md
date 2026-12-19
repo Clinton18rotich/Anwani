@@ -212,3 +212,4 @@ provisional, documentary, staged and unresolved records.
 - [x] Transcribe all 80 named sub-ward references from the Bomet Public Service Board's October 2021 two-page appendix, preserving source spelling, page provenance and unresolved parent/legal status; add count and page-break regression tests.
 - [x] Compare Bomet 2021, 2025 and 2026 sub-ward recruitment schedules; preserve each as a dated operational snapshot and avoid assuming sub-ward/sub-location legal boundary equivalence.
 - [x] Transcribe the 182 numbered rows in Bomet's official 2 April 2026 sub-ward staffing schedule, retaining source page provenance and unresolved parent cells; add regression tests.
+- [x] Record the conflicting official Bomet 2025 sub-ward recruitment schedule versions (177 and 180 positions) without choosing a definitive boundary count.
