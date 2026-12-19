@@ -13,7 +13,7 @@ def normalise_discovery_name(value: str) -> str:
         raise ReconciliationError("source_name must be a non-empty string")
     value = unicodedata.normalize("NFKC", value).casefold().strip()
     value = "".join(c for c in unicodedata.normalize("NFKD", value) if not unicodedata.combining(c))
-    value = re.sub(r"[^\\w]+", " ", value, flags=re.UNICODE)
+    value = re.sub(r"[^\w]+", " ", value, flags=re.UNICODE)
     return " ".join(value.split())
 
 def generate_candidates(records):
