@@ -60,6 +60,11 @@ geographic foundation.
 
 The source extraction tool is documented in `docs/operations/village-source-ingestion-pipeline.md` and produces review-only staging candidates; it does not scrape or automatically verify records.
 
+The national historical gazetteer source-record model is documented in
+`docs/architecture/national-historical-gazetteer.md`. Its initial registry is
+intentionally empty; it preserves source namespaces and provenance before any
+permanent place identity or cross-system relationship is approved.
+
 The acquisition and verification model is documented in
 `docs/architecture/kenya-village-registry.md`. No national village coverage
 is claimed until records have been acquired, reconciled and independently
