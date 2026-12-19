@@ -20,6 +20,9 @@ class EvidenceVaultMigrationContractTests(unittest.TestCase):
         self.assertIn("CREATE TABLE kg_place.evidence_events",SQL)
         self.assertIn("trg_evidence_events_no_update_delete",SQL)
         self.assertIn("trg_evidence_events_no_truncate",SQL)
+    def test_registration_is_automatically_audited(self):
+        self.assertIn("CREATE TRIGGER trg_record_evidence_registration",SQL)
+        self.assertIn("'registered'",SQL)
     def test_concurrent_events_are_serialised(self):
         self.assertIn("pg_advisory_xact_lock(hashtextextended(NEW.evidence_id, 2))",SQL)
 
