@@ -1,7 +1,7 @@
 import unittest
 from scripts.boundary_group_comparison import BoundaryGroupComparisonError, compare_boundary_groups
 
-def polygon(x0,x1,y0=0,y1=1):
+def polygon(x0,x1,y0=-1,y1=-2):
     return {"type":"Polygon","coordinates":[[[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]]]}
 def item(place,ref,geom,source):
     return {"place_id":place,"version_ref":ref,"source_ref":source,"source_record_ref":ref+":row","valid_from":"2020-01-01","geometry":geom}
