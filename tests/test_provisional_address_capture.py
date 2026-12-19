@@ -103,6 +103,16 @@ class ProvisionalAddressCaptureTests(unittest.TestCase):
         self.assertEqual(error.exception.code, "INVALID_ISSUED_ID")
         self.assertEqual(self.repo.records, [])
 
+    def test_malformed_unhashable_fields_return_domain_errors(self):
+        for changes, code in [
+            ({"feature_type": []}, "INVALID_FEATURE_TYPE"),
+            ({"capture_method": {}}, "INVALID_CAPTURE_METHOD"),
+            ({"latitude": 10 ** 1000}, "INVALID_LATITUDE"),
+        ]:
+            with self.subTest(code=code), self.assertRaises(AddressCaptureError) as error:
+                validate_address_capture(payload(**changes))
+            self.assertEqual(error.exception.code, code)
+
     def test_invalid_feature_type_rejected(self):
         with self.assertRaises(AddressCaptureError) as error:
             validate_address_capture(payload(feature_type="title_deed"))
