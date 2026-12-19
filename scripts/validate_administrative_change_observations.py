@@ -111,7 +111,8 @@ def validate(doc, sources_doc):
             raise AdministrativeChangeObservationError(f"{label}.evidence_location is required")
         if item.get("anwani_place_ids") not in (None, []):
             raise AdministrativeChangeObservationError(f"{label} cannot assign permanent Anwani place IDs")
-        if len(item.get("observation_note", "")) < 10:
+        note = item.get("observation_note")
+        if not isinstance(note, str) or len(note.strip()) < 10:
             raise AdministrativeChangeObservationError(f"{label}.observation_note must explain the source observation")
     return {"observations": len(observations), "registered_sources": len(known_sources), "status": "valid"}
 
