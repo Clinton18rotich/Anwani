@@ -50,7 +50,7 @@ def verify_package(path, expected_sha256, *, max_bytes=MAX_PACKAGE_BYTES):
                 actual_expanded = 0
                 seen_names = set()
                 for entry in entries:
-                    name = entry.filename.replace("\\\\", "/")
+                    name = entry.filename.replace("\\", "/")
                     if not name or "\\x00" in name or name.startswith("/") or name.startswith("//"):
                         raise PackageVerificationError("archive contains an unsafe path")
                     if len(name) >= 2 and name[1] == ":":
