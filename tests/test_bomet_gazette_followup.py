@@ -35,6 +35,17 @@ class BometGazetteFollowupTests(unittest.TestCase):
         self.assertIn("official Gazette", self.doc)
         self.assertIn("schedules", self.doc)
 
+    def test_knbs_census_village_crosswalk_sources_are_registered(self):
+        for source_id in ("SRC-045", "SRC-046"):
+            self.assertIn(source_id, self.by_id)
+
+    def test_census_ea_and_village_are_not_collapsed(self):
+        self.assertIn("an EA may be a village, group of villages or part of a village", self.doc)
+
+    def test_household_coordinates_are_excluded(self):
+        self.assertIn("exact household GPS points", self.doc)
+        self.assertIn("does not authorise release of household points", self.doc)
+
 
 if __name__ == "__main__":
     unittest.main()
