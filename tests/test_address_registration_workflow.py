@@ -93,10 +93,11 @@ class AddressRegistrationWorkflowTests(unittest.TestCase):
         self.assertTrue(result["registration_allowed"])
         self.assertEqual(self.repo.calls, [])
 
-    def test_new_address_requires_explicit_confirmation(self):
-        with self.assertRaises(AddressRegistrationWorkflowError) as error:
-            self.workflow.register("user:1", payload())
-        self.assertEqual(error.exception.code, "NEW_ADDRESS_CONFIRMATION_REQUIRED")
+    def test_registration_returns_preview_until_explicit_confirmation(self):
+        result = self.workflow.register("user:1", payload())
+        self.assertEqual(result["registration_status"], "confirmation_required")
+        self.assertIsNone(result["address"])
+        self.assertEqual(result["preview"]["discovery_status"], "completed")
         self.assertEqual(self.repo.records, [])
 
     def test_explicit_confirmation_creates_provisional_address(self):
@@ -112,9 +113,10 @@ class AddressRegistrationWorkflowTests(unittest.TestCase):
             "latitude": -0.675, "longitude": 35.35005,
             "horizontal_accuracy_m": 8,
         }]
-        with self.assertRaises(AddressRegistrationWorkflowError) as error:
-            self.workflow.register("user:1", payload())
-        self.assertEqual(error.exception.code, "NEW_ADDRESS_CONFIRMATION_REQUIRED")
+        preview = self.workflow.register("user:1", payload())
+        self.assertEqual(preview["registration_status"], "confirmation_required")
+        self.assertEqual(len(preview["preview"]["possible_matches"]), 1)
+        self.assertEqual(len(self.repo.records), 0)
         result = self.workflow.register("user:1", payload(), confirm_new_address=True)
         self.assertEqual(result["possible_match_count"], 1)
         self.assertEqual(len(self.repo.records), 1)
