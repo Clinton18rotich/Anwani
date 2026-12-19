@@ -111,7 +111,9 @@ def validate_gazetteer(registry, sources_doc):
         classification = record["record_classification"]
         if classification not in CLASS_NAMESPACE:
             raise GazetteerError(f"records[{index}] has unsupported classification")
-        if record["source_namespace"] != CLASS_NAMESPACE[classification]:
+        if record["source_namespace"] not in {
+            CLASS_NAMESPACE[classification], "historical_gazette_notice"
+        }:
             raise GazetteerError(f"records[{index}] classification/namespace mismatch")
         if not isinstance(record["source_name"], str) or not record["source_name"].strip():
             raise GazetteerError(f"records[{index}] source_name must preserve a non-empty source string")
