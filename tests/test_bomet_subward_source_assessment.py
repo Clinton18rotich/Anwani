@@ -29,7 +29,7 @@ class BometSubwardSourceAssessmentTests(unittest.TestCase):
     def test_october_2021_printed_total_remains_unresolved(self):
         finding = next(item for item in self.data["findings"] if item["id"] == "BOM-SW-F005")
         self.assertEqual(finding["status"], "STAGING_SOURCE_REQUIRES_LAYOUT_AND_REGISTER_RECONCILIATION")
-        self.assertTrue(policy := self.data["classification_policy"]["no_stable_ids_assigned_to_unresolved_names"])
+        self.assertTrue(self.data["classification_policy"]["no_stable_ids_assigned_to_unresolved_names"])
 
     def test_no_boundaries_or_coordinates_are_inferred(self):
         self.assertTrue(self.data["classification_policy"]["no_boundaries_or_coordinates_inferred"])
