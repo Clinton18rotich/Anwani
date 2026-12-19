@@ -452,6 +452,38 @@
       "licensing": "public_reference_only",
       "commercial_use": "not_assessed",
       "notes": "Page 3 lists 14 sub-ward administrator recruitment areas with county sub-county, ward and national-government sub-location columns. This demonstrates an operational relationship in the recruitment notice, not proof that every sub-ward boundary is identical to a sub-location or that the 2019 Bill became law."
+    },
+    {
+      "source_id": "SRC-028",
+      "authority": "County Government of Bomet Public Service Board",
+      "document": "Declared Vacancies in Various Departments — Sub-Ward Administrator Assistant III (177 positions)",
+      "classification": [
+        "county_sub_ward_administration",
+        "national_sub_location_reference"
+      ],
+      "publication_date": "2025-04-17",
+      "url": "https://bomet.go.ke/wp-content/uploads/2025/04/County-Government-of-Bomet-Declared-Vacancies-in-Various-Departments-17.4.2025-New.pdf",
+      "source_type": "official_county_public_service_board_recruitment_notice",
+      "verification_status": "document_content_verified_table_extraction_partial",
+      "licensing": "public_reference_only",
+      "commercial_use": "not_assessed",
+      "notes": "The notice advertises 177 Sub-Ward Administrator Assistant III positions. Its area table uses columns Ward and Sub Location, grouped under county sub-counties. This is evidence that the county used national sub-location labels in a sub-ward staffing schedule in 2025, but it does not by itself establish that sub-ward and sub-location are legally identical geographic units or prove boundary equivalence."
+    },
+    {
+      "source_id": "SRC-029",
+      "authority": "County Government of Bomet",
+      "document": "Job Adverts in Various County Departments, 2 April 2026 — Sub-Ward Administrator Assistant III (182 positions)",
+      "classification": [
+        "county_sub_ward_administration",
+        "national_sub_location_reference"
+      ],
+      "publication_date": "2026-04-02",
+      "url": "https://bomet.go.ke/wp-content/uploads/2026/04/Job-Adverts-In-Various-County-Departments-2-4-2026.pdf",
+      "source_type": "official_county_recruitment_notice",
+      "verification_status": "document_content_verified_table_extraction_partial",
+      "licensing": "public_reference_only",
+      "commercial_use": "not_assessed",
+      "notes": "The notice advertises 182 Sub-Ward Administrator Assistant III positions and its schedule explicitly uses Sub County, Ward and Sub Location columns. It also shows changes in the listed count and some names compared with the 2025 schedule. These are operational staffing records, not legal boundary schedules; preserve each dated snapshot and do not silently overwrite national-government sub-location records."
     }
   ]
 }
