@@ -28,6 +28,15 @@ except ModuleNotFoundError:
     )
 
 
+SUPPORTED_SCOPES = frozenset({
+    "geography:counties:read",
+    "geography:admin-units:read",
+    "geography:places:read",
+    "geography:spatial:read",
+    "geography:sources:read",
+})
+
+
 def _json_bytes(value: object) -> bytes:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
@@ -114,7 +123,7 @@ def create_app(
             raise ValueError("API client ID is invalid")
         if not isinstance(token_digest, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", token_digest):
             raise ValueError("API client token_sha256 must be a SHA-256 digest")
-        if not isinstance(scopes, list) or not scopes or any(scope != "geography:counties:read" for scope in scopes):
+        if not isinstance(scopes, list) or not scopes or any(not isinstance(scope, str) or scope not in SUPPORTED_SCOPES for scope in scopes):
             raise ValueError("API client scopes contain an unsupported permission")
         if len(set(scopes)) != len(scopes) or not isinstance(active, bool):
             raise ValueError("API client scopes or active flag are invalid")
