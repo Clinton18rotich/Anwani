@@ -17,6 +17,13 @@ RELATIONSHIPS = {"same_entity", "contains", "part_of", "overlaps", "adjacent_to"
 STATUSES = {"candidate", "corroborated", "authoritatively_confirmed", "disputed", "rejected", "superseded"}
 DECISIONS = {"corroborate", "confirm", "dispute", "reject", "supersede", "request_more_evidence"}
 ROLES = {"geography_reviewer", "senior_geography_reviewer", "competent_authority_representative"}
+DECISION_STATUS = {
+    "corroborate": "corroborated",
+    "confirm": "authoritatively_confirmed",
+    "dispute": "disputed",
+    "reject": "rejected",
+    "supersede": "superseded",
+}
 SOURCE_RE = re.compile(r"^SRC-[0-9]{3}$")
 RECORD_REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$")
 
@@ -68,6 +75,15 @@ def validate_decision(decision, registered_sources):
     start, end = _date(decision["valid_from"], "valid_from"), _date(decision["valid_to"], "valid_to")
     if start and end and end < start: raise DecisionLedgerError("valid_to precedes valid_from")
     _timestamp(decision["recorded_at"], "recorded_at")
+    expected_status = DECISION_STATUS.get(decision["decision"])
+    if expected_status and decision["resulting_status"] != expected_status:
+        raise DecisionLedgerError(f"{decision['decision']} decision must result in {expected_status} status")
+    if decision["decision"] == "supersede":
+        supersedes = decision.get("supersedes_decision_id")
+        if not isinstance(supersedes, str) or not supersedes.strip():
+            raise DecisionLedgerError("supersede decision requires supersedes_decision_id")
+    elif decision.get("supersedes_decision_id") is not None:
+        raise DecisionLedgerError("supersedes_decision_id is only valid for supersede decisions")
     if decision["resulting_status"] == "authoritatively_confirmed":
         if decision["decision"] != "confirm": raise DecisionLedgerError("authoritative status requires confirm decision")
         if decision["reviewer_role"] != "competent_authority_representative": raise DecisionLedgerError("authoritative confirmation requires competent authority role")
@@ -87,6 +103,22 @@ class InMemoryDecisionLedger:
         if item["decision_id"] in self._ids: raise DecisionLedgerError("decision_id already exists")
         if self._events and _timestamp(item["recorded_at"], "recorded_at") < _timestamp(self._events[-1]["recorded_at"], "recorded_at"):
             raise DecisionLedgerError("recorded_at cannot move backwards")
+        if item["decision"] == "supersede":
+            prior_id = item["supersedes_decision_id"]
+            prior = next((event for event in self._events if event["decision_id"] == prior_id), None)
+            if prior is None:
+                raise DecisionLedgerError("superseded decision does not exist")
+            if prior["relationship_id"] != item["relationship_id"]:
+                raise DecisionLedgerError("superseded decision must belong to the same relationship")
+            if (prior["from_source_ref"], prior["from_record_ref"], prior["to_source_ref"],
+                prior["to_record_ref"], prior["relationship_type"]) != (
+                item["from_source_ref"], item["from_record_ref"], item["to_source_ref"],
+                item["to_record_ref"], item["relationship_type"]):
+                raise DecisionLedgerError("superseding decision must preserve relationship endpoints and type")
+            if any(event.get("supersedes_decision_id") == prior_id for event in self._events):
+                raise DecisionLedgerError("decision has already been superseded")
+            if _timestamp(item["recorded_at"], "recorded_at") <= _timestamp(prior["recorded_at"], "recorded_at"):
+                raise DecisionLedgerError("superseding decision must be recorded later")
         self._events.append(item)
         self._ids.add(item["decision_id"])
         return deepcopy(item)
