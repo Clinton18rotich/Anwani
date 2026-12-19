@@ -159,3 +159,30 @@ class InMemoryReviewerAuthorityRegistry:
 
     def events(self):
         return {"grants": deepcopy(self._grants), "revocations": deepcopy(self._revocations)}
+
+def authorise_decision(registry, decision):
+    """Verify the decision principal held the required grant when it was recorded.
+
+    Both source namespaces are checked. The recorded timestamp is also used as
+    the knowledge-time cutoff, preventing later grants from legitimising an
+    earlier decision retroactively.
+    """
+    if not isinstance(decision, dict):
+        raise ReviewerAuthorityError("decision must be an object")
+    action = decision.get("decision")
+    if action not in ACTIONS:
+        raise ReviewerAuthorityError("unsupported decision action")
+    recorded = _instant(decision.get("recorded_at"), "recorded_at")
+    principal = decision.get("reviewer_ref")
+    if not isinstance(principal, str) or not principal:
+        raise ReviewerAuthorityError("reviewer_ref is required")
+    authorisations = []
+    for source_ref in (decision.get("from_source_ref"), decision.get("to_source_ref")):
+        result = registry.authorise(
+            principal, action, recorded.date().isoformat(), source_ref,
+            recorded_as_of=recorded.isoformat(),
+        )
+        authorisations.append(result)
+    if any(item["role"] != decision.get("reviewer_role") for item in authorisations):
+        raise ReviewerAuthorityError("decision reviewer_role does not match active grant")
+    return authorisations
