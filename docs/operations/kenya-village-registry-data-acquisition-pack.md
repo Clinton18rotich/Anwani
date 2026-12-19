@@ -140,3 +140,27 @@ For each county:
 - Ministry of Interior and National Administration: https://interior.go.ke/
 
 These are discovery references. Each underlying dataset still requires its own access, provenance and licensing review.
+
+
+## 9. KNBS submission route, costs and service standards
+
+KNBS's Citizens' Service Delivery Charter distinguishes an ordinary data/information request from a cartographic map request (SRC-047):
+
+- Written data request to the Director General, the KNBS online data-request form, or `datarequest@knbs.or.ke`: the charter lists the request as free, with a 10-working-day service standard.
+- Cartographic maps: written request to the Director General; charges apply according to the KNBS Cartographic Products Catalogue; the charter lists a 7-working-day service standard after payment.
+- Technical advice/support may attract charges depending on the requested service and an agreed arrangement.
+
+These are service standards, not a promise that KNBS holds the requested village gazetteer, that it will be released, or that commercial reuse will be approved. KNBS says dataset access is governed by its Data Access and Dissemination Policy and evaluated through its request process (SRC-049). Ask KNBS to classify each requested deliverable as an existing public product, cartographic product, restricted dataset, derived product or unavailable record, and quote fees and terms before any paid order is placed.
+
+Official KNBS contacts currently list `datarequest@knbs.or.ke` and the Bomet county office (SRC-048). Verify contact details at submission time. No request has been sent, no fee has been paid and no data-access approval is implied.
+
+## 10. Recommended staged KNBS request
+
+Submit an initial free data/information request asking KNBS to:
+1. Confirm whether the 2009 and 2019 cartographic village registers, village boundaries, EA layers and village-to-EA crosswalks still exist.
+2. Identify which non-confidential village-level components can be released, and which are restricted or unavailable.
+3. Identify the correct cartographic product catalogue entries and provide a written quotation for any map/layer supply.
+4. State the licence and commercial API redistribution conditions separately for names, codes, crosswalks, geometries and derived products.
+5. Nominate a technical contact for a Bomet pilot and advise whether the Bomet KNBS county office can facilitate technical review.
+
+Only after receiving the written response should Anwani submit a paid cartographic request or sign a licence. Do not order household-level census material. The request expressly excludes personal/household records and exact household coordinates.
