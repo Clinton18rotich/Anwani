@@ -117,3 +117,23 @@ CREATE TABLE kg_registry.address_disclosure_grants (
 CREATE INDEX idx_address_disclosure_active
     ON kg_registry.address_disclosure_grants (address_id, requesting_client_id, expires_at)
     WHERE revoked_at IS NULL;
+
+-- Immutable history: corrections create a new version/event; they do not
+-- rewrite the evidence that was previously submitted.
+CREATE FUNCTION kg_registry.reject_address_history_mutation()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RAISE EXCEPTION 'Address version and event history is append-only'
+        USING ERRCODE = '55000';
+END;
+$$;
+
+CREATE TRIGGER trg_address_versions_no_update_delete
+    BEFORE UPDATE OR DELETE ON kg_registry.address_record_versions
+    FOR EACH ROW EXECUTE FUNCTION kg_registry.reject_address_history_mutation();
+
+CREATE TRIGGER trg_address_events_no_update_delete
+    BEFORE UPDATE OR DELETE ON kg_registry.address_record_events
+    FOR EACH ROW EXECUTE FUNCTION kg_registry.reject_address_history_mutation();
