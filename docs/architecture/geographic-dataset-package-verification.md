@@ -6,7 +6,7 @@
 
 Supported package suffixes are GeoJSON, JSON, ZIP and GeoPackage. ZIP members are streamed through the decompressor to verify their actual byte count and CRC, but are never written to disk. Unsafe paths, Windows traversal, duplicate/case-colliding names, links, special files, encrypted members, unsupported compression and extreme expansion are rejected. Only stored and deflated members are accepted.
 
-GeoPackage files are opened using SQLite read-only immutable mode with trusted schema disabled. The verifier checks the GeoPackage application ID and version, core metadata tables, referenced tables and spatial reference IDs, feature geometry-column metadata, foreign keys and SQLite quick-check. It does not load SQLite extensions, modify the file, or validate the actual feature geometry values. ZIP-contained GeoPackages and Shapefile companion-set semantics are not yet parsed.
+GeoPackage files are opened using SQLite read-only immutable mode with trusted schema disabled. The verifier checks the GeoPackage application ID and version, core metadata tables, referenced tables and spatial reference IDs, feature geometry-column metadata, foreign keys and SQLite quick-check. It does not load SQLite extensions, modify the file, or validate the actual feature geometry values. ZIP-contained GeoPackages are not yet parsed. For ZIP archives containing Shapefiles, the verifier checks same-basename `.shp`, `.shx`, `.dbf` and `.prj` companion names and rejects missing or orphan companions; it does not parse Shapefile geometry, attributes or CRS content.
 
 A successful result means only that the bytes match the expected digest and pass these preliminary package checks. It does not prove:
 - source authenticity or legal authority;
