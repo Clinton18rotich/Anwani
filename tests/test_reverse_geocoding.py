@@ -1,6 +1,7 @@
 import unittest
 
 from scripts.reverse_geocoding import ReverseGeocodingError, reverse_geocode
+from scripts.place_registry import Principal
 
 BOX = [[35.0, -1.0], [36.0, -1.0], [36.0, 0.0], [35.0, 0.0], [35.0, -1.0]]
 
@@ -61,7 +62,7 @@ class ReverseGeocodingTests(unittest.TestCase):
         )
         with self.assertRaises(ReverseGeocodingError):
             reverse_geocode(**kwargs)
-        result = reverse_geocode(**kwargs, principal_scopes=["places:private:read"])
+        result = reverse_geocode(**kwargs, principal=Principal("test-principal", frozenset({"places:private:read"})))
         self.assertEqual(result["nearby_place_count"], 1)
 
     def test_expired_places_are_not_returned(self):
