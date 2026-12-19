@@ -132,28 +132,29 @@ class HistoricalRelationshipService:
 
         adjacency = {node_id: set() for node_id in nodes}
         for edge in edges.values():
-            participants = [item for item in edge["subject_place_ids"] + edge["successor_place_ids"]
-                            if item in nodes]
-            for left in participants:
-                adjacency[left].update(item for item in participants if item != left)
+            for subject in edge["subject_place_ids"]:
+                if subject in adjacency:
+                    adjacency[subject].update(
+                        successor for successor in edge["successor_place_ids"]
+                        if successor in adjacency and successor != subject
+                    )
         cycles = []
-        # Detect undirected cycles conservatively; a cycle signals conflicting or
-        # complex lineage, never a reason to pick a preferred branch.
-        parent = {}
-        def find(item):
-            parent.setdefault(item, item)
-            while parent[item] != item:
-                parent[item] = parent[parent[item]]
-                item = parent[item]
-            return item
-        for left in adjacency:
-            for right in adjacency[left]:
-                if left < right:
-                    root_left, root_right = find(left), find(right)
-                    if root_left == root_right:
-                        cycles.append([left, right])
-                    else:
-                        parent[root_right] = root_left
+        colour = {node_id: 0 for node_id in adjacency}
+        stack = []
+        def visit(node_id):
+            colour[node_id] = 1
+            stack.append(node_id)
+            for successor in adjacency[node_id]:
+                if colour[successor] == 0:
+                    visit(successor)
+                elif colour[successor] == 1:
+                    start = stack.index(successor)
+                    cycles.append(stack[start:] + [successor])
+            stack.pop()
+            colour[node_id] = 2
+        for node_id in adjacency:
+            if colour[node_id] == 0:
+                visit(node_id)
 
         branch_points = []
         for event in edges.values():
