@@ -1,19 +1,19 @@
 # Digital Address Capture and Parcel Delivery Architecture
 
-**Status:** Approved product direction; implementation is staged.
+**Status:** Approved product direction; implementation is staged. Chukua is the selected working brand; legal, trademark and domain clearance remain outstanding.
 
 ## 1. Product direction
 
 Anwani will provide digital physical addresses and address identity. Parcels will be delivered to those addresses through an independent logistics network, not by requiring customers to visit a physical post office.
 
-The existing FarmDirect Logistics codebase is the starting transport engine, but the public service must be independently branded and usable by FarmDirect and unrelated businesses. Use **Songa Logistics** as a working name only. Do not rename repositories, domains, legal entities, package identifiers or API namespaces until trademark, company-name and domain availability checks are complete and a migration plan is approved.
+The existing FarmDirect Logistics codebase is the starting transport engine, but the public service must be independently branded and usable by FarmDirect and unrelated businesses. Use **Chukua Logistics** as a working name only. Do not rename repositories, domains, legal entities, package identifiers or API namespaces until trademark, company-name and domain availability checks are complete and a migration plan is approved.
 
 FarmDirect is one customer/integration, not the owner of the general parcel network.
 
 ## 2. Responsibility boundaries
 
 - **Anwani:** permanent address/place identifiers, address records, capture provenance, verification lifecycle, address lookup and postal-address presentation.
-- **Independent logistics network (working name: Songa):** parcel bookings, quotes, provider selection, pickup, sorting/transfer, last-mile delivery, tracking, proof of delivery, returns and delivery exceptions.
+- **Independent logistics network (working name: Chukua):** parcel bookings, quotes, provider selection, pickup, sorting/transfer, last-mile delivery, tracking, proof of delivery, returns and delivery exceptions.
 - **FarmDirect:** an integration/customer that can request delivery for agricultural trades and other FarmDirect workflows.
 - **Pesascrow:** escrow funding and release authority where a transaction uses escrow. Logistics charges and goods payments remain distinct. Logistics must not release escrow funds.
 - **Postal operators/authorities:** official postal codes, P.O. Box services and regulated postal designations remain subject to the relevant authority or licensed partner. Anwani must not present its own digital address as an official postal address without authorisation.
@@ -112,13 +112,25 @@ The network should support multiple customers, independent senders/recipients, b
 ## 9. Initial implementation sequence
 
 1. Approve address-record identity, feature types, privacy classification and provisional status.
-2. Add the provisional address capture schema and migration with append-only provenance/audit events.
+2. Review and test the provisional address capture schema and migration with append-only provenance/audit events. The current SQL remains a DRAFT and must not be deployed until PostgreSQL/PostGIS integration tests, access-control review, privacy review and migration approval are complete.
 3. Add authenticated create/read/update APIs with explicit consent and field-level validation.
 4. Add a lightweight client capture flow using foreground device geolocation and manual pin fallback.
 5. Add shipment-scoped address disclosure between Anwani and the independent logistics service.
 6. Add parcel booking and tracking integration.
 7. Add verification workflows and approved field/community processes.
 8. Add geocoding, place search and routing only after suitable data, licensing, validation and operational monitoring exist.
+
+
+### 9.1 Address registry transaction and integrity contract
+
+The draft registry migration enforces the following write contract:
+
+- Create an address identity and its first version in one database transaction; the deferred current-version foreign key rejects an identity committed without version 1.
+- Add later versions sequentially. The database locks the parent identity, rejects skipped/repeated version numbers and rejects feature-type changes, then advances the current-version pointer.
+- Version and event history is append-only. UPDATE, DELETE and TRUNCATE are blocked for those history tables; permanent address identities cannot be deleted or truncated and must instead move through lifecycle states.
+- Corrections create a new version and event. They must not rewrite the evidence originally submitted.
+
+These constraints improve integrity but do not constitute a complete security boundary. Before production, the migration still requires PostgreSQL/PostGIS execution tests, role/grant design, row-level or equivalent tenant/owner access controls, encrypted coordinate/access-instruction handling, retention policy, and authenticated API-level consent/disclosure checks. The SQL is not approved for deployment merely because it is committed.
 
 ## 10. Non-negotiable safeguards
 
