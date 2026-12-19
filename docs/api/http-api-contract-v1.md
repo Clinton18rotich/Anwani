@@ -50,7 +50,11 @@ Errors use:
 
 Do not include stack traces, SQL details, credentials or private source material in client errors.
 
-## 4. Initial reference endpoints
+## 4. Capability discovery
+
+`GET /v1/capabilities` is a public, no-store endpoint. It reports the current dataset release, service deployment status, authentication expectations, available resource endpoints and explicitly unavailable future services. It is descriptive only and does not grant access to protected data. Clients must not infer that a reserved endpoint exists merely because it appears in the future API design.
+
+## 5. Initial reference endpoints
 
 | Method and path | Purpose | Release gate |
 | --- | --- | --- |
@@ -64,7 +68,7 @@ Do not include stack traces, SQL details, credentials or private source material
 
 Do not expose the documentary IEBC registration-centre extraction as verified ward, village or address master data. Preserve EXC-001 and other open exceptions in the data-quality process.
 
-## 5. Future location-resolution endpoints
+## 6. Future location-resolution endpoints
 
 These paths are reserved for implementation only after the underlying data and quality gates are met:
 
@@ -77,7 +81,7 @@ These paths are reserved for implementation only after the underlying data and q
 
 Geocoding responses must include candidate identity, confidence, verification status, source references and precision limitations. A coordinate result must not be represented as a verified property entrance unless evidence establishes that fact. Routing and ETA are not part of this initial API contract.
 
-## 6. Coordinate and privacy rules
+## 7. Coordinate and privacy rules
 
 - Coordinates must be finite numeric WGS84 latitude/longitude values and within valid ranges.
 - The API must distinguish user-supplied coordinates from coordinates sourced or verified by Anwani.
@@ -86,7 +90,7 @@ Geocoding responses must include candidate identity, confidence, verification st
 - Responses must not infer consent from possession of a stable geographic identifier.
 - Logs must avoid storing exact coordinates, personal details or free-text instructions unless a documented protected operational need exists.
 
-## 7. Provenance fields
+## 8. Provenance fields
 
 Where applicable, a geographic response includes:
 
@@ -126,13 +130,13 @@ Use stable machine-readable error codes, including:
 
 A missing or unavailable source must not be converted into a guessed result. During an outage, Logistics may continue using a previously cached reference with its original release and freshness metadata, or fall back to customer-confirmed pin/landmark instructions marked unverified. Existing shipment records must not be silently rewritten.
 
-## 10. Integration boundary with Logistics
+## 11. Integration boundary with Logistics
 
 Logistics sends a place/reference query and receives Anwani candidates plus provenance. The customer or authorised operator confirms the actual operational pickup/drop-off point. Logistics retains the confirmed operational instructions, access notes, live telemetry, route execution, custody evidence and delivery outcome.
 
 Anwani does not receive shipment tracking responsibility and does not declare a delivery complete.
 
-## 11. Implementation sequence
+## 12. Implementation sequence
 
 1. Add API project/runtime and configuration without exposing unverified data.
 2. Implement health/readiness and version metadata.
