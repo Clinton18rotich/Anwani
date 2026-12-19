@@ -23,3 +23,9 @@ The county webpage labels the five headings “Sub-Counties (Constituencies)”.
 - No claim that the five group headings are the national-government sub-county hierarchy.
 
 The data can be used to organise source acquisition and cross-checks. It must not be published as a verified administrative register until the current legal and electoral sources have been reconciled.
+
+## Cross-check against later county documents
+
+The FY 2025/2026 County Annual Development Plan and Bomet County Spatial Plan add independent ward-name observations. They show spelling or name-order differences in several entries, including Kongasi/Kongasis, Nyangores/Nyongores, Singoroi/Siongiroi, Ndani/Ndanai, Manaret/Rongena and Cheson/Chesoen.
+
+These are recorded in `ward_name_variants` with source references. Anwani does not decide that they are aliases or silently select one spelling. The legal name and any alias relationship must be checked against the current IEBC gazette and county legal records.
