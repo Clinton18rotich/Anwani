@@ -426,3 +426,34 @@ $$;
 CREATE TRIGGER trg_validate_historical_place_event_references
     BEFORE INSERT ON kg_place.historical_place_events
     FOR EACH ROW EXECUTE FUNCTION kg_place.validate_historical_place_event_references();
+
+
+CREATE FUNCTION kg_place.validate_historical_place_event_identity_semantics()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF NEW.event_type = 'renamed'
+       AND NEW.subject_place_ids ->> 0 IS DISTINCT FROM NEW.successor_place_ids ->> 0 THEN
+        RAISE EXCEPTION 'A rename must preserve the same place identity'
+            USING ERRCODE = '23514';
+    END IF;
+
+    IF NEW.event_type IN ('split', 'merged')
+       AND EXISTS (
+           SELECT 1
+             FROM jsonb_array_elements_text(NEW.subject_place_ids) AS subject(value)
+             JOIN jsonb_array_elements_text(NEW.successor_place_ids) AS successor(value)
+               ON subject.value = successor.value
+       ) THEN
+        RAISE EXCEPTION 'Split and merge successors must use distinct place identities'
+            USING ERRCODE = '23514';
+    END IF;
+
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_validate_historical_place_event_identity_semantics
+    BEFORE INSERT ON kg_place.historical_place_events
+    FOR EACH ROW EXECUTE FUNCTION kg_place.validate_historical_place_event_identity_semantics();
