@@ -1,0 +1,14 @@
+{
+  "registry": "Anwani Historical Place Identity Events",
+  "version": "0.1.0",
+  "status": "model_only_no_historical_events_loaded",
+  "policy": {
+    "historical_events_loaded": 0,
+    "no_name_only_identity_matching": true,
+    "no_unproven_successor_links": true,
+    "preserve_valid_time_and_recorded_time": true,
+    "source_evidence_required": true,
+    "authoritative_confirmation_required_for_official_claims": true
+  },
+  "events": []
+}
