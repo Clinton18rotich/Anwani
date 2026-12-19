@@ -92,6 +92,7 @@ businesses and platforms.
 - [x] Register official Ministry of Interior village-elder programme and National Treasury geographic-classification references, without claiming access to personal registers or boundary datasets.
 - [ ] Acquire and review Ministry of Interior administrative-unit Gazette notices and current registers.
 - [ ] Request permitted KNBS 2019 cartographic village references and metadata; exclude confidential household data.
+- [x] Add Parliamentary evidence reproducing KNBS's village/EA mapping explanation and register the March 2026 SCOA classification reference; request the primary KNBS crosswalk before any equivalence is encoded.
 - [ ] Acquire county village-unit legislation, schedules, registers and available boundaries for all 47 counties.
 - [ ] Extract and validate village records with source-page/notice provenance and effective dates.
 - [x] Register three official Bomet source references and record conflicting published counts (1,275 / 1,977 / 2,027 villages; 66 / 72 / 77 locations; 177 / 182 / 190 sub-locations) as unresolved source discrepancies, not verified totals.
