@@ -74,13 +74,61 @@ def create_app(
     counties_path: Path | str | None = None,
     sources_path: Path | str | None = None,
     token_hash: str | None = None,
+    client_credentials: list[dict] | None = None,
     requests_per_minute: int = 120,
     rate_window_seconds: int = 60,
     clock=time.monotonic,
 ):
     counties_path = Path(counties_path or ROOT / "data/master/counties.json")
     sources_path = Path(sources_path or ROOT / "data/metadata/sources.json")
-    token_hash = token_hash if token_hash is not None else os.environ.get("ANWANI_API_TOKEN_SHA256", "")
+    legacy_token_hash = token_hash if token_hash is not None else os.environ.get("ANWANI_API_TOKEN_SHA256", "")
+    if client_credentials is None:
+        configured_clients = os.environ.get("ANWANI_API_CLIENTS_JSON", "")
+        if configured_clients:
+            try:
+                client_credentials = json.loads(configured_clients)
+            except json.JSONDecodeError as error:
+                raise ValueError("ANWANI_API_CLIENTS_JSON must contain valid JSON") from error
+        elif legacy_token_hash:
+            client_credentials = [{
+                "client_id": "development-client",
+                "token_sha256": legacy_token_hash,
+                "scopes": ["geography:counties:read"],
+                "active": True,
+            }]
+        else:
+            client_credentials = []
+    if not isinstance(client_credentials, list):
+        raise ValueError("client_credentials must be a list")
+    credentials = []
+    seen_clients = set()
+    seen_hashes = set()
+    for item in client_credentials:
+        if not isinstance(item, dict):
+            raise ValueError("Each API client credential must be an object")
+        client_id = item.get("client_id")
+        token_digest = item.get("token_sha256")
+        scopes = item.get("scopes")
+        active = item.get("active", True)
+        if not isinstance(client_id, str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,100}", client_id):
+            raise ValueError("API client ID is invalid")
+        if not isinstance(token_digest, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", token_digest):
+            raise ValueError("API client token_sha256 must be a SHA-256 digest")
+        if not isinstance(scopes, list) or not scopes or any(scope != "geography:counties:read" for scope in scopes):
+            raise ValueError("API client scopes contain an unsupported permission")
+        if len(set(scopes)) != len(scopes) or not isinstance(active, bool):
+            raise ValueError("API client scopes or active flag are invalid")
+        normalized_digest = token_digest.lower()
+        if client_id in seen_clients or normalized_digest in seen_hashes:
+            raise ValueError("API client IDs and token digests must be unique")
+        seen_clients.add(client_id)
+        seen_hashes.add(normalized_digest)
+        credentials.append({
+            "client_id": client_id,
+            "token_sha256": normalized_digest,
+            "scopes": tuple(scopes),
+            "active": active,
+        })
     if not isinstance(requests_per_minute, int) or isinstance(requests_per_minute, bool) or requests_per_minute < 1:
         raise ValueError("requests_per_minute must be a positive integer")
     if not isinstance(rate_window_seconds, int) or isinstance(rate_window_seconds, bool) or rate_window_seconds < 1:
@@ -100,7 +148,6 @@ def create_app(
     if not re.fullmatch(r"[A-Za-z0-9._-]{1,80}", release):
         raise ValueError("County dataset version is invalid")
 
-    cursor_secret = bytes.fromhex(token_hash) if re.fullmatch(r"[0-9a-fA-F]{64}", token_hash or "") else b""
     usage = {}
     usage_lock = threading.Lock()
 
@@ -134,7 +181,7 @@ def create_app(
                 "error": {"code": "METHOD_NOT_ALLOWED", "message": "Only GET is supported.", "request_id": request_id}
             }, [("Allow", "GET"), ("Cache-Control", "no-store")])
 
-        if not token_hash or not re.fullmatch(r"[0-9a-fA-F]{64}", token_hash):
+        if not credentials:
             return response(start_response, "503 Service Unavailable", {
                 "error": {"code": "SERVICE_NOT_CONFIGURED", "message": "API client authentication is not configured.", "request_id": request_id}
             }, [("Cache-Control", "no-store")])
@@ -144,10 +191,23 @@ def create_app(
         if scheme.lower() != "bearer" or not supplied or len(supplied) > 4096:
             supplied = ""
         supplied_hash = hashlib.sha256(supplied.encode("utf-8")).hexdigest()
-        if not hmac.compare_digest(supplied_hash, token_hash.lower()):
+        matched_client = None
+        for credential in credentials:
+            if hmac.compare_digest(supplied_hash, credential["token_sha256"]):
+                matched_client = credential
+        if matched_client is None:
             return response(start_response, "401 Unauthorized", {
                 "error": {"code": "ACCESS_DENIED", "message": "Valid client authentication is required.", "request_id": request_id}
             }, [("WWW-Authenticate", "Bearer"), ("Cache-Control", "no-store")])
+        if not matched_client["active"]:
+            return response(start_response, "403 Forbidden", {
+                "error": {"code": "CLIENT_NOT_ACTIVE", "message": "This client account is paused. Contact Anwani support.", "request_id": request_id}
+            }, [("Cache-Control", "no-store")])
+        if "geography:counties:read" not in matched_client["scopes"]:
+            return response(start_response, "403 Forbidden", {
+                "error": {"code": "PERMISSION_DENIED", "message": "This client is not allowed to read county reference data.", "request_id": request_id}
+            }, [("Cache-Control", "no-store")])
+        cursor_secret = bytes.fromhex(matched_client["token_sha256"])
 
         now = clock()
         retry_after = None
@@ -156,10 +216,10 @@ def create_app(
                 expired = [key for key, value in usage.items() if now - value[0] >= rate_window_seconds]
                 for key in expired:
                     usage.pop(key, None)
-            window = usage.get(supplied_hash)
+            window = usage.get(matched_client['client_id'])
             if window is None or now - window[0] >= rate_window_seconds:
                 window = [now, 0]
-                usage[supplied_hash] = window
+                usage[matched_client['client_id']] = window
             if window[1] >= requests_per_minute:
                 retry_after = max(1, int(window[0] + rate_window_seconds - now + 0.999))
             else:
