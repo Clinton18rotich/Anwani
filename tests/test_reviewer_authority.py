@@ -44,7 +44,7 @@ class ReviewerAuthorityTests(unittest.TestCase):
 
     def test_revocation_blocks_future_authorisation(self):
         self.registry.grant(grant())
-        self.registry.revoke({"event_id":"REVOKE-1","grant_event_id":"GRANT-1",
+        self.registry.revoke({"event_id":"REVOKE-1","grant_event_id":"GRANT-1","principal_ref":"PERSON-1",
                               "revoked_by":"ADMIN-1","reason":"Reviewer appointment ended.",
                               "recorded_at":"2026-12-19T09:00:00Z"})
         with self.assertRaisesRegex(ReviewerAuthorityError, "no active grant"):
