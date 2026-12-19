@@ -20,8 +20,9 @@ We respectfully request guidance on whether KNBS can provide, license or authori
 3. Enumeration-area and sub-location boundary reference layers suitable for lawful cross-reference, with clear warnings that EAs are not village identities.
 4. Metadata describing source dates, capture methods, coordinate reference systems, geographic level, accuracy, limitations and change history.
 5. Published aggregate population/household statistics at their actual released geographic levels, with reference year and definitions.
-6. A data dictionary and explanation of any village codes or identifiers.
-7. Written terms for storage, transformation, derived datasets, attribution, public API display, commercial use and redistribution.
+6. A village-to-enumeration-area crosswalk or definitions used in the 2019 cartographic exercise, if releasable, including stable identifiers and source/version metadata.
+7. A data dictionary and explanation of any village codes or identifiers.
+8. Written terms for storage, transformation, derived datasets, attribution, public API display, commercial use and redistribution.
 
 We do **not** request names of household heads, household questionnaires, identifiable household-level census responses, or confidential personal information. We will not attempt to reverse-identify households from census data.
 
