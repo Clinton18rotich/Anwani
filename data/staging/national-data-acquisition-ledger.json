@@ -1,0 +1,115 @@
+{
+  "registry": "Anwani National Geographic Data Acquisition Ledger",
+  "version": "0.1.0",
+  "status": "planning_only_no_requests_sent_no_packages_received",
+  "external_requests_sent": false,
+  "requests_loaded": 4,
+  "packages_received": 0,
+  "requests": [
+    {
+      "request_id": "ANW-REQ-INTERIOR-VILLAGES",
+      "source_ref": "SRC-003",
+      "custodian": "Ministry of Interior and National Administration",
+      "target_dataset": "Current and historical national administrative village register and Gazette change notices",
+      "request_type": "discovery_and_nonconfidential_data_access_request",
+      "requested_data_classes": [
+        "administrative_register",
+        "village_gazetteer",
+        "legal_instrument",
+        "metadata_only"
+      ],
+      "status": "planned",
+      "personal_data_exclusions": [
+        "household_names",
+        "national_id_numbers",
+        "personal_phone_numbers",
+        "household_questionnaires",
+        "identifiable_household_coordinates",
+        "personal_elder_records",
+        "payment_details"
+      ]
+    },
+    {
+      "request_id": "ANW-REQ-KNBS-2009-2019",
+      "source_ref": "SRC-009",
+      "custodian": "Kenya National Bureau of Statistics",
+      "target_dataset": "Privacy-screened 2009 and 2019 village gazetteers, village-to-EA crosswalks, EA metadata and releasable boundaries",
+      "request_type": "discovery_and_licensing_request",
+      "requested_data_classes": [
+        "village_gazetteer",
+        "census_village_reference",
+        "census_enumeration_area",
+        "boundary_geometry",
+        "crosswalk",
+        "metadata_only"
+      ],
+      "status": "planned",
+      "personal_data_exclusions": [
+        "household_names",
+        "national_id_numbers",
+        "personal_phone_numbers",
+        "household_questionnaires",
+        "identifiable_household_coordinates",
+        "personal_elder_records",
+        "payment_details"
+      ]
+    },
+    {
+      "request_id": "ANW-REQ-COUNTY-VILLAGE-UNITS",
+      "source_ref": "SRC-004",
+      "custodian": "County Governments of Kenya",
+      "target_dataset": "County legislation, village-unit registers, local administrative records and official change instruments",
+      "request_type": "county_by_county_source_discovery",
+      "requested_data_classes": [
+        "administrative_register",
+        "village_gazetteer",
+        "legal_instrument",
+        "boundary_geometry",
+        "metadata_only"
+      ],
+      "status": "planned",
+      "personal_data_exclusions": [
+        "household_names",
+        "national_id_numbers",
+        "personal_phone_numbers",
+        "household_questionnaires",
+        "identifiable_household_coordinates",
+        "personal_elder_records",
+        "payment_details"
+      ]
+    },
+    {
+      "request_id": "ANW-REQ-BOMET-PILOT",
+      "source_ref": "SRC-012",
+      "custodian": "County Government of Bomet",
+      "target_dataset": "Bomet county village-unit register, enacted legal instruments, approved administrative register and source definitions",
+      "request_type": "county_pilot_source_discovery",
+      "requested_data_classes": [
+        "administrative_register",
+        "village_gazetteer",
+        "legal_instrument",
+        "boundary_geometry",
+        "crosswalk",
+        "metadata_only"
+      ],
+      "status": "planned",
+      "personal_data_exclusions": [
+        "household_names",
+        "national_id_numbers",
+        "personal_phone_numbers",
+        "household_questionnaires",
+        "identifiable_household_coordinates",
+        "personal_elder_records",
+        "payment_details"
+      ]
+    }
+  ],
+  "packages": [],
+  "safeguards": [
+    "No confidential census household information",
+    "No personal village elder records",
+    "No source data is redistributed without written rights review",
+    "No source rows are converted to Anwani identities automatically",
+    "No crosswalk is asserted during acquisition"
+  ]
+}
