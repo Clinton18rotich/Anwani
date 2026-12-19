@@ -10,6 +10,7 @@ import math
 
 from scripts.geospatial_measurement import measure_distance
 from scripts.point_in_area import PointInAreaError, resolve_point_in_areas
+from scripts.place_registry import Principal
 
 class ReverseGeocodingError(ValueError):
     pass
@@ -40,7 +41,7 @@ def _as_date(value):
 
 def reverse_geocode(*, latitude, longitude, horizontal_accuracy_m, as_of_date,
                     boundaries, place_points=(), radius_m=2000, limit=20,
-                    include_private=False, principal_scopes=(), max_place_points=MAX_PLACE_POINTS):
+                    include_private=False, principal=None, max_place_points=MAX_PLACE_POINTS):
     """Resolve administrative boundary candidates and nearby source-backed places.
 
     Place points require source_ref, source_record_ref, source_name,
@@ -56,10 +57,8 @@ def reverse_geocode(*, latitude, longitude, horizontal_accuracy_m, as_of_date,
         raise ReverseGeocodingError("limit must be an integer between 1 and 100")
     if not isinstance(include_private, bool):
         raise ReverseGeocodingError("include_private must be a boolean")
-    if not isinstance(principal_scopes, (list, tuple, set)) or any(not isinstance(scope, str) for scope in principal_scopes):
-        raise ReverseGeocodingError("principal_scopes must be a collection of scope strings")
-    if include_private and "places:private:read" not in principal_scopes:
-        raise ReverseGeocodingError("private place results require places:private:read")
+    if include_private and (not isinstance(principal, Principal) or "places:private:read" not in principal.scopes):
+        raise ReverseGeocodingError("private place results require an authenticated principal with places:private:read")
     if not isinstance(max_place_points, int) or isinstance(max_place_points, bool) or not 1 <= max_place_points <= MAX_PLACE_POINTS:
         raise ReverseGeocodingError("max_place_points must be between 1 and 5000")
     if not isinstance(place_points, (list, tuple)) or len(place_points) > max_place_points:
