@@ -13,6 +13,10 @@ class EvidenceVaultMigrationContractTests(unittest.TestCase):
     def test_licence_and_privacy_are_separate(self):
         self.assertIn("privacy_class VARCHAR(24)",SQL)
         self.assertIn("licence_status VARCHAR(32)",SQL)
+    def test_privacy_and_licence_are_independent_dimensions(self):
+        self.assertIn("privacy_class VARCHAR(24)",SQL)
+        self.assertIn("licence_status VARCHAR(32)",SQL)
+        self.assertNotIn("privacy_class NOT IN ('restricted'",SQL)
     def test_supersession_preserves_prior_record(self):
         self.assertIn("supersedes_evidence_id",SQL)
         self.assertIn("ON DELETE RESTRICT",SQL)
