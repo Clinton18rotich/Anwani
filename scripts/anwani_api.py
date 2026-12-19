@@ -75,7 +75,8 @@ def create_app(
         base_headers = [
             ("Content-Type", "application/json; charset=utf-8"),
             ("Content-Length", str(len(body))),
-            ("Cache-Control", "public, max-age=300, stale-while-revalidate=3600"),
+            ("Cache-Control", "private, max-age=300, stale-while-revalidate=3600"),
+            ("Vary", "Authorization"),
             ("X-Content-Type-Options", "nosniff"),
         ]
         if headers:
