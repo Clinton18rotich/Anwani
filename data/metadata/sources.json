@@ -516,6 +516,23 @@
       "licensing": "public_reference_only",
       "commercial_use": "not_assessed",
       "notes": "Official county careers archive lists this addendum dated 8 April 2026. It explicitly describes four additional posts and lists Chepalungu/Siongiroi/Siongiroi; Sotik/Kapletundo/Lelechwet; Konoin/Kimulot/Mugenyi; Bomet East/Kembu/Mogoma. Keep these four rows separate from the base 182-position schedule; combined staffing plan is 186 posts if all four are additive. These are staffing references, not verified administrative boundaries."
+    },
+    {
+      "source_id": "SRC-032",
+      "authority": "County Assembly of Bomet",
+      "document": "Report of the Committee on Administration, Peace, Justice and Legal Affairs on the County Coordination of Government Functions Bill, 2014 (Bills No. 2)",
+      "classification": [
+        "legislative_committee_report",
+        "county_decentralised_administration",
+        "proposed_county_legislation"
+      ],
+      "publication_date": "2024-04-24",
+      "url": "https://erepository.bometassembly.go.ke/collections/71f8382d-5c11-4075-8b00-7ddbe43c1452",
+      "source_type": "primary_county_assembly_committee_repository_catalogue_record",
+      "verification_status": "catalogue_listing_verified_report_and_underlying_bill_not_extracted",
+      "licensing": "repository_item_specific_license_requires_review",
+      "commercial_use": "not_assessed",
+      "notes": "The County Assembly committee collection lists a report dated 24 April 2024 with this title and Bills No. 2. This is a separate lead from the 2019 Amendment Bill. The report and underlying Bill have not yet been retrieved or reviewed; no legislative stage, passage, assent, commencement or legal effect is inferred."
     }
   ]
 }
