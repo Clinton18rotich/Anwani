@@ -66,6 +66,77 @@ CREATE TABLE kg_registry.address_record_versions (
         CHECK (jsonb_typeof(source_metadata) = 'object')
 );
 
+-- Every address identity must point at a real current version. The constraint is
+-- deferred so identity + first version can be created in one transaction.
+ALTER TABLE kg_registry.address_records
+    ADD CONSTRAINT fk_address_current_version
+    FOREIGN KEY (address_id, current_version)
+    REFERENCES kg_registry.address_record_versions (address_id, version)
+    DEFERRABLE INITIALLY DEFERRED;
+
+-- Version history is strictly sequential and belongs to the same feature type.
+CREATE FUNCTION kg_registry.validate_address_version_insert()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $
+DECLARE
+    record_feature_type VARCHAR(32);
+    record_current_version BIGINT;
+    has_prior_version BOOLEAN;
+BEGIN
+    SELECT feature_type, current_version
+      INTO record_feature_type, record_current_version
+      FROM kg_registry.address_records
+     WHERE address_id = NEW.address_id
+     FOR UPDATE;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Address identity does not exist'
+            USING ERRCODE = '23503';
+    END IF;
+
+    IF NEW.feature_type <> record_feature_type THEN
+        RAISE EXCEPTION 'Address version feature type cannot change'
+            USING ERRCODE = '23514';
+    END IF;
+
+    SELECT EXISTS (
+        SELECT 1
+          FROM kg_registry.address_record_versions
+         WHERE address_id = NEW.address_id
+    ) INTO has_prior_version;
+
+    IF (NOT has_prior_version AND NEW.version <> 1)
+       OR (has_prior_version AND NEW.version <> record_current_version + 1) THEN
+        RAISE EXCEPTION 'Address versions must be added in sequence'
+            USING ERRCODE = '23514';
+    END IF;
+
+    RETURN NEW;
+END;
+$;
+
+CREATE FUNCTION kg_registry.advance_address_current_version()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $
+BEGIN
+    UPDATE kg_registry.address_records
+       SET current_version = NEW.version,
+           updated_at = CURRENT_TIMESTAMP
+     WHERE address_id = NEW.address_id;
+    RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER trg_validate_address_version_insert
+    BEFORE INSERT ON kg_registry.address_record_versions
+    FOR EACH ROW EXECUTE FUNCTION kg_registry.validate_address_version_insert();
+
+CREATE TRIGGER trg_advance_address_current_version
+    AFTER INSERT ON kg_registry.address_record_versions
+    FOR EACH ROW EXECUTE FUNCTION kg_registry.advance_address_current_version();
+
 CREATE INDEX idx_address_versions_location
     ON kg_registry.address_record_versions USING gist (location)
     WHERE location IS NOT NULL;
@@ -137,3 +208,21 @@ CREATE TRIGGER trg_address_versions_no_update_delete
 CREATE TRIGGER trg_address_events_no_update_delete
     BEFORE UPDATE OR DELETE ON kg_registry.address_record_events
     FOR EACH ROW EXECUTE FUNCTION kg_registry.reject_address_history_mutation();
+
+-- TRUNCATE bypasses row-level UPDATE/DELETE triggers, so block it explicitly.
+CREATE TRIGGER trg_address_versions_no_truncate
+    BEFORE TRUNCATE ON kg_registry.address_record_versions
+    FOR EACH STATEMENT EXECUTE FUNCTION kg_registry.reject_address_history_mutation();
+
+CREATE TRIGGER trg_address_events_no_truncate
+    BEFORE TRUNCATE ON kg_registry.address_record_events
+    FOR EACH STATEMENT EXECUTE FUNCTION kg_registry.reject_address_history_mutation();
+
+-- Permanent address identifiers are deactivated or superseded, never deleted.
+CREATE TRIGGER trg_address_records_no_delete
+    BEFORE DELETE ON kg_registry.address_records
+    FOR EACH ROW EXECUTE FUNCTION kg_registry.reject_address_history_mutation();
+
+CREATE TRIGGER trg_address_records_no_truncate
+    BEFORE TRUNCATE ON kg_registry.address_records
+    FOR EACH STATEMENT EXECUTE FUNCTION kg_registry.reject_address_history_mutation();
