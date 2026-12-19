@@ -749,7 +749,7 @@ CREATE TABLE kg_place.evidence_events (
     evidence_id VARCHAR(200) NOT NULL
         REFERENCES kg_place.evidence_objects(evidence_id) ON DELETE RESTRICT,
     event_type VARCHAR(24) NOT NULL
-        CHECK (event_type IN ('status_changed','access_granted','accessed','exported',
+        CHECK (event_type IN ('registered','status_changed','access_granted','accessed','exported',
                               'integrity_checked','licence_reviewed')),
     resulting_status VARCHAR(16)
         CHECK (resulting_status IN ('submitted','quarantined','reviewed','accepted',
@@ -767,6 +767,29 @@ CREATE TABLE kg_place.evidence_events (
 
 CREATE INDEX idx_evidence_events_history
     ON kg_place.evidence_events (evidence_id, recorded_at, event_id);
+
+CREATE FUNCTION kg_place.record_evidence_registration()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $
+BEGIN
+    INSERT INTO kg_place.evidence_events (
+        event_id,evidence_id,event_type,actor_principal_ref,purpose,recorded_at,event_metadata
+    ) VALUES (
+        'AEVE-' || substr(md5(NEW.evidence_id || NEW.recorded_at::text),1,32),
+        NEW.evidence_id,'registered',NEW.submitted_by,
+        'Evidence object registered in private metadata vault.',
+        NEW.recorded_at,
+        jsonb_build_object('source_ref',NEW.source_ref,'sha256',NEW.sha256,
+                           'privacy_class',NEW.privacy_class,'licence_status',NEW.licence_status)
+    );
+    RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER trg_record_evidence_registration
+    AFTER INSERT ON kg_place.evidence_objects
+    FOR EACH ROW EXECUTE FUNCTION kg_place.record_evidence_registration();
 
 CREATE FUNCTION kg_place.validate_evidence_event()
 RETURNS trigger
