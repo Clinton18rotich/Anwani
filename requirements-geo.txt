@@ -1,0 +1,3 @@
+# Optional, isolated GIS topology worker dependency.
+# Keep this out of the standard-library WSGI API runtime.
+shapely>=2.0,<3
