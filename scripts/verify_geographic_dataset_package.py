@@ -5,6 +5,7 @@ import hashlib
 import mimetypes
 from pathlib import Path
 import stat
+import sqlite3
 import zipfile
 import zlib
 
@@ -17,6 +18,87 @@ ALLOWED_SUFFIXES = {".geojson", ".json", ".zip", ".gpkg"}
 
 class PackageVerificationError(ValueError):
     pass
+
+
+
+def _inspect_geopackage(candidate):
+    """Read-only structural inspection; never loads SQLite extensions or modifies the package."""
+    uri = candidate.resolve().as_uri() + "?mode=ro&immutable=1"
+    try:
+        connection = sqlite3.connect(uri, uri=True)
+        connection.execute("PRAGMA query_only=ON")
+        connection.execute("PRAGMA trusted_schema=OFF")
+        application_id = connection.execute("PRAGMA application_id").fetchone()[0]
+        user_version = connection.execute("PRAGMA user_version").fetchone()[0]
+        if application_id != 0x47504B47:
+            raise PackageVerificationError("SQLite file does not declare the GeoPackage application_id")
+        if not 10000 <= user_version <= 19999:
+            raise PackageVerificationError("GeoPackage user_version is outside supported 1.x versions")
+        integrity = connection.execute("PRAGMA quick_check").fetchone()
+        if not integrity or integrity[0] != "ok":
+            raise PackageVerificationError("GeoPackage SQLite quick_check failed")
+        tables = {row[0] for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'"
+        )}
+        required = {"gpkg_spatial_ref_sys", "gpkg_contents"}
+        if not required.issubset(tables):
+            raise PackageVerificationError("GeoPackage is missing required core metadata tables")
+        contents_columns = {row[1] for row in connection.execute("PRAGMA table_info(gpkg_contents)")}
+        srs_columns = {row[1] for row in connection.execute("PRAGMA table_info(gpkg_spatial_ref_sys)")}
+        if not {"table_name", "data_type", "srs_id"}.issubset(contents_columns):
+            raise PackageVerificationError("GeoPackage gpkg_contents schema is incomplete")
+        if not {"srs_id", "organization", "organization_coordsys_id", "definition"}.issubset(srs_columns):
+            raise PackageVerificationError("GeoPackage spatial reference schema is incomplete")
+        srs_ids = {row[0] for row in connection.execute("SELECT srs_id FROM gpkg_spatial_ref_sys")}
+        content_rows = connection.execute(
+            "SELECT table_name, data_type, srs_id FROM gpkg_contents ORDER BY table_name"
+        ).fetchall()
+        if not content_rows:
+            raise PackageVerificationError("GeoPackage contains no registered data tables")
+        geometry_rows = []
+        if "gpkg_geometry_columns" in tables:
+            geometry_rows = connection.execute(
+                "SELECT table_name, column_name, geometry_type_name, srs_id FROM gpkg_geometry_columns"
+            ).fetchall()
+        geometry_by_table = {row[0]: row for row in geometry_rows}
+        feature_tables = []
+        for table_name, data_type, srs_id in content_rows:
+            if not isinstance(table_name, str) or table_name not in tables:
+                raise PackageVerificationError("GeoPackage contents references a missing table")
+            if data_type not in {"features", "tiles", "attributes", "2d-gridded-coverage"}:
+                raise PackageVerificationError("GeoPackage contains an unsupported data type")
+            if srs_id is not None and srs_id not in srs_ids:
+                raise PackageVerificationError("GeoPackage contents references an unknown spatial reference")
+            if data_type == "features":
+                geometry = geometry_by_table.get(table_name)
+                if geometry is None:
+                    raise PackageVerificationError("GeoPackage feature table lacks geometry metadata")
+                if geometry[1] not in {row[1] for row in connection.execute(f'PRAGMA table_info("{table_name.replace(chr(34), chr(34)*2)}")')}:
+                    raise PackageVerificationError("GeoPackage geometry column is missing from its feature table")
+                if geometry[3] not in srs_ids:
+                    raise PackageVerificationError("GeoPackage geometry metadata references an unknown spatial reference")
+                feature_tables.append(table_name)
+        foreign_key_errors = connection.execute("PRAGMA foreign_key_check").fetchall()
+        if foreign_key_errors:
+            raise PackageVerificationError("GeoPackage foreign-key check failed")
+        return {
+            "application_id": application_id,
+            "user_version": user_version,
+            "content_table_count": len(content_rows),
+            "feature_tables": feature_tables,
+            "spatial_reference_count": len(srs_ids),
+            "integrity_check": "ok",
+            "read_only": True,
+        }
+    except PackageVerificationError:
+        raise
+    except (sqlite3.Error, OSError, ValueError) as exc:
+        raise PackageVerificationError("GeoPackage could not be safely inspected") from exc
+    finally:
+        try:
+            connection.close()
+        except (UnboundLocalError, AttributeError):
+            pass
 
 
 def verify_package(path, expected_sha256, *, max_bytes=MAX_PACKAGE_BYTES):
@@ -41,6 +123,7 @@ def verify_package(path, expected_sha256, *, max_bytes=MAX_PACKAGE_BYTES):
         raise PackageVerificationError("package checksum does not match the source manifest")
 
     archive_summary = None
+    geopackage_summary = _inspect_geopackage(candidate) if candidate.suffix.lower() == ".gpkg" else None
     if candidate.suffix.lower() == ".zip":
         try:
             with zipfile.ZipFile(candidate) as archive:
@@ -103,7 +186,7 @@ def verify_package(path, expected_sha256, *, max_bytes=MAX_PACKAGE_BYTES):
         "byte_size": size,
         "media_type": media_type,
         "checksum_verified": True,
-        "archive": archive_summary,
+        "archive": archive_summary,\n        "geopackage": geopackage_summary,
         "status": "bytes_verified_pending_content_source_privacy_and_geometry_review",
         "extraction_performed": False,
         "dataset_approved": False,
