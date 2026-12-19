@@ -86,7 +86,8 @@ businesses and platforms.
 - [x] Establish source provenance requirements.
 - [x] Establish explicit verification statuses.
 - [x] Establish documented exception handling.
-- [ ] Build automated data-quality reporting.
+- [x] Add automated county and county-code integrity/provenance validation with regression tests and CI (`scripts/validate_county_data.py`).
+- [ ] Expand automated data-quality reporting to additional classifications and spatial datasets.
 - [ ] Establish independent validation and review procedures.
 - [ ] Define dataset versioning and release conventions.
 - [ ] Establish reproducible data publication workflows.
