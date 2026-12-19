@@ -29,3 +29,17 @@ The data can be used to organise source acquisition and cross-checks. It must no
 The FY 2025/2026 County Annual Development Plan and Bomet County Spatial Plan add independent ward-name observations. They show spelling or name-order differences in several entries, including Kongasi/Kongasis, Nyangores/Nyongores, Singoroi/Siongiroi, Ndani/Ndanai, Manaret/Rongena and Cheson/Chesoen.
 
 These are recorded in `ward_name_variants` with source references. Anwani does not decide that they are aliases or silently select one spelling. The legal name and any alias relationship must be checked against the current IEBC gazette and county legal records.
+
+## Per-sub-county aggregate counts: three different source observations
+
+The source review now captures the full reported table breakdowns rather than only countywide totals:
+
+| Source | Bomet Central | Bomet East | Chepalungu | Sotik | Konoin | County total |
+|---|---:|---:|---:|---:|---:|---:|
+| FY 2020/21 ADP, attributed to County Commissioner | 294 | 320 | 465 | 471 | 427 | 1,977 |
+| FY 2023/24 ADP, attributed to County Governor's Office | 180 | 205 | 265 | 325 | 300 | 1,275 |
+| CIDP 2023–27 Assembly copy, table cites KNBS 2019 | 294 | 320 | 465 | 501 | 447 | 2,027 |
+
+These are **reported counts**, not lists of village identities. The 1,275 table is attributed to a different office than the 1,977 table. The 2,027 table's cited source chain and definitions also need confirmation. The 1,977 and 2,027 breakdowns share identical counts for Bomet Central, Bomet East and Chepalungu; the difference is in Sotik (+30) and Konoin (+20) in the latter. This pattern is a useful reconciliation lead, not proof of a simple update.
+
+Location and sub-location totals also vary between tables. Anwani keeps every observation with its source attribution and does not add, subtract, or reconcile them automatically.
