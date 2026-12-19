@@ -8,9 +8,11 @@ import hmac
 import json
 import os
 import re
+import time
 import uuid
+import threading
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import parse_qs
 
 try:
     from scripts.validate_county_data import (
@@ -30,17 +32,34 @@ def _json_bytes(value: object) -> bytes:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
 
-def _cursor_encode(offset: int, release: str) -> str:
-    raw = _json_bytes({"offset": offset, "release": release})
-    return base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+def _b64url_encode(value: bytes) -> str:
+    return base64.urlsafe_b64encode(value).decode("ascii").rstrip("=")
 
 
-def _cursor_decode(value: str, release: str) -> int:
-    if not value or len(value) > 256 or not re.fullmatch(r"[A-Za-z0-9_-]+", value):
-        raise ValueError("Invalid continuation cursor")
+def _b64url_decode(value: str) -> bytes:
     padded = value + ("=" * (-len(value) % 4))
-    payload = json.loads(base64.urlsafe_b64decode(padded).decode("utf-8"))
-    if not isinstance(payload, dict):
+    return base64.urlsafe_b64decode(padded.encode("ascii"))
+
+
+def _cursor_encode(offset: int, release: str, secret: bytes) -> str:
+    raw = _json_bytes({"offset": offset, "release": release})
+    signature = hmac.new(secret, raw, hashlib.sha256).digest()
+    return _b64url_encode(raw) + "." + _b64url_encode(signature)
+
+
+def _cursor_decode(value: str, release: str, secret: bytes) -> int:
+    if not value or len(value) > 384 or value.count(".") != 1:
+        raise ValueError("Invalid continuation cursor")
+    payload_part, signature_part = value.split(".", 1)
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", payload_part) or not re.fullmatch(r"[A-Za-z0-9_-]+", signature_part):
+        raise ValueError("Invalid continuation cursor")
+    raw = _b64url_decode(payload_part)
+    supplied_signature = _b64url_decode(signature_part)
+    expected_signature = hmac.new(secret, raw, hashlib.sha256).digest()
+    if not hmac.compare_digest(supplied_signature, expected_signature):
+        raise ValueError("Invalid continuation cursor signature")
+    payload = json.loads(raw.decode("utf-8"))
+    if not isinstance(payload, dict) or set(payload) != {"offset", "release"}:
         raise ValueError("Invalid continuation cursor")
     if payload.get("release") != release:
         raise ValueError("Cursor belongs to a different dataset release")
@@ -55,10 +74,19 @@ def create_app(
     counties_path: Path | str | None = None,
     sources_path: Path | str | None = None,
     token_hash: str | None = None,
+    requests_per_minute: int = 120,
+    rate_window_seconds: int = 60,
+    clock=time.monotonic,
 ):
     counties_path = Path(counties_path or ROOT / "data/master/counties.json")
     sources_path = Path(sources_path or ROOT / "data/metadata/sources.json")
     token_hash = token_hash if token_hash is not None else os.environ.get("ANWANI_API_TOKEN_SHA256", "")
+    if not isinstance(requests_per_minute, int) or isinstance(requests_per_minute, bool) or requests_per_minute < 1:
+        raise ValueError("requests_per_minute must be a positive integer")
+    if not isinstance(rate_window_seconds, int) or isinstance(rate_window_seconds, bool) or rate_window_seconds < 1:
+        raise ValueError("rate_window_seconds must be a positive integer")
+    if not callable(clock):
+        raise ValueError("clock must be callable")
 
     counties_doc = load_json(counties_path)
     sources_doc = load_json(sources_path)
@@ -72,6 +100,10 @@ def create_app(
     if not re.fullmatch(r"[A-Za-z0-9._-]{1,80}", release):
         raise ValueError("County dataset version is invalid")
 
+    cursor_secret = bytes.fromhex(token_hash) if re.fullmatch(r"[0-9a-fA-F]{64}", token_hash or "") else b""
+    usage = {}
+    usage_lock = threading.Lock()
+
     def response(start_response, status, payload, headers=None):
         body = _json_bytes(payload)
         base_headers = [
@@ -80,6 +112,7 @@ def create_app(
             ("Cache-Control", "private, max-age=300, stale-while-revalidate=3600"),
             ("Vary", "Authorization"),
             ("X-Content-Type-Options", "nosniff"),
+            ("X-Request-ID", payload.get("meta", {}).get("request_id") or payload.get("error", {}).get("request_id", "")),
         ]
         if headers:
             base_headers.extend(headers)
@@ -116,6 +149,26 @@ def create_app(
                 "error": {"code": "ACCESS_DENIED", "message": "Valid client authentication is required.", "request_id": request_id}
             }, [("WWW-Authenticate", "Bearer"), ("Cache-Control", "no-store")])
 
+        now = clock()
+        retry_after = None
+        with usage_lock:
+            if len(usage) > 4096:
+                expired = [key for key, value in usage.items() if now - value[0] >= rate_window_seconds]
+                for key in expired:
+                    usage.pop(key, None)
+            window = usage.get(supplied_hash)
+            if window is None or now - window[0] >= rate_window_seconds:
+                window = [now, 0]
+                usage[supplied_hash] = window
+            if window[1] >= requests_per_minute:
+                retry_after = max(1, int(window[0] + rate_window_seconds - now + 0.999))
+            else:
+                window[1] += 1
+        if retry_after is not None:
+            return response(start_response, "429 Too Many Requests", {
+                "error": {"code": "RATE_LIMITED", "message": "Too many requests. Wait before trying again.", "request_id": request_id}
+            }, [("Retry-After", str(retry_after)), ("Cache-Control", "no-store")])
+
         meta = {
             "api_version": "v1",
             "dataset_release": release,
@@ -125,14 +178,17 @@ def create_app(
 
         if path == "/v1/counties":
             query = environ.get("QUERY_STRING", "")
-            params = {}
-            for part in query.split("&") if query else []:
-                key, _, value = part.partition("=")
-                if key in params:
-                    return response(start_response, "400 Bad Request", {
-                        "error": {"code": "INVALID_REQUEST", "message": "Duplicate query parameter.", "request_id": request_id}
-                    }, [("Cache-Control", "no-store")])
-                params[key] = value
+            try:
+                parsed = parse_qs(query, keep_blank_values=True, strict_parsing=True, max_num_fields=10)
+            except ValueError:
+                return response(start_response, "400 Bad Request", {
+                    "error": {"code": "INVALID_REQUEST", "message": "The query string is malformed.", "request_id": request_id}
+                }, [("Cache-Control", "no-store")])
+            if any(len(values) != 1 for values in parsed.values()):
+                return response(start_response, "400 Bad Request", {
+                    "error": {"code": "INVALID_REQUEST", "message": "Duplicate query parameter.", "request_id": request_id}
+                }, [("Cache-Control", "no-store")])
+            params = {key: values[0] for key, values in parsed.items()}
             if set(params) - {"limit", "cursor"}:
                 return response(start_response, "400 Bad Request", {
                     "error": {"code": "INVALID_REQUEST", "message": "Unsupported query parameter.", "request_id": request_id}
@@ -141,7 +197,7 @@ def create_app(
                 limit = int(params.get("limit", "50"))
                 if not 1 <= limit <= 100:
                     raise ValueError
-                offset = _cursor_decode(params["cursor"], release) if "cursor" in params else 0
+                offset = _cursor_decode(params["cursor"], release, cursor_secret) if "cursor" in params else 0
             except (ValueError, TypeError, KeyError, json.JSONDecodeError):
                 return response(start_response, "400 Bad Request", {
                     "error": {"code": "INVALID_REQUEST", "message": "Invalid limit or continuation cursor.", "request_id": request_id}
@@ -149,7 +205,7 @@ def create_app(
             ordered = sorted(counties, key=lambda item: item["constitutional_schedule_order"])
             page = ordered[offset:offset + limit]
             next_offset = offset + len(page)
-            next_cursor = _cursor_encode(next_offset, release) if next_offset < len(ordered) else None
+            next_cursor = _cursor_encode(next_offset, release, cursor_secret) if next_offset < len(ordered) else None
             records = [_public_county(item, sources) for item in page]
             return response(start_response, "200 OK", {
                 "data": {"items": records, "next_cursor": next_cursor},
@@ -158,7 +214,7 @@ def create_app(
 
         match = re.fullmatch(r"/v1/counties/([^/]+)", path)
         if match:
-            county_id = unquote(match.group(1))
+            county_id = match.group(1)
             county = next((item for item in counties if item["county_id"] == county_id), None)
             if county is None:
                 return response(start_response, "404 Not Found", {
