@@ -275,3 +275,5 @@ The Bomet source reconciliation now distinguishes the approved March 2023 CIDP f
 Bomet county sub-ward legislation and source uncertainty are assessed separately in `data/staging/bomet-subward-source-assessment.json`; sub-ward names are not yet promoted to village identities.
 
 The 80 historical Bomet sub-ward name candidates are staged with full source provenance in `data/staging/bomet-subward-candidates-2021.json`; they are not verified village or boundary records.
+
+Bomet's dated 2021, 2025 and 2026 sub-ward staffing schedules are recorded as separate source snapshots; they are not treated as authoritative boundary crosswalks.
