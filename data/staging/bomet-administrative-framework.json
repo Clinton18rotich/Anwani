@@ -1,0 +1,114 @@
+{
+  "dataset": "Anwani Bomet administrative framework staging",
+  "version": "0.1.0",
+  "county_id": "KG-CTY-0005",
+  "county_name": "Bomet",
+  "status": "SOURCE_BACKED_STAGING_NOT_VERIFIED_MASTER",
+  "source_refs": [
+    "SRC-013",
+    "SRC-014"
+  ],
+  "source_observations": {
+    "county_government_webpage": {
+      "source_ref": "SRC-013",
+      "reported_sub_county_constituency_groups": 5,
+      "reported_wards": 25,
+      "reported_locations": 66,
+      "reported_sub_locations": 177,
+      "reported_villages": 1977
+    },
+    "county_cidp_assembly_copy": {
+      "source_ref": "SRC-014",
+      "reported_sub_counties": 5,
+      "reported_wards": 25,
+      "reported_locations": 72,
+      "reported_sub_locations": 182,
+      "reported_villages": 2027
+    }
+  },
+  "groups": [
+    {
+      "candidate_id": "BOM-SCG-01",
+      "source_name": "Bomet Central",
+      "classification": "county_sub_county_constituency_group",
+      "source_ref": "SRC-013",
+      "wards": [
+        "Mutarakwa",
+        "Silibwet Township",
+        "Singorwet",
+        "Chesoen",
+        "Ndaraweta"
+      ]
+    },
+    {
+      "candidate_id": "BOM-SCG-02",
+      "source_name": "Bomet East",
+      "classification": "county_sub_county_constituency_group",
+      "source_ref": "SRC-013",
+      "wards": [
+        "Kippreres",
+        "Longisa",
+        "Chemaner",
+        "Kembu",
+        "Merigi"
+      ]
+    },
+    {
+      "candidate_id": "BOM-SCG-03",
+      "source_name": "Chepalungu",
+      "classification": "county_sub_county_constituency_group",
+      "source_ref": "SRC-013",
+      "wards": [
+        "Nyangores",
+        "Kongasis",
+        "Chebunyo",
+        "Sigor",
+        "Siongiroi"
+      ]
+    },
+    {
+      "candidate_id": "BOM-SCG-04",
+      "source_name": "Konoin",
+      "classification": "county_sub_county_constituency_group",
+      "source_ref": "SRC-013",
+      "wards": [
+        "Chepchabas",
+        "Mogogosiek",
+        "Embomos",
+        "Boito",
+        "Kimulot"
+      ]
+    },
+    {
+      "candidate_id": "BOM-SCG-05",
+      "source_name": "Sotik",
+      "classification": "county_sub_county_constituency_group",
+      "source_ref": "SRC-013",
+      "wards": [
+        "Kipsonoi",
+        "Kapletundo",
+        "Chemagel",
+        "Ndanai/Abosi",
+        "Rongena/Manaret"
+      ]
+    }
+  ],
+  "policy": {
+    "groups_are_not_asserted_to_be_national_government_sub_counties": true,
+    "group_to_ward_relationship_is_as_published_on_county_webpage": true,
+    "ward_names_are_source_spelling_not_canonicalised": true,
+    "no_village_names_or_records_inferred": true,
+    "no_geometry_or_boundary_claimed": true,
+    "no_official_stable_ward_codes_claimed": true,
+    "locations_sub_locations_and_village_counts_remain_unresolved": true,
+    "requires_cross_check_against_current_iebc_gazette_and_county_legislation": true
+  },
+  "validation": {
+    "expected_group_count": 5,
+    "expected_ward_count": 25,
+    "actual_group_count": 5,
+    "actual_ward_count": 25,
+    "duplicate_ward_names": [],
+    "status": "COUNTS_MATCH_SOURCE_SUMMARY_ONLY"
+  }
+}
