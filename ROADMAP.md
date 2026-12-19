@@ -118,17 +118,21 @@ businesses and platforms.
 - [ ] Establish customer support and service-level policies.
 - [ ] Review applicable legal and regulatory requirements.
 
-## Phase 11 — FarmDirect integration
+## Phase 11 — FarmDirect and Logistics integration
 
-FarmDirect is the first planned internal customer.
+FarmDirect and FarmDirect Logistics are planned internal customers.
+Logistics is the transport operator and consumes Anwani geographic references
+and location services through versioned APIs.
 
-- [ ] Define the integration contract.
-- [ ] Map FarmDirect location requirements to Anwani identifiers.
+- [ ] Define versioned integration contracts for FarmDirect and Logistics.
+- [ ] Map location requirements to stable Anwani identifiers.
 - [ ] Provide approved county and administrative reference data.
-- [ ] Integrate verified geographical lookup services.
-- [ ] Validate location consistency across FarmDirect modules.
+- [ ] Integrate geocoding, reverse-geocoding, place search and spatial lookup when implemented.
+- [ ] Support Logistics pickup and destination resolution without treating geocoding as customer consent or proof of road access.
+- [ ] Define provenance, confidence, version, freshness and outage/fallback behaviour.
 - [ ] Establish data update and version synchronization procedures.
-- [ ] Keep FarmDirect independent of Anwani's internal database schema.
+- [ ] Keep both clients independent of Anwani's internal database schema.
+- [ ] Preserve privacy boundaries for exact farm, homestead and recipient coordinates.
 
 No unverified geographical records should be introduced into
 FarmDirect through this integration.
