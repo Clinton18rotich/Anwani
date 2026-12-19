@@ -19,7 +19,6 @@ def metadata(**overrides):
         "record_classification": "administrative_geography",
         "source_release": "custodian-release-1",
         "source_release_date": "2026-01-01",
-        "feature_count": 1,
         "media_type": "application/geo+json",
         "licence_status": "permission_required",
         "licence_evidence_ref": "LIC-TEST-1",
@@ -39,18 +38,23 @@ class GeographicPackageIntakeTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         self.source = self.root / "received.geojson"
-        self.payload = b'{"type":"FeatureCollection","features":[{"type":"Feature"}]}'
+        self.payload = (
+            b'{"type":"FeatureCollection","features":['
+            b'{"type":"Feature","geometry":{"type":"Point","coordinates":[36.8,-0.4]},"properties":{"class":"school"}},'
+            b'{"type":"Feature","geometry":{"type":"Point","coordinates":[37.0,-0.5]},"properties":{}}]}'
+        )
         self.source.write_bytes(self.payload)
         self.storage = self.root / "private-store"
 
     def tearDown(self):
         self.temp.cleanup()
 
-    def test_computes_digest_and_stores_private_quarantine_copy(self):
+    def test_computes_digest_feature_count_and_stores_private_receipt(self):
         manifest = intake(self.source, self.storage, metadata())
         stored = self.storage / "ANW-REL-TEST-0001.package"
         self.assertEqual(manifest["sha256"], hashlib.sha256(self.payload).hexdigest())
         self.assertEqual(manifest["byte_size"], len(self.payload))
+        self.assertEqual(manifest["feature_count"], 2)
         self.assertEqual(manifest["release_state"], "quarantined")
         self.assertEqual(manifest["storage_ref"], "private://ANW-REL-TEST-0001.package")
         self.assertEqual(stored.read_bytes(), self.payload)
@@ -96,6 +100,10 @@ class GeographicPackageIntakeTests(unittest.TestCase):
         with self.assertRaisesRegex(PackageIntakeError, "computed fields"):
             intake(self.source, self.storage, metadata(sha256="0" * 64))
 
+    def test_rejects_caller_supplied_feature_count_for_geojson(self):
+        with self.assertRaisesRegex(PackageIntakeError, "computed fields"):
+            intake(self.source, self.storage, metadata(feature_count=1))
+
     def test_rejects_duplicate_release_id_without_overwriting(self):
         intake(self.source, self.storage, metadata())
         self.source.write_bytes(b"changed")
@@ -106,9 +114,28 @@ class GeographicPackageIntakeTests(unittest.TestCase):
             self.payload,
         )
 
+    def test_rejects_invalid_geojson_and_cleans_package(self):
+        self.source.write_text(
+            '{"type":"FeatureCollection","features":[{"type":"Feature",'
+            '"geometry":{"type":"Point","coordinates":[999,0]}}]}'
+        )
+        with self.assertRaisesRegex(Exception, "WGS84"):
+            intake(self.source, self.storage, metadata())
+        self.assertEqual(list(self.storage.iterdir()), [])
+
+    def test_rejects_personal_data_property_names(self):
+        self.source.write_text(
+            '{"type":"FeatureCollection","features":[{"type":"Feature",'
+            '"geometry":{"type":"Point","coordinates":[36.8,-0.4]},'
+            '"properties":{"national_id":"123"}}]}'
+        )
+        with self.assertRaisesRegex(Exception, "personal-data"):
+            intake(self.source, self.storage, metadata())
+        self.assertEqual(list(self.storage.iterdir()), [])
+
     def test_rejects_bad_release_metadata_and_cleans_partial_file(self):
         with self.assertRaises(Exception):
-            intake(self.source, self.storage, metadata(feature_count=0))
+            intake(self.source, self.storage, metadata(dataset_name=""))
         self.assertEqual(
             [p.name for p in self.storage.iterdir()] if self.storage.exists() else [],
             [],
