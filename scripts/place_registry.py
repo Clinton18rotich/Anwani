@@ -253,6 +253,8 @@ class PlaceRegistry:
     def add_relationship(self, principal: Principal, place_id: str, expected_version: int, relationship: dict) -> dict:
         if "places:relationships:create" not in principal.scopes:
             raise PlaceRegistryError("PERMISSION_DENIED", "This client cannot assert place relationships.")
+        if not isinstance(expected_version, int) or isinstance(expected_version, bool) or expected_version < 1:
+            raise PlaceRegistryError("INVALID_VERSION", "expected_version must be a positive integer.")
         if not isinstance(relationship, dict):
             raise PlaceRegistryError("INVALID_RELATIONSHIP", "Relationship must be an object.")
         target = relationship.get("target_place_id")
