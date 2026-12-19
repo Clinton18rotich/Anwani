@@ -32,6 +32,6 @@ jobs:
       - name: Validate spatial reconciliation evidence
         run: python scripts/spatial_reconciliation.py
       - name: Validate GeoJSON boundary intake module
-        run: python -m unittest tests.test_geojson_boundary_import
+        run: python -m unittest discover -s tests -p 'test_geojson_boundary_import.py'
       - name: Run data-quality tests
         run: python -m unittest discover -s tests
