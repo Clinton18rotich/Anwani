@@ -63,6 +63,7 @@ def migration_is_draft(path):
     source = path.read_text(encoding="utf-8")
     return any(
         line.strip().startswith("-- This file is a DRAFT.")
+        or line.strip().startswith("-- SUPERSEDED DRAFT")
         for line in source.splitlines()
     )
 
