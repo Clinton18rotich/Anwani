@@ -13,6 +13,7 @@
     "SRC-007",
     "SRC-003",
     "SRC-028",
+    "SRC-029",
     "SRC-029"
   ],
   "findings": [
@@ -69,6 +70,12 @@
       "subject": "2025 and 2026 sub-ward assistant recruitment schedules",
       "finding": "Official county recruitment notices advertise 177 Sub-Ward Administrator Assistant III positions in April 2025 and 182 in April 2026. Their schedules use Ward/Sub Location (2025) and Sub County/Ward/Sub Location (2026) columns. This demonstrates an operational staffing relationship between county sub-ward administration and national sub-location labels, but it does not establish legal identity or exact boundary equivalence. The different counts and names must be treated as dated source snapshots.",
       "status": "OFFICIAL_OPERATIONAL_SNAPSHOTS_NOT_LEGAL_BOUNDARY_PROOF"
+    },
+    {
+      "id": "BOM-SW-F010",
+      "subject": "2026 official sub-ward staffing schedule row-level transcription",
+      "finding": "The official 2 April 2026 County Government PDF enumerates 182 Sub-Ward Administrator Assistant III staffing-area rows with Sub County, Ward and Sub Location columns. Anw ani has transcribed all 182 item numbers and names. Blank parent cells in continuation tables remain null rather than being guessed. This is a dated operational staffing snapshot, not a legal boundary schedule.",
+      "status": "182_ROWS_TRANSCRIBED_PARENT_GAPS_PRESERVED_NOT_LEGAL_BOUNDARY_PROOF"
     }
   ],
   "classification_policy": {
