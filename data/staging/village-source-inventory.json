@@ -13,7 +13,7 @@
   "priority_sources": [
     {
       "source_ref": "SRC-003",
-      "custodian": "Ministry of Interior and National Administration",
+      "custodian": "Ministry of Interior",
       "target": "National-government administrative units including villages",
       "status": "registered_source_needs_record_level_extraction",
       "access_permission": "not_assessed_for_bulk_reuse"
