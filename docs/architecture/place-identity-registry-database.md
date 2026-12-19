@@ -68,3 +68,19 @@ This draft does not:
 9. Only then remove the DRAFT marker under explicit release approval.
 
 The existing migration runner intentionally refuses draft migrations. Do not bypass that guard.
+
+
+## 7. Domain service boundary (implementation slice)
+
+The first domain-service slice is in `scripts/place_registry.py`. It provides:
+- opaque ID issuance;
+- candidate payload validation;
+- name/language/type and validity checks;
+- authority-confirmed evidence requirement;
+- create/read scope checks;
+- a separate private-place read scope;
+- an injected repository protocol so persistence is not coupled to the HTTP layer.
+
+The service deliberately has no database connection and is not yet mounted on the public WSGI API. A repository adapter must implement atomic identity + first-version + names insertion and must enforce unique IDs in the database. The current in-memory test repository is only a unit-test double, not production storage.
+
+The next implementation slice is a PostgreSQL repository adapter with transaction/concurrency tests, followed by authenticated HTTP routes. Do not advertise place create/read endpoints until both layers and privacy tests are integrated.
