@@ -192,6 +192,13 @@
       "target": "2026 Sub-Ward Administrator Assistant III schedule, 182 enumerated area rows, official PDF pages 25–28",
       "status": "official_pdf_table_transcribed_182_rows_parent_gaps_preserved",
       "access_permission": "reference_only_not_legal_boundary_authority"
+    },
+    {
+      "source_ref": "SRC-030",
+      "custodian": "Bomet County Public Service Board",
+      "target": "17 April 2025 declared vacancies schedule, 180 Sub-Ward Administrator Assistant III areas",
+      "status": "official_alternative_2025_version_found_180_rows",
+      "access_permission": "reference_only_not_legal_boundary_authority"
     }
   ],
   "county_workstreams": [
