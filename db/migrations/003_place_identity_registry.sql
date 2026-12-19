@@ -1,7 +1,9 @@
 -- Migration: Permanent place identity, versioned attributes and spatial features
--- This file is a DRAFT. Do not execute until schema review, isolated
--- PostgreSQL/PostGIS tests, privacy review and explicit deployment approval.
--- This registry complements (and does not replace) address_records in migration 002.
+-- This file remains a DRAFT. Do not execute until the consolidated schema,
+-- isolated PostgreSQL/PostGIS tests, privacy review and deployment approval pass.
+-- CANONICAL IDENTITY DECISION: kg_place.place_records is the sole permanent
+-- identity registry. Address profiles will use place_id and must not allocate a
+-- competing address_id. Migration 002's independent address registry is superseded.
 -- A place identity is not proof of ownership, postal recognition or access.
 
 CREATE SCHEMA IF NOT EXISTS kg_place;
