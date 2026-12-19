@@ -269,3 +269,5 @@ Initial internal integration customer: FarmDirect
 Bomet's source-backed five-group/25-ward staging extract is documented in `docs/operations/bomet-administrative-framework.md`; it does not contain village records or claim verified boundaries.
 
 Bomet aggregate-count source observations, including the three per-sub-county breakdowns and unresolved source attribution, are maintained in `data/staging/bomet-administrative-framework.json`.
+
+The Bomet source reconciliation now distinguishes the approved March 2023 CIDP from an earlier Assembly-hosted September 2022 version; see `docs/operations/bomet-administrative-framework.md`.
