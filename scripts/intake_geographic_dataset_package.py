@@ -55,7 +55,9 @@ def intake_package(package_path, storage_root, metadata, *, known_sources, max_b
     """
     if not isinstance(metadata, dict):
         raise PackageIntakeError("metadata must be an object")
-    forbidden = {"sha256", "byte_size", "storage_ref", "received_at"} & metadata.keys()\n    if metadata.get("media_type") in {"application/geo+json", "application/json"}:\n        forbidden |= {"feature_count"} & metadata.keys()
+    forbidden = {"sha256", "byte_size", "storage_ref", "received_at"} & metadata.keys()
+    if metadata.get("media_type") in {"application/geo+json", "application/json"}:
+        forbidden |= {"feature_count"} & metadata.keys()
     if forbidden:
         raise PackageIntakeError("computed fields cannot be supplied: " + ", ".join(sorted(forbidden)))
     release_id = metadata.get("release_id")
@@ -138,7 +140,11 @@ def intake_package(package_path, storage_root, metadata, *, known_sources, max_b
             if temp_path is not None:
                 temp_path.unlink(missing_ok=True)
 
+        inspected = {}
+        if media_type in {"application/geo+json", "application/json"}:
+            inspected = inspect_geojson(target)
         manifest = dict(metadata)
+        manifest.update(inspected)
         manifest.update({
             "sha256": digest.hexdigest(),
             "byte_size": byte_size,
