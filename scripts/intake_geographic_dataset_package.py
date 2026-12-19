@@ -55,7 +55,7 @@ def intake_package(package_path, storage_root, metadata, *, known_sources, max_b
     """
     if not isinstance(metadata, dict):
         raise PackageIntakeError("metadata must be an object")
-    forbidden = {"sha256", "byte_size", "storage_ref", "received_at"} & metadata.keys()
+    forbidden = {"sha256", "byte_size", "storage_ref", "received_at"} & metadata.keys()\n    if metadata.get("media_type") in {"application/geo+json", "application/json"}:\n        forbidden |= {"feature_count"} & metadata.keys()
     if forbidden:
         raise PackageIntakeError("computed fields cannot be supplied: " + ", ".join(sorted(forbidden)))
     release_id = metadata.get("release_id")
@@ -194,7 +194,7 @@ def main():
         source_registry = json.loads((root / "data/metadata/sources.json").read_text(encoding="utf-8"))
         known_sources = {entry["source_id"] for entry in source_registry["sources"]}
         manifest = intake_package(args.package, args.storage_root, metadata, known_sources=known_sources, max_bytes=args.max_bytes)
-    except (OSError, json.JSONDecodeError, PackageIntakeError, ReleaseManifestError) as exc:
+    except (OSError, json.JSONDecodeError, PackageIntakeError, ReleaseManifestError, GeoJSONInspectionError) as exc:
         parser.error(str(exc))
     print(json.dumps(manifest, indent=2, sort_keys=True))
 
