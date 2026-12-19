@@ -82,9 +82,11 @@ class InMemoryReviewerAuthorityRegistry:
             raise ReviewerAuthorityError("valid_to precedes valid_from")
         _instant(event["recorded_at"], "recorded_at")
         sources = event.get("source_refs", [])
-        if not isinstance(sources, list) or len(sources) != len(set(sources)):
+        if not isinstance(sources, list) or any(not isinstance(x, str) for x in sources):
+            raise ReviewerAuthorityError("source_refs must be an array of strings")
+        if len(sources) != len(set(sources)):
             raise ReviewerAuthorityError("source_refs must be a unique array")
-        if any(not isinstance(x, str) or not SOURCE_RE.fullmatch(x) for x in sources):
+        if any(not SOURCE_RE.fullmatch(x) for x in sources):
             raise ReviewerAuthorityError("invalid source_refs")
         if event["event_id"] in self._event_ids:
             raise ReviewerAuthorityError("authority event ID already exists")
@@ -103,8 +105,11 @@ class InMemoryReviewerAuthorityRegistry:
         for key in ("event_id", "grant_event_id", "revoked_by", "reason", "recorded_at"):
             if key not in event:
                 raise ReviewerAuthorityError(f"missing {key}")
-        if event["grant_event_id"] not in {g["event_id"] for g in self._grants}:
+        grant = next((g for g in self._grants if g["event_id"] == event["grant_event_id"]), None)
+        if grant is None:
             raise ReviewerAuthorityError("unknown grant_event_id")
+        if grant["principal_ref"] != event.get("principal_ref"):
+            raise ReviewerAuthorityError("revocation principal does not match grant")
         for key in ("event_id", "revoked_by"):
             if not isinstance(event[key], str) or not REF_RE.fullmatch(event[key]):
                 raise ReviewerAuthorityError(f"invalid {key}")
@@ -112,7 +117,9 @@ class InMemoryReviewerAuthorityRegistry:
             raise ReviewerAuthorityError("authority event ID already exists")
         if not isinstance(event["reason"], str) or len(event["reason"].strip()) < 10:
             raise ReviewerAuthorityError("revocation reason is required")
-        _instant(event["recorded_at"], "recorded_at")
+        when = _instant(event["recorded_at"], "recorded_at")
+        if when < _instant(grant["recorded_at"], "recorded_at"):
+            raise ReviewerAuthorityError("revocation cannot predate grant")
         item = deepcopy(event)
         self._revocations.append(item)
         self._event_ids.add(event["event_id"])
