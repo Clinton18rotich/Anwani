@@ -41,6 +41,8 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_spatial_comparison_engine.py'
       - name: Test WGS84 geodesic measurement primitives
         run: python -m unittest discover -s tests -p 'test_geospatial_measurement.py'
+      - name: Test source-aware point-in-area resolver
+        run: python -m unittest discover -s tests -p 'test_point_in_area.py'
       - name: Test boundary change detection
         run: python -m unittest discover -s tests -p 'test_boundary_change_detection.py'
       - name: Test boundary group comparison
