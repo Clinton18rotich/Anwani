@@ -39,5 +39,7 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_geometry_validation.py'
       - name: Test projected spatial boundary comparison
         run: python -m unittest discover -s tests -p 'test_spatial_comparison_engine.py'
+      - name: Test boundary change detection
+        run: python -m unittest discover -s tests -p 'test_boundary_change_detection.py'
       - name: Run data-quality tests
         run: python -m unittest discover -s tests
