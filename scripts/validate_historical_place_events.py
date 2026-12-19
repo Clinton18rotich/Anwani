@@ -49,7 +49,10 @@ def validate(doc, sources_doc):
         unknown=set(refs)-known
         if unknown: raise HistoricalEventError(f"{eid}: unknown source refs {sorted(unknown)}")
         if len(e.get("relationship_note",""))<10: raise HistoricalEventError(f"{eid}: relationship_note must explain the evidence")
-        if e["status"]=="authoritatively_confirmed" and not e.get("review_role"): raise HistoricalEventError(f"{eid}: authoritative confirmation requires review_role")
+        if e["status"]=="authoritatively_confirmed":
+            if not e.get("review_role") or not e.get("reviewed_at"): raise HistoricalEventError(f"{eid}: authoritative confirmation requires review_role and reviewed_at")
+            try: datetime.fromisoformat(e["reviewed_at"].replace("Z","+00:00"))
+            except (TypeError,ValueError): raise HistoricalEventError(f"{eid}.reviewed_at must be ISO date-time")
     if policy["historical_events_loaded"]!=len(doc["events"]): raise HistoricalEventError("policy.historical_events_loaded must equal event count")
     return {"events":len(doc["events"]),"registered_sources":len(known),"status":"valid"}
 
