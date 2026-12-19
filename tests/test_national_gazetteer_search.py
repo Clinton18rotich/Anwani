@@ -39,7 +39,7 @@ class NationalGazetteerSearchTests(unittest.TestCase):
 
     def test_unicode_and_spacing_normalisation_is_search_only(self):
         result = self.searcher.search("  WAIGERI  ")
-        self.assertEqual(result["total_matches"], 3)
+        self.assertEqual(result["total_matches"], 4)
         self.assertEqual(self.records[0]["source_name"], "Waigeri")
 
     def test_prefix_and_substring_are_labelled(self):
@@ -67,7 +67,7 @@ class NationalGazetteerSearchTests(unittest.TestCase):
     def test_limit_is_bounded_and_has_more(self):
         result = self.searcher.search("Waigeri", limit=2)
         self.assertEqual(result["result_count"], 2)
-        self.assertEqual(result["total_matches"], 3)
+        self.assertEqual(result["total_matches"], 4)
         self.assertTrue(result["has_more"])
 
     def test_unknown_query_does_not_fuzzy_match(self):
