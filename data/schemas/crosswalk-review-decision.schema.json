@@ -1,0 +1,245 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Anwani Crosswalk Review Decision Event",
+  "description": "Append-only reviewer decision event. This schema does not authenticate reviewers or establish legal authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "decision_id",
+    "relationship_id",
+    "from_source_ref",
+    "from_record_ref",
+    "to_source_ref",
+    "to_record_ref",
+    "relationship_type",
+    "decision",
+    "resulting_status",
+    "reviewer_ref",
+    "reviewer_role",
+    "reason",
+    "evidence_refs",
+    "valid_from",
+    "valid_to",
+    "recorded_at"
+  ],
+  "properties": {
+    "decision_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$"
+    },
+    "relationship_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$"
+    },
+    "from_source_ref": {
+      "type": "string",
+      "pattern": "^SRC-[0-9]{3}$"
+    },
+    "from_record_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "to_source_ref": {
+      "type": "string",
+      "pattern": "^SRC-[0-9]{3}$"
+    },
+    "to_record_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "relationship_type": {
+      "enum": [
+        "same_entity",
+        "contains",
+        "part_of",
+        "overlaps",
+        "adjacent_to",
+        "historical_successor_of",
+        "historical_predecessor_of",
+        "name_variant_of",
+        "staffing_serves",
+        "unresolved_candidate"
+      ]
+    },
+    "decision": {
+      "enum": [
+        "corroborate",
+        "confirm",
+        "dispute",
+        "reject",
+        "supersede",
+        "request_more_evidence"
+      ]
+    },
+    "resulting_status": {
+      "enum": [
+        "candidate",
+        "corroborated",
+        "authoritatively_confirmed",
+        "disputed",
+        "rejected",
+        "superseded"
+      ]
+    },
+    "reviewer_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "reviewer_role": {
+      "enum": [
+        "geography_reviewer",
+        "senior_geography_reviewer",
+        "competent_authority_representative"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 4000
+    },
+    "evidence_refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_ref",
+          "source_record_ref",
+          "evidence_location"
+        ],
+        "properties": {
+          "source_ref": {
+            "type": "string",
+            "pattern": "^SRC-[0-9]{3}$"
+          },
+          "source_record_ref": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "evidence_location": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "document_version": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100
+          },
+          "evidence_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-fA-F0-9]{64}$"
+          }
+        }
+      }
+    },
+    "valid_from": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "valid_to": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "authority_basis": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 1000
+    },
+    "supersedes_decision_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 100
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "resulting_status": {
+            "const": "authoritatively_confirmed"
+          }
+        },
+        "required": [
+          "resulting_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "decision": {
+            "const": "confirm"
+          },
+          "reviewer_role": {
+            "const": "competent_authority_representative"
+          },
+          "authority_basis": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "resulting_status": {
+            "const": "rejected"
+          }
+        },
+        "required": [
+          "resulting_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "decision": {
+            "const": "reject"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "resulting_status": {
+            "const": "disputed"
+          }
+        },
+        "required": [
+          "resulting_status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "decision": {
+            "const": "dispute"
+          }
+        }
+      }
+    }
+  ]
+}
