@@ -93,7 +93,8 @@ businesses and platforms.
 
 ## Phase 9 — Anwani API and location services
 
-- [ ] Define versioned API architecture, public data contracts and service-level objectives.
+- [x] Define the initial versioned HTTP API contract and public response/error envelopes (`docs/api/http-api-contract-v1.md`).
+- [ ] Implement and validate service-level objectives.
 - [ ] Implement geographical and administrative-unit lookup endpoints.
 - [ ] Implement geocoding: resolve a structured or free-text address/place description into a location, with confidence and provenance.
 - [ ] Implement reverse geocoding: resolve coordinates into candidate place and administrative descriptions, without overstating precision.
