@@ -25,18 +25,35 @@ Each address version records:
 
 Names, administrative relationships, postal designations, geometry, access instructions and external identifiers are not interchangeable identity keys. Their corrections must not change the address ID.
 
-## One identity, not two competing registries
+## One canonical identity: place record with an address capability
 
-The current draft schema contains both `kg_registry.address_records` / `address_record_versions` (migration 002) and the broader `kg_place.place_records` / `place_record_versions` (migration 003). Both currently permit independent `ANW-...` identifiers and overlapping spatial/address concepts.
+**Decision:** `kg_place.place_records` is the sole permanent identity registry. A deliverable address is a typed capability/profile attached to the same `place_id`; it does not receive a second identifier. This is the selected model, not an unresolved option.
 
-**This is a known schema-design conflict and neither draft is approved for execution in its current form.** The migration redesign must ensure that one physical deliverable destination cannot accidentally receive two unrelated permanent IDs merely because it was created through two services.
+This is the best fit for the domain already represented by migration 003: the same physical entity may be a building, residence, business, farm, entrance, collection point or another place class, and can participate in multiple geographic relationships without creating parallel identities. A place may acquire or lose an address capability over time while retaining its permanent `place_id`. A distinct entrance, unit or collection point receives its own identity only when it is genuinely a separately addressable destination, linked to its parent by an explicit relationship.
 
-Before either migration is executable, the schema review must choose and enforce one canonical identity model:
+The migration redesign must therefore:
+- retain `kg_place.place_records` and `place_record_versions` as the only identity/version authority;
+- introduce an address profile/capability table keyed by `place_id`, with a foreign key to the canonical place record and no independently generated `address_id`;
+- store address-specific destination type, delivery eligibility, registration state and address workflow metadata as versioned capability data;
+- keep spatial observations, names, relationships and external identifiers linked to the same `place_id`;
+- move disclosure grants and address-specific events into the canonical place model, referencing `place_id` and the applicable version;
+- enforce one address capability per applicable place identity with database constraints, and create the place, initial version, address capability, first spatial observation and creation event atomically;
+- use one idempotency scope/key for the creation transaction so retries cannot create a second identity.
 
-1. `kg_place.place_records` is the canonical identity registry for all place identities; an address is a typed address capability/profile attached to that same `place_id`. The address profile must use the same identifier, not issue a second ID. OR
-2. `kg_registry.address_records` is the canonical identity for deliverable destinations, while `kg_place.place_records` is restricted to non-address geographic entities and must explicitly link to an address only where they are genuinely distinct.
+Migration 002's independent `kg_registry.address_records` identity model is superseded and must not be executed. Because neither migration 002 nor 003 has been deployed, the redesign must amend the draft migration set before any database is provisioned; it must not add a production migration that assumes the conflicting draft tables already exist. The migration runner and migration-contract tests must explicitly prevent the superseded draft from being applied.
 
-The implementation review must select one model and encode it with database foreign keys, uniqueness constraints and atomic repository operations. It must not leave this as an application-only convention. Until that review is complete, do not connect the capture service to either draft schema and do not activate either migration.
+The domain/API may continue to use the user-facing term “Anwani address” and expose an `addressId` alias for compatibility, but that alias must resolve to the canonical `place_id`; it is never a second key or independently allocated value.
+
+## Canonical identity examples
+
+| Real-world situation | Identity behaviour |
+| --- | --- |
+| A rural homestead receives its first provisional address | Create one place ID and attach an address capability. |
+| The homestead's entrance pin is corrected | Append a new spatial/address version; retain the place ID. |
+| The same homestead is also described as a farm | Add a place classification/capability or relationship; do not issue another ID for the same destination. |
+| A separate rental unit or separately deliverable gate is registered | Create a distinct place ID and link it to the parent with a typed relationship. |
+| A business moves to another building | The new physical destination gets a new place ID; retain a successor/relocation relationship. |
+| A place is no longer deliverable | Retain its ID and history; change lifecycle/address-capability state. |
 
 ## Privacy and spatial storage
 
