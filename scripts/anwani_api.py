@@ -185,6 +185,45 @@ def create_app(
                 "meta": {"request_id": request_id},
             }, [("Cache-Control", "no-store")])
 
+        if method == "GET" and path == "/v1/capabilities":
+            return response(start_response, "200 OK", {
+                "data": {
+                    "service_status": "development_only",
+                    "api_version": "v1",
+                    "dataset_release": release,
+                    "authentication": {
+                        "scheme": "Bearer",
+                        "required_for_data_endpoints": True,
+                    },
+                    "available_resources": [
+                        {
+                            "id": "county_reference",
+                            "verification": "record-level",
+                            "endpoints": ["GET /v1/counties", "GET /v1/counties/{countyId}"],
+                            "pagination": {"supported": True, "maximum_page_size": 100},
+                        },
+                        {
+                            "id": "public_source_metadata",
+                            "verification": "source-record-level",
+                            "endpoints": ["GET /v1/sources", "GET /v1/sources/{sourceId}"],
+                            "pagination": {"supported": True, "maximum_page_size": 100},
+                        },
+                    ],
+                    "not_yet_available": [
+                        "administrative_unit_lookup",
+                        "geocoding",
+                        "reverse_geocoding",
+                        "place_search",
+                        "verified_boundaries",
+                        "point_in_area",
+                        "proximity_search",
+                        "routing",
+                        "travel_time_estimates",
+                    ],
+                },
+                "meta": {"api_version": "v1", "dataset_release": release, "request_id": request_id},
+            }, [("Cache-Control", "no-store")])
+
         if method != "GET":
             return response(start_response, "405 Method Not Allowed", {
                 "error": {"code": "METHOD_NOT_ALLOWED", "message": "Only GET is supported.", "request_id": request_id}
