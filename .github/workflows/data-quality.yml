@@ -51,6 +51,8 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_national_gazetteer_search.py'
       - name: Test administrative hierarchy explorer
         run: python -m unittest discover -s tests -p 'test_administrative_hierarchy_explorer.py'
+      - name: Test GNSS position observation validation
+        run: python -m unittest discover -s tests -p 'test_position_observation.py'
       - name: Test provisional address capture
         run: python -m unittest discover -s tests -p 'test_provisional_address_capture.py'
       - name: Test address duplicate-candidate detection
