@@ -1,3 +1,4 @@
-# Optional, isolated GIS topology worker dependency.
-# Keep this out of the standard-library WSGI API runtime.
+# Optional, isolated GIS topology and spatial comparison worker.
+# Keep these dependencies out of the standard-library WSGI API runtime.
 shapely>=2.0,<3
+pyproj>=3.6,<4
