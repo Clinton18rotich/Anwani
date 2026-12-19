@@ -370,6 +370,88 @@
       "licensing": "public_reference_only",
       "commercial_use": "not_assessed_for_derived_data",
       "notes": "Page 19 reports 77 locations, 190 sub-locations and 1,275 villages; the table attributes the village distribution to the County Governor's Office. These aggregates are retained as reported and are not assumed equivalent to the County Commissioner/KNBS figures."
+    },
+    {
+      "source_id": "SRC-023",
+      "authority": "County Assembly of Bomet",
+      "document": "The Bomet County Coordination of Government Functions Act, 2014",
+      "classification": [
+        "county_decentralised_administration",
+        "county_community_administration",
+        "county_village_unit_framework"
+      ],
+      "publication_date": "2014-07-21",
+      "url": "https://erepository.bometassembly.go.ke/handle/123456789/2612",
+      "source_type": "primary_county_legislation_repository_record",
+      "verification_status": "repository_record_verified_full_act_text_not_yet_extracted",
+      "licensing": "repository_item_specific_license_requires_review",
+      "commercial_use": "not_assessed",
+      "notes": "County Assembly repository confirms the Act's title and year. The repository item lists a 4.96 MB PDF, but the full operative sections and schedules have not yet been extracted in this review. Do not infer village-unit names or boundaries from the repository metadata."
+    },
+    {
+      "source_id": "SRC-024",
+      "authority": "County Assembly of Bomet",
+      "document": "The Bomet County Co-ordination of Government Functions (Amendment) Bill, 2019",
+      "classification": [
+        "proposed_county_legislation",
+        "proposed_sub_ward_units"
+      ],
+      "publication_date": "2019",
+      "url": "https://erepository.bometassembly.go.ke/collections/6f7ce9ad-ad2e-4bde-b04b-5fd3d463defd",
+      "source_type": "county_assembly_bill_repository_listing",
+      "verification_status": "bill_listing_verified_enactment_not_established",
+      "licensing": "repository_item_specific_license_requires_review",
+      "commercial_use": "not_assessed",
+      "notes": "County Assembly Bills collection lists the 2019 Amendment Bill. A Bill is not itself enacted legislation. No assent or Gazette publication evidence for an enacted amendment has been established in this source review."
+    },
+    {
+      "source_id": "SRC-025",
+      "authority": "County Assembly of Bomet",
+      "document": "Committee Report on the Bomet County Co-ordination of Government Functions (Amendment) Bill, 2019",
+      "classification": [
+        "legislative_committee_report",
+        "proposed_county_sub_ward_classification",
+        "county_village_unit_policy"
+      ],
+      "publication_date": "2019",
+      "url": "https://bometassembly.go.ke/upload/Report%20on%20Bomet%20County%20%20Co-ordination%20Government%20Functions%20%28Ammedment%29%20Bill%2C%202019.pdf",
+      "source_type": "primary_county_assembly_committee_report",
+      "verification_status": "document_content_verified",
+      "licensing": "public_reference_only",
+      "commercial_use": "not_assessed",
+      "notes": "The report states the Bill received First Reading on 23 April 2019. It describes proposed sub-wards, recommends that proposed sub-wards be equivalent to County Governments Act section 48 village units, and recommends reconsidering a proposal to make their boundaries identical to national-government sub-locations. It is a committee report/recommendation, not proof the Bill was passed, assented or commenced."
+    },
+    {
+      "source_id": "SRC-026",
+      "authority": "County Government of Bomet Public Service Board",
+      "document": "Vacancies in Administration, Executive and Public Service — Appendix: List of Sub Wards, October 2021",
+      "classification": [
+        "county_sub_ward_name_reference",
+        "county_ward_parent_reference"
+      ],
+      "publication_date": "2021-10-29",
+      "url": "https://bomet.go.ke/wp-content/uploads/2021/10/Bomet-County-Vacancies-Advertisement-Dated-29th-October-2021.pdf",
+      "source_type": "official_county_public_service_board_recruitment_appendix",
+      "verification_status": "document_content_verified_table_layout_and_count_require_reconciliation",
+      "licensing": "public_reference_only",
+      "commercial_use": "not_assessed",
+      "notes": "Appendix pages 10–11 is headed 'List of Sub Wards' and publishes names grouped under sub-county/ward headings. The table footer says TOTAL 80, but text extraction shows continuation rows with blank parent cells and apparent count/layout ambiguities. Treat names as county sub-ward references only, not villages, sub-locations or verified boundaries; inspect original layout and obtain the authoritative register."
+    },
+    {
+      "source_id": "SRC-027",
+      "authority": "County Government of Bomet Public Service Board",
+      "document": "Vacancies Advertisement — Re-advertisement: Sub-Ward Administrator, September 2021",
+      "classification": [
+        "county_sub_ward_administration",
+        "national_sub_location_reference"
+      ],
+      "publication_date": "2021-09-24",
+      "url": "https://bomet.go.ke/wp-content/uploads/2021/09/Bomet-County-Vacancies-Advertisement-24th-September-2021.pdf",
+      "source_type": "official_county_public_service_board_recruitment_notice",
+      "verification_status": "document_content_verified",
+      "licensing": "public_reference_only",
+      "commercial_use": "not_assessed",
+      "notes": "Page 3 lists 14 sub-ward administrator recruitment areas with county sub-county, ward and national-government sub-location columns. This demonstrates an operational relationship in the recruitment notice, not proof that every sub-ward boundary is identical to a sub-location or that the 2019 Bill became law."
     }
   ]
 }
