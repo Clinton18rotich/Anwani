@@ -117,6 +117,71 @@
       "source_type": "government_register",
       "verification_status": "document_content_verified",
       "notes": "Publishes county numbers in three-digit format, including 001 for Mombasa and 047 for Nairobi City. Independent cross-reference for the three-digit namespace."
+    },
+    {
+      "source_id": "SRC-037",
+      "authority": "Kenya National Bureau of Statistics (KNBS) — attribution and publication details pending verification",
+      "document": "2009 Kenya Population and Housing Census GIS methodology paper — exact title and edition to be verified",
+      "classification": [
+        "historical_census_geography",
+        "enumeration_area",
+        "village"
+      ],
+      "publication_date": null,
+      "url": null,
+      "source_type": "secondary_reference",
+      "verification_status": "reference_pending",
+      "notes": "Referenced by the Anwani 2009 census evidence review as describing processed Enumeration Area data and access to unpublished EA/Village-level material through KNBS. Obtain and verify the original paper and its exact wording before treating this as authoritative source evidence. Unpublished EA/Village-level data is not included in this metadata record."
+    },
+    {
+      "source_id": "SRC-038",
+      "authority": "Kenya National Bureau of Statistics (KNBS) — questionnaire provenance pending verification",
+      "document": "2009 Kenya Population and Housing Census questionnaire — reproduced copy",
+      "classification": [
+        "historical_census_geography",
+        "village_field",
+        "enumeration_area"
+      ],
+      "publication_date": null,
+      "url": null,
+      "source_type": "primary_document_reference",
+      "verification_status": "reference_pending",
+      "notes": "A reproduced questionnaire is reported to contain a Village field alongside other geographic descriptors. The original official questionnaire and provenance must be verified. A Village field demonstrates collection of a field, not a nationally published or standardised village register."
+    },
+    {
+      "source_id": "SRC-039",
+      "authority": "Kenya National Bureau of Statistics",
+      "document": "2009 Kenya Population and Housing Census, Volume 1A — publication tables",
+      "classification": [
+        "historical_census_geography",
+        "sub_location",
+        "location",
+        "division",
+        "district",
+        "province"
+      ],
+      "publication_date": null,
+      "url": null,
+      "source_type": "primary_publication_reference",
+      "verification_status": "reference_pending",
+      "notes": "The evidence review reports published tables at sub-location and higher administrative levels, not villages. Verify the official Volume 1A publication and table coverage before asserting the complete publication scope."
+    },
+    {
+      "source_id": "SRC-040",
+      "authority": "Kenya National Bureau of Statistics",
+      "document": "Kenya Population Atlas — repository record and licence",
+      "classification": [
+        "historical_census_geography",
+        "historical_boundaries",
+        "sub_location"
+      ],
+      "publication_date": null,
+      "url": null,
+      "source_type": "primary_publication_reference",
+      "verification_status": "reference_pending",
+      "licensing": "CC BY-NC 4.0 — reported; verify repository record and licence text",
+      "commercial_use": "permission_required_pending_verification",
+      "notes": "The evidence review reports that the atlas uses 2009 boundaries and units, including districts and sub-locations, and that the repository record states a CC BY-NC 4.0 licence. Confirm the exact repository item, metadata and licence before reuse; do not assume commercial redistribution rights."
     }
   ]
 }
