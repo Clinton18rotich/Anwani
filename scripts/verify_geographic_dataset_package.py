@@ -6,6 +6,7 @@ import mimetypes
 from pathlib import Path
 import stat
 import zipfile
+import zlib
 
 MAX_PACKAGE_BYTES = 250 * 1024 * 1024
 MAX_ARCHIVE_ENTRIES = 100_000
@@ -92,7 +93,7 @@ def verify_package(path, expected_sha256, *, max_bytes=MAX_PACKAGE_BYTES):
                 archive_summary = {"entry_count": len(entries), "declared_expanded_bytes": expanded, "verified_expanded_bytes": actual_expanded, "extraction_performed": False}
         except zipfile.BadZipFile as exc:
             raise PackageVerificationError("ZIP package is corrupt") from exc
-        except (OSError, RuntimeError, NotImplementedError, EOFError) as exc:
+        except (OSError, RuntimeError, NotImplementedError, EOFError, zlib.error) as exc:
             raise PackageVerificationError("ZIP member could not be safely verified") from exc
 
     media_type = mimetypes.guess_type(candidate.name)[0] or "application/octet-stream"
