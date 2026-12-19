@@ -41,14 +41,26 @@
     {
       "id": "BOM-SW-F005",
       "subject": "October 2021 sub-ward list",
-      "finding": "The Public Service Board published an appendix titled List of Sub Wards with names grouped by sub-county and ward. The printed total is 80, but extracted continuation rows have blank parent cells and a count/layout ambiguity. Do not create 80 canonical entities or guess missing parent links from this appendix alone.",
-      "status": "STAGING_SOURCE_REQUIRES_LAYOUT_AND_REGISTER_RECONCILIATION"
+      "finding": "The original PDF table has now been read across both pages. Its printed total of 80 is consistent with 80 named entries; the three page-11 continuation entries 5–7 continue the Kapletundo ward row from page 10. The table can be transcribed as a historical source list, while legal status and parent relationships remain subject to official-register confirmation.",
+      "status": "SOURCE_TABLE_CONTINUITY_RESOLVED_LEGAL_STATUS_UNCONFIRMED"
     },
     {
       "id": "BOM-SW-F006",
       "subject": "September 2021 recruitment notice",
       "finding": "The notice lists 14 sub-ward administrator recruitment areas and includes national-government sub-location values. This is evidence of administrative/recruitment practice at that time, not proof of legal equivalence between every sub-ward and sub-location.",
       "status": "OPERATIONAL_REFERENCE_ONLY"
+    },
+    {
+      "id": "BOM-SW-F007",
+      "subject": "2014 Act legal status and county village administration",
+      "finding": "The 2019 County Assembly committee report expressly states that the 2014 Act was assented to and commenced on 21 July 2014. It describes county zones, areas and villages, with community administrators, area administrators and village elders. The current official county website independently says the Act established sub-county, ward, community and village administration and distinguishes national-government locations/sub-locations. The primary Act PDF and schedules still need full extraction before detailed boundary claims.",
+      "status": "ASSENT_AND_COMMENCEMENT_CONFIRMED_STRUCTURE_PARTIALLY_CORROBORATED"
+    },
+    {
+      "id": "BOM-SW-F008",
+      "subject": "October 2021 sub-ward appendix table continuity",
+      "finding": "The original PDF text now exposes the complete two-page table. It lists 80 posts, and the names in the page-11 continuation rows 5–7 follow the preceding Kapletundo entries from page 10. This resolves the earlier extraction ambiguity for the printed list. The table contains 80 named sub-ward references across the county, but the parent labels, spelling and legal classification still require official register confirmation. It remains a recruitment appendix, not the underlying legal boundary schedule.",
+      "status": "80_NAMES_TRANSCRIBED_SOURCE_TABLE_CONTINUITY_READ_PARENT_LEGAL_STATUS_UNCONFIRMED"
     }
   ],
   "classification_policy": {
@@ -57,14 +69,16 @@
     "bill_and_committee_report_are_not_enacted_law": true,
     "no_boundaries_or_coordinates_inferred": true,
     "no_stable_ids_assigned_to_unresolved_names": true,
-    "no_records_promoted_to_verified_master": true
+    "no_records_promoted_to_verified_master": true,
+    "recruitment_appendix_can_be_transcribed_as_historical_source_names": true,
+    "recruitment_appendix_is_not_legal_boundary_schedule": true
   },
   "next_evidence_required": [
-    "Obtain and extract the full 2014 Act, schedules and any maps.",
-    "Find the final 2019 Bill text, Assembly vote/proceedings after committee report, Governor's assent record, County Gazette and Kenya Gazette publication if enacted.",
-    "Obtain the authoritative county sub-ward register and boundary schedule in force on 29 October 2021, including the parent ward for continuation rows.",
-    "Reconcile the printed total of 80 against the actual appendix rows and its layout.",
-    "Obtain subsequent amendments, administrative changes and current county confirmation.",
+    "Obtain and extract the full primary 2014 Act, schedules and any maps; the committee report confirms assent and commencement but does not substitute for the operative text.",
+    "Find the final 2019 Amendment Bill text, Assembly vote/proceedings after committee report, Governor's assent record, County Gazette and Kenya Gazette publication if enacted.",
+    "Obtain the authoritative county sub-ward register and boundary schedule in force on 29 October 2021 and its legal basis.",
+    "Confirm whether the 80 recruitment areas are formally constituted administrative units or a staffing/service-delivery subdivision, and identify any later changes.",
+    "Confirm exact spellings and parent relationships with County Public Service Board and County Department of Administration.",
     "Keep national-government locations/sub-locations from Ministry of Interior records in separate namespaces."
   ]
 }
