@@ -117,6 +117,23 @@
       "source_type": "government_register",
       "verification_status": "document_content_verified",
       "notes": "Publishes county numbers in three-digit format, including 001 for Mombasa and 047 for Nairobi City. Independent cross-reference for the three-digit namespace."
+    },
+    {
+      "source_id": "SRC-009",
+      "authority": "Kenya National Bureau of Statistics",
+      "document": "Census Cartographic Mapping programme information",
+      "classification": [
+        "village_reference",
+        "census_enumeration_area",
+        "homestead_geospatial_mapping_methodology"
+      ],
+      "publication_date": "2017-05-04",
+      "url": "https://www.knbs.or.ke/census-cartographic-mapping/",
+      "source_type": "official_methodology_reference",
+      "verification_status": "document_content_verified",
+      "licensing": "not_established_for_underlying_cartographic_data",
+      "commercial_use": "permission_required_for_underlying_data",
+      "notes": "Confirms the national cartographic mapping programme and its stated use of chiefs, assistant chiefs and village elders to identify village boundaries, and GPS capture/digitisation of homesteads and other features. This webpage documents methodology only; it does not provide the underlying national village dataset or authorise reuse of confidential household-level data."
     }
   ]
 }
