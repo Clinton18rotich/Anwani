@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 from scripts.validate_geographic_dataset_releases import (
     ReleaseManifestError, validate_release,
 )
+from scripts.inspect_geographic_package import GeoJSONInspectionError, inspect_geojson
 
 MAX_PACKAGE_BYTES = 2 * 1024 * 1024 * 1024
 ALLOWED_MEDIA_TYPES = {
