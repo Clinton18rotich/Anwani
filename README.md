@@ -279,3 +279,5 @@ The 80 historical Bomet sub-ward name candidates are staged with full source pro
 Bomet's dated 2021, 2025 and 2026 sub-ward staffing schedules are recorded as separate source snapshots; they are not treated as authoritative boundary crosswalks.
 
 The 2 April 2026 official Bomet vacancy schedule's 182 Sub-Ward Administrator Assistant III area rows are transcribed in `data/staging/bomet-subward-candidates-2026.json`. Blank source parent cells remain unresolved; the records are staffing-area references, not verified legal boundaries.
+
+Bomet's 2025 recruitment evidence includes two separate official county-hosted schedule versions (177 and 180 positions); the discrepancy is retained as unresolved rather than interpreted as a change in legal geography.
