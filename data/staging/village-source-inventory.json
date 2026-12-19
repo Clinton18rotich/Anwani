@@ -57,7 +57,7 @@
       "source_ref": "SRC-012",
       "custodian": "County Government of Bomet",
       "target": "Bomet CIDP 2023–2027 administrative-unit and village references",
-      "status": "official_document_reviewed_conflicting_counts_flagged",
+      "status": "approved_2023_2027_cidp_reports_1275_village_units_source_breakdown_captured",
       "access_permission": "reference_only_geospatial_reuse_not_established"
     },
     {
@@ -71,8 +71,8 @@
       "source_ref": "SRC-014",
       "custodian": "County Government of Bomet",
       "target": "Bomet CIDP 2023–2027 alternate hosted copy and village distribution tables",
-      "status": "official_document_reviewed_conflicting_counts_flagged",
-      "access_permission": "reference_only_geospatial_reuse_not_established"
+      "status": "earlier_assembly_hosted_cidp_version_dated_2022_09_23_reports_2027_version_status_unconfirmed",
+      "access_permission": "reference_only_no_approved_final_status_or_geospatial_reuse_established"
     },
     {
       "source_ref": "SRC-015",
