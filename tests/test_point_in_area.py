@@ -51,7 +51,7 @@ class PointInAreaTests(unittest.TestCase):
         self.assertEqual(result["match_count"], 2)
 
     def test_valid_time_filters_old_boundary_version(self):
-        old = boundary("old", BOX, valid_to="2010-08-26")
+        old = boundary("old", BOX, valid_from="2000-01-01", valid_to="2010-08-26")
         result = resolve_point_in_areas(
             latitude=-0.5, longitude=35.5, horizontal_accuracy_m=0,
             as_of_date="2026-12-19", boundaries=[old],
