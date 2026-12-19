@@ -84,3 +84,18 @@ The first domain-service slice is in `scripts/place_registry.py`. It provides:
 The service deliberately has no database connection and is not yet mounted on the public WSGI API. A repository adapter must implement atomic identity + first-version + names insertion and must enforce unique IDs in the database. The current in-memory test repository is only a unit-test double, not production storage.
 
 The next implementation slice is a PostgreSQL repository adapter with transaction/concurrency tests, followed by authenticated HTTP routes. Do not advertise place create/read endpoints until both layers and privacy tests are integrated.
+
+
+## 8. PostgreSQL repository adapter (implementation slice)
+
+`scripts/place_repository_postgres.py` implements the injected repository contract using a caller-supplied PostgreSQL DB-API connection factory (for example, a configured psycopg connection pool).
+
+- Creates the place identity, first version, all initial names and creation event within one transaction.
+- Uses parameterised SQL throughout.
+- Reads only the current place version and its names; it does not return spatial geometry or confidential access material.
+- Relies on the database sequential-version trigger, deferred current-version foreign key and append-only evidence triggers.
+- Leaves credentials, TLS, connection pooling, role grants and deployment configuration to the application composition layer.
+
+Unit tests use a fake DB-API connection to verify the transaction boundary, insert set, current-version lookup and rollback on a simulated constraint error. These tests do not replace integration tests against a real PostgreSQL/PostGIS instance.
+
+**Not yet implemented:** append-version and relationship persistence, geometry repository operations, SQL role/row-level security policies, HTTP routes and live database integration tests. Do not enable the adapter in production until those gates pass.
