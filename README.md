@@ -97,6 +97,9 @@ geographic context, durable place identities, physical addresses, entrance
 references and, as validated road/path data becomes available, routing and
 navigation services.
 
+The source-aware point-in-area resolver is implemented in
+`scripts/point_in_area.py`; its scope and current data/API limitations are
+recorded in `docs/architecture/point-in-area-resolution.md`.
 The first geodesic measurement primitives are documented in
 `docs/architecture/geospatial-measurement-primitives.md` and implemented in
 `scripts/geospatial_measurement.py`; these are domain components, not yet a
