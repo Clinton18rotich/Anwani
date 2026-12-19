@@ -66,6 +66,12 @@ class BometSubwardSourceAssessmentTests(unittest.TestCase):
         self.assertEqual(finding["status"], "182_ROWS_TRANSCRIBED_PARENT_GAPS_PRESERVED_NOT_LEGAL_BOUNDARY_PROOF")
         self.assertIn("SRC-029", self.data["source_refs"])
 
+    def test_conflicting_2025_official_versions_remain_unresolved(self):
+        finding = next(item for item in self.data["findings"] if item["id"] == "BOM-SW-F011")
+        self.assertEqual(finding["status"], "OFFICIAL_SOURCE_VERSION_CONFLICT_177_VS_180_UNRESOLVED")
+        self.assertIn("SRC-028", self.data["source_refs"])
+        self.assertIn("SRC-030", self.data["source_refs"])
+
     def test_no_legal_or_geographic_status_is_invented(self):
         policy = self.candidates["policy"]
         self.assertTrue(policy["no_village_equivalence_inferred"])
