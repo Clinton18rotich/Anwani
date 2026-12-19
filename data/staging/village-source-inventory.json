@@ -108,6 +108,20 @@
       "target": "Five published county sub-county/constituency headings and 25 ward names for source-acquisition scaffolding",
       "status": "source_backed_staging_extract_created_requires_legal_and_iebc_cross_check",
       "access_permission": "reference_only_no_geometry_or_redistribution_claim"
+    },
+    {
+      "source_ref": "SRC-019",
+      "custodian": "County Government of Bomet",
+      "target": "FY 2025/2026 Annual Development Plan ward-name listing for independent cross-check",
+      "status": "newer_county_source_reviewed_name_variants_registered",
+      "access_permission": "reference_only_no_boundary_reuse_claim"
+    },
+    {
+      "source_ref": "SRC-020",
+      "custodian": "County Government of Bomet",
+      "target": "Bomet County Spatial Plan 2022–2031 ward grouping and spatial context",
+      "status": "official_spatial_plan_registered_name_variants_flagged",
+      "access_permission": "reference_only_geometry_reuse_not_assessed"
     }
   ],
   "county_workstreams": [
