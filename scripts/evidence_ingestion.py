@@ -54,16 +54,21 @@ class EvidenceIngestionPipeline:
         try:
             scan = self.scanner.scan(raw)
         except Exception as exc:
+            self._audit(item["evidence_id"], {"verdict":"error","error_type":type(exc).__name__})
             self._ingestions[item["evidence_id"]] = {"scan":"error","ocr":"not_started"}
             raise EvidenceIngestionError("malware scan failed; evidence remains quarantined") from exc
         if not isinstance(scan, dict) or scan.get("verdict") not in {"clean","infected","error"}:
+            self._audit(item["evidence_id"], {"verdict":"invalid_attestation"})
             self._ingestions[item["evidence_id"]] = {"scan":"invalid","ocr":"not_started"}
             raise EvidenceIngestionError("scanner returned an invalid attestation")
         if scan.get("sha256") != digest:
+            self._audit(item["evidence_id"], {"verdict":"digest_mismatch","scanner_engine":scan.get("engine")})
             self._ingestions[item["evidence_id"]] = {"scan":"digest_mismatch","ocr":"not_started"}
             raise EvidenceIngestionError("scanner attestation digest mismatch")
         if not isinstance(scan.get("engine"), str) or not scan["engine"].strip():
             raise EvidenceIngestionError("scanner engine identity is required")
+        self._audit(item["evidence_id"], {"verdict":scan["verdict"],"sha256":digest,
+                     "scanner_engine":scan["engine"]})
         result = {"evidence_id":item["evidence_id"],"sha256":digest,
                   "scan_verdict":scan["verdict"],"scanner_engine":scan["engine"],
                   "ocr_status":"not_requested","extraction_candidates":[]}
@@ -85,6 +90,12 @@ class EvidenceIngestionPipeline:
                     result["ocr_status"], result["extraction_candidates"] = self._extract(raw)
         self._ingestions[item["evidence_id"]] = deepcopy(result)
         return deepcopy(result)
+
+    def _audit(self, evidence_id, metadata):
+        recorder = getattr(self.vault, "record_event", None)
+        if callable(recorder):
+            recorder(evidence_id, "integrity_checked", "SYSTEM:SCANNER",
+                     "Malware and file integrity scan.", self.clock().isoformat(), metadata)
 
     def _extract(self, raw):
         try:
