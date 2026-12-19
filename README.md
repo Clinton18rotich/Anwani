@@ -73,6 +73,22 @@ validated county by county.
 Official data acquisition templates for KNBS, the Ministry of Interior, county governments and county commissioners' offices are maintained in
 `docs/operations/kenya-village-registry-data-acquisition-pack.md`. These are draft request templates; no requests have been sent and no dataset permissions are implied.
 
+## Physical addressing and Chukua parcel delivery
+
+Anwani's physical-address network is designed to work with Chukua's
+independent parcel and logistics platform to support door-to-door delivery,
+including rural last-mile delivery. Recipients should not need a P.O. Box,
+postal code or Anwani app account merely to receive a parcel. Addresses,
+postal designations, collection points and shipment destinations remain
+separate concepts.
+
+The shared product and API boundary is documented in
+`docs/architecture/anwani-chukua-door-to-door-parcel-network.md`.
+Posta and other postal operators may be optional integration partners; the
+Anwani–Chukua service is not dependent on any one operator. Nationwide
+coverage and regulated postal capabilities are future goals, not current
+service claims.
+
 ## Data quality and integrity principles
 
 - Stable internal identifiers.
