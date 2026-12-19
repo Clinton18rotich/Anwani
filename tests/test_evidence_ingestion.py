@@ -43,6 +43,14 @@ class IngestionTests(unittest.TestCase):
         self.assertEqual(result["extraction_candidates"][0]["status"],"unverified_candidate")
         self.assertEqual(self.vault.get("AEV-INGEST-1")["status"],"reviewed")
 
+    def test_scan_attestation_is_audited_without_storing_extracted_text(self):
+        pipeline=EvidenceIngestionPipeline(self.vault,Scanner(),Extractor(),self.now)
+        pipeline.ingest(manifest(self.data),self.data,extract_text=True)
+        audit=[event for event in self.vault.events("AEV-INGEST-1") if event.get("event_type")=="integrity_checked"]
+        self.assertEqual(len(audit),1)
+        self.assertEqual(audit[0]["metadata"]["verdict"],"clean")
+        self.assertNotIn("text",audit[0]["metadata"])
+
     def test_infected_content_is_rejected_and_not_ocr_processed(self):
         pipeline=EvidenceIngestionPipeline(self.vault,Scanner("infected"),Extractor(),self.now)
         result=pipeline.ingest(manifest(self.data),self.data,extract_text=True)
