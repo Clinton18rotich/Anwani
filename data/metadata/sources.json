@@ -179,13 +179,13 @@
         "national_sub_location",
         "village_reference"
       ],
-      "publication_date": "2023-02-28",
+      "publication_date": "2023-03-01",
       "url": "https://maarifa.cog.go.ke/sites/default/files/2024-06/BOMET%20CIDP-2023-2027.pdf",
       "source_type": "official_county_planning_document",
       "verification_status": "document_content_verified",
       "licensing": "not_established_for_geospatial_extraction",
       "commercial_use": "permission_required",
-      "notes": "The document reports 1,275 villages, 77 locations and 190 sub-locations in one section and cites the County Commissioner/Governor's Office. Counts are source claims, not imported registry totals. Conflicts with other official Bomet materials require resolution. Extract relevant tables/maps only after permission review."
+      "notes": "Approved County Integrated Development Plan 2023–2027, cover dated 1 March 2023. The approved document reports 1,275 villages, 77 locations and 190 sub-locations. Table 1-2 attributes the 1,275 village distribution to the County Governor's Office. Preserve these as county-reported aggregates; do not infer village identities or equate them with national-government village registers."
     },
     {
       "source_id": "SRC-013",
@@ -217,13 +217,13 @@
         "national_sub_location",
         "village_reference"
       ],
-      "publication_date": "2023-02-28",
+      "publication_date": "2022-09-23",
       "url": "https://www.bometassembly.go.ke/images/easyblog_articles/105/BOMET-CIDP-2023---2027---28.2.2023_compressed.pdf",
-      "source_type": "official_county_planning_document",
-      "verification_status": "document_content_verified",
+      "source_type": "county_integrated_development_plan_assembly_hosted_earlier_version",
+      "verification_status": "document_content_verified_version_status_unconfirmed",
       "licensing": "not_established_for_geospatial_extraction",
       "commercial_use": "permission_required",
-      "notes": "The accessible document reports 2,027 villages, 72 locations and 182 sub-locations and attributes the village figure to KNBS 2019 and county/IEBC sources in different tables. These are source claims, not imported registry totals. Conflicts with other official Bomet materials require formal reconciliation."
+      "notes": "Assembly-hosted CIDP 2023–2027 PDF has a cover date of 23 September 2022 and reports 2,027 villages, 72 locations and 182 sub-locations. Its approval/final-version status is not established. It predates the approved County Government CIDP dated 1 March 2023 (SRC-012), which reports 1,275 villages, 77 locations and 190 sub-locations. Keep the earlier document as a distinct version observation; do not treat it as the approved CIDP or assume the difference is an administrative change."
     },
     {
       "source_id": "SRC-015",
