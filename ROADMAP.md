@@ -97,6 +97,7 @@ businesses and platforms.
 - [x] Define the initial versioned HTTP API contract and public response/error envelopes (`docs/api/http-api-contract-v1.md`).
 - [ ] Implement and validate service-level objectives.
 - [x] Implement authenticated, versioned county reference lookup endpoints with provenance and bounded pagination (`scripts/anwani_api.py`).
+- [x] Implement separately scoped, read-only public source metadata list and detail endpoints with signed pagination, licensing/verification fields and an allowlisted response that excludes raw source URLs, documents and private evidence.
 - [x] Harden the initial county API with HMAC-signed release-bound cursors, request IDs, strict query parsing and a bounded process-local request limit.
 - [x] Add separate environment-configured platform credentials with unique client IDs, token digests, geography scopes and active/inactive controls. Automated issuance/rotation, secret-manager integration and distributed rate limiting remain pending.
 - [ ] Expand geographical and administrative-unit lookup endpoints after source verification.
