@@ -209,3 +209,4 @@ documentation and evidence.
 
 Verified geographical data must remain distinguishable from
 provisional, documentary, staged and unresolved records.
+- [x] Transcribe all 80 named sub-ward references from the Bomet Public Service Board's October 2021 two-page appendix, preserving source spelling, page provenance and unresolved parent/legal status; add count and page-break regression tests.
