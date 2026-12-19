@@ -6,7 +6,9 @@
   "status": "SOURCE_BACKED_STAGING_NOT_VERIFIED_MASTER",
   "source_refs": [
     "SRC-013",
-    "SRC-014"
+    "SRC-014",
+    "SRC-019",
+    "SRC-020"
   ],
   "source_observations": {
     "county_government_webpage": {
@@ -101,7 +103,8 @@
     "no_geometry_or_boundary_claimed": true,
     "no_official_stable_ward_codes_claimed": true,
     "locations_sub_locations_and_village_counts_remain_unresolved": true,
-    "requires_cross_check_against_current_iebc_gazette_and_county_legislation": true
+    "requires_cross_check_against_current_iebc_gazette_and_county_legislation": true,
+    "ward_name_variants_preserved_without_automatic_aliasing": true
   },
   "validation": {
     "expected_group_count": 5,
@@ -110,5 +113,91 @@
     "actual_ward_count": 25,
     "duplicate_ward_names": [],
     "status": "COUNTS_MATCH_SOURCE_SUMMARY_ONLY"
-  }
+  },
+  "ward_name_variants": [
+    {
+      "entity_candidate": "Kongasis",
+      "observations": [
+        {
+          "source_ref": "SRC-013",
+          "name": "Kongasis"
+        },
+        {
+          "source_ref": "SRC-019",
+          "name": "Kongasi"
+        }
+      ],
+      "decision": "UNRESOLVED"
+    },
+    {
+      "entity_candidate": "Nyangores",
+      "observations": [
+        {
+          "source_ref": "SRC-013",
+          "name": "Nyangores"
+        },
+        {
+          "source_ref": "SRC-012",
+          "name": "Nyongores"
+        }
+      ],
+      "decision": "UNRESOLVED"
+    },
+    {
+      "entity_candidate": "Siongiroi",
+      "observations": [
+        {
+          "source_ref": "SRC-013",
+          "name": "Siongiroi"
+        },
+        {
+          "source_ref": "SRC-020",
+          "name": "Singoroi"
+        }
+      ],
+      "decision": "UNRESOLVED"
+    },
+    {
+      "entity_candidate": "Ndanai/Abosi",
+      "observations": [
+        {
+          "source_ref": "SRC-013",
+          "name": "Ndanai/Abosi"
+        },
+        {
+          "source_ref": "SRC-019",
+          "name": "Ndani/Abosi"
+        }
+      ],
+      "decision": "UNRESOLVED"
+    },
+    {
+      "entity_candidate": "Rongena/Manaret",
+      "observations": [
+        {
+          "source_ref": "SRC-013",
+          "name": "Rongena/Manaret"
+        },
+        {
+          "source_ref": "SRC-019",
+          "name": "Manaret/Rongena"
+        }
+      ],
+      "decision": "UNRESOLVED"
+    },
+    {
+      "entity_candidate": "Chesoen",
+      "observations": [
+        {
+          "source_ref": "SRC-013",
+          "name": "Chesoen"
+        },
+        {
+          "source_ref": "SRC-020",
+          "name": "Cheson"
+        }
+      ],
+      "decision": "UNRESOLVED"
+    }
+  ]
 }
