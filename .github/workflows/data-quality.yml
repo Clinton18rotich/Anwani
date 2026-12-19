@@ -19,5 +19,7 @@ jobs:
         run: python scripts/validate_county_data.py
       - name: Validate Kenya village source inventory
         run: python scripts/validate_village_inventory.py
+      - name: Validate Bomet sub-ward source snapshots
+        run: python scripts/validate_bomet_subward_staging.py
       - name: Run data-quality tests
         run: python -m unittest discover -s tests
