@@ -61,6 +61,11 @@ class BometSubwardSourceAssessmentTests(unittest.TestCase):
         self.assertIn("SRC-028", self.data["source_refs"])
         self.assertIn("SRC-029", self.data["source_refs"])
 
+    def test_2026_schedule_is_a_separate_later_operational_snapshot(self):
+        finding = next(item for item in self.data["findings"] if item["id"] == "BOM-SW-F010")
+        self.assertEqual(finding["status"], "182_ROWS_TRANSCRIBED_PARENT_GAPS_PRESERVED_NOT_LEGAL_BOUNDARY_PROOF")
+        self.assertIn("SRC-029", self.data["source_refs"])
+
     def test_no_legal_or_geographic_status_is_invented(self):
         policy = self.candidates["policy"]
         self.assertTrue(policy["no_village_equivalence_inferred"])
