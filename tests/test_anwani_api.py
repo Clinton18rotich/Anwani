@@ -109,6 +109,49 @@ class AnwaniCountyApiTests(unittest.TestCase):
         self.assertEqual(status, "405 Method Not Allowed")
         self.assertEqual(headers["Allow"], "GET")
 
+    def test_signed_cursor_rejects_tampering(self):
+        status, _, first = self.request(
+            "/v1/counties?limit=1", authorization=f"Bearer {TOKEN}"
+        )
+        self.assertEqual(status, "200 OK")
+        cursor = first["data"]["next_cursor"]
+        replacement = "A" if cursor[-1] != "A" else "B"
+        tampered = cursor[:-1] + replacement
+        status, _, body = self.request(
+            f"/v1/counties?limit=1&cursor={tampered}",
+            authorization=f"Bearer {TOKEN}",
+        )
+        self.assertEqual(status, "400 Bad Request")
+        self.assertEqual(body["error"]["code"], "INVALID_REQUEST")
+
+    def test_authenticated_requests_are_rate_limited_and_window_resets(self):
+        current = [0.0]
+        self.app = create_app(
+            token_hash=TOKEN_HASH,
+            requests_per_minute=2,
+            rate_window_seconds=10,
+            clock=lambda: current[0],
+        )
+        for _ in range(2):
+            status, _, _ = self.request("/v1/counties", authorization=f"Bearer {TOKEN}")
+            self.assertEqual(status, "200 OK")
+        status, headers, body = self.request(
+            "/v1/counties", authorization=f"Bearer {TOKEN}"
+        )
+        self.assertEqual(status, "429 Too Many Requests")
+        self.assertEqual(body["error"]["code"], "RATE_LIMITED")
+        self.assertEqual(headers["Retry-After"], "10")
+        current[0] = 10.0
+        status, _, _ = self.request("/v1/counties", authorization=f"Bearer {TOKEN}")
+        self.assertEqual(status, "200 OK")
+
+    def test_request_id_is_returned_in_response_header(self):
+        status, headers, body = self.request(
+            "/v1/counties", authorization=f"Bearer {TOKEN}"
+        )
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(headers["X-Request-ID"], body["meta"]["request_id"])
+
 
 if __name__ == "__main__":
     unittest.main()
