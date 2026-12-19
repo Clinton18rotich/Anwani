@@ -15,9 +15,11 @@ def _date(value, label):
 
 def validate(doc, sources_doc):
     policy=doc.get("policy",{})
-    required={"historical_events_loaded":0,"no_name_only_identity_matching":True,"no_unproven_successor_links":True,"preserve_valid_time_and_recorded_time":True,"source_evidence_required":True,"authoritative_confirmation_required_for_official_claims":True}
+    required={"no_name_only_identity_matching":True,"no_unproven_successor_links":True,"preserve_valid_time_and_recorded_time":True,"source_evidence_required":True,"authoritative_confirmation_required_for_official_claims":True}
     for k,v in required.items():
         if policy.get(k)!=v: raise HistoricalEventError(f"policy.{k} must be {v!r}")
+    if not isinstance(policy.get("historical_events_loaded"),int) or policy["historical_events_loaded"]<0:
+        raise HistoricalEventError("policy.historical_events_loaded must be a non-negative integer")
     if not isinstance(doc.get("events"),list): raise HistoricalEventError("events must be a list")
     known={x.get("source_id") for x in sources_doc.get("sources",[]) if isinstance(x,dict)}
     seen=set()
