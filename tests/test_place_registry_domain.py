@@ -1,0 +1,120 @@
+import unittest
+from datetime import datetime, timezone
+
+from scripts.place_registry import (
+    PlaceRegistry, PlaceRegistryError, Principal, validate_place_candidate,
+)
+
+
+class MemoryRepository:
+    def __init__(self):
+        self.records = {}
+
+    def create_place(self, place):
+        if place["place_id"] in self.records:
+            raise RuntimeError("duplicate")
+        self.records[place["place_id"]] = place
+
+    def get_place(self, place_id):
+        record = self.records.get(place_id)
+        if record is None:
+            return None
+        version = record["version_record"]
+        return {
+            "place_id": place_id,
+            "place_class": version["place_class"],
+            "privacy_class": version["privacy_class"],
+            "verification_status": version["verification_status"],
+            "names": record["names"],
+        }
+
+    def append_place_version(self, place_id, version):
+        raise NotImplementedError
+
+    def append_name(self, place_id, version, name):
+        raise NotImplementedError
+
+    def append_relationship(self, place_id, version, relationship):
+        raise NotImplementedError
+
+
+def candidate(**overrides):
+    value = {
+        "place_class": "rural.homestead",
+        "names": [{
+            "value": "Waigeri",
+            "language": "en",
+            "name_type": "local",
+            "valid_from": "2020-01-01",
+        }],
+        "privacy_class": "private_residential",
+    }
+    value.update(overrides)
+    return value
+
+
+class PlaceRegistryDomainTests(unittest.TestCase):
+    def setUp(self):
+        self.repo = MemoryRepository()
+        self.service = PlaceRegistry(
+            self.repo,
+            clock=lambda: datetime(2026, 12, 19, tzinfo=timezone.utc),
+        )
+        self.writer = Principal("client:test", frozenset({"places:create", "places:read"}))
+
+    def test_create_candidate_issues_opaque_id_and_starts_unverified(self):
+        result = self.service.create_candidate(self.writer, candidate())
+        self.assertRegex(result["place_id"], r"^ANW-[A-F0-9]{32}$")
+        self.assertEqual(result["record_version"], 1)
+        self.assertEqual(result["verification_status"], "UNASSESSED")
+        self.assertEqual(result["lifecycle_status"], "candidate")
+
+    def test_create_requires_scope(self):
+        with self.assertRaises(PlaceRegistryError) as error:
+            self.service.create_candidate(Principal("client:no", frozenset()), candidate())
+        self.assertEqual(error.exception.code, "PERMISSION_DENIED")
+
+    def test_private_place_read_requires_separate_scope(self):
+        result = self.service.create_candidate(self.writer, candidate())
+        with self.assertRaises(PlaceRegistryError) as error:
+            self.service.get_place(self.writer, result["place_id"])
+        self.assertEqual(error.exception.code, "PRIVATE_PLACE_ACCESS_DENIED")
+
+    def test_private_place_can_be_read_with_explicit_scope(self):
+        result = self.service.create_candidate(self.writer, candidate())
+        principal = Principal("client:authorised", frozenset({"places:read", "places:private:read"}))
+        self.assertEqual(self.service.get_place(principal, result["place_id"])["place_id"], result["place_id"])
+
+    def test_invalid_place_class_rejected(self):
+        with self.assertRaises(PlaceRegistryError) as error:
+            validate_place_candidate(candidate(place_class="Rural Homestead"))
+        self.assertEqual(error.exception.code, "INVALID_PLACE_CLASS")
+
+    def test_missing_name_rejected(self):
+        with self.assertRaises(PlaceRegistryError) as error:
+            validate_place_candidate(candidate(names=[]))
+        self.assertEqual(error.exception.code, "PLACE_NAME_REQUIRED")
+
+    def test_invalid_name_language_rejected(self):
+        bad = candidate(names=[{"value":"x","language":"EN_us","name_type":"local","valid_from":"2020-01-01"}])
+        with self.assertRaises(PlaceRegistryError) as error:
+            validate_place_candidate(bad)
+        self.assertEqual(error.exception.code, "INVALID_NAME_LANGUAGE")
+
+    def test_validity_interval_rejected_when_reversed(self):
+        with self.assertRaises(PlaceRegistryError) as error:
+            validate_place_candidate(candidate(valid_from="2025-01-01", valid_to="2024-01-01"))
+        self.assertEqual(error.exception.code, "INVALID_VALIDITY_INTERVAL")
+
+    def test_authority_confirmation_requires_source_evidence(self):
+        with self.assertRaises(PlaceRegistryError) as error:
+            validate_place_candidate(candidate(verification_status="AUTHORITY_CONFIRMED"))
+        self.assertEqual(error.exception.code, "VERIFICATION_EVIDENCE_REQUIRED")
+
+    def test_candidate_source_refs_are_deduplicated(self):
+        value = validate_place_candidate(candidate(sources=["SRC-001", "SRC-001"]))
+        self.assertEqual(value["sources"], ["SRC-001"])
+
+
+if __name__ == "__main__":
+    unittest.main()
