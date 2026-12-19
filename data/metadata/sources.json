@@ -383,10 +383,10 @@
       "publication_date": "2014-07-21",
       "url": "https://erepository.bometassembly.go.ke/handle/123456789/2612",
       "source_type": "primary_county_legislation_repository_record",
-      "verification_status": "repository_record_verified_full_act_text_not_yet_extracted",
+      "verification_status": "act_assent_and_commencement_confirmed_full_primary_text_still_to_extract",
       "licensing": "repository_item_specific_license_requires_review",
       "commercial_use": "not_assessed",
-      "notes": "County Assembly repository confirms the Act's title and year. The repository item lists a 4.96 MB PDF, but the full operative sections and schedules have not yet been extracted in this review. Do not infer village-unit names or boundaries from the repository metadata."
+      "notes": "The 2019 County Assembly committee report states the Act was assented to and commenced on 21 July 2014. It describes the Act as establishing county zones, areas and villages, with community administrators, area administrators and village elders. Bomet County's current official administrative-units page independently states that the Act established sub-county, ward, community and village administration and explicitly distinguishes national-government locations/sub-locations. The full 4.96 MB primary PDF and its schedules still require extraction before asserting detailed boundaries or unit counts."
     },
     {
       "source_id": "SRC-024",
