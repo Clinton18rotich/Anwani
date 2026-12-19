@@ -96,7 +96,8 @@ businesses and platforms.
 
 - [x] Define the initial versioned HTTP API contract and public response/error envelopes (`docs/api/http-api-contract-v1.md`).
 - [ ] Implement and validate service-level objectives.
-- [ ] Implement geographical and administrative-unit lookup endpoints.
+- [x] Implement authenticated, versioned county reference lookup endpoints with provenance and bounded pagination (`scripts/anwani_api.py`).
+- [ ] Expand geographical and administrative-unit lookup endpoints after source verification.
 - [ ] Implement geocoding: resolve a structured or free-text address/place description into a location, with confidence and provenance.
 - [ ] Implement reverse geocoding: resolve coordinates into candidate place and administrative descriptions, without overstating precision.
 - [ ] Implement place search, suggestions and autocomplete.
