@@ -89,9 +89,23 @@ class AdministrativeHierarchyExplorer:
             if child not in visible:
                 continue
             parent = (source_ref, check["parent_source_record_ref"])
-            if check["status"] == "resolved_source_parent" and parent in visible:
-                parent_map.setdefault(child, []).append(parent)
-            elif check["status"] != "resolved_source_parent":
+            if check["status"] == "resolved_source_parent":
+                parent_record = self._records.get(parent)
+                if parent_record is None:
+                    status = "unresolved_missing_parent"
+                elif parent_record.get("source_namespace") != namespace:
+                    status = "unresolved_cross_namespace_parent"
+                elif parent not in visible:
+                    status = "parent_outside_time_window"
+                else:
+                    parent_map.setdefault(child, []).append(parent)
+                    continue
+                unresolved.append({
+                    "child": {"source_ref": child[0], "source_record_ref": child[1]},
+                    "parent_source_record_ref": check["parent_source_record_ref"],
+                    "status": status,
+                })
+            else:
                 unresolved.append({
                     "child": {"source_ref": child[0], "source_record_ref": child[1]},
                     "parent_source_record_ref": check["parent_source_record_ref"],
