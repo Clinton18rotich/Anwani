@@ -5,6 +5,7 @@ from scripts.gazette_village_ingest import (
     GazetteIngestError,
     ingest_rows,
     load_json,
+    to_gazetteer_observations,
     ROOT,
 )
 
@@ -93,6 +94,44 @@ class GazetteVillageIngestTests(unittest.TestCase):
         )
         result = ingest_rows([row], self.counties, self.sources)
         self.assertEqual(result["candidates"][0]["record_classification"], "census_village_reference")
+
+    def test_converts_to_gazetteer_observations_without_assigning_identity(self):
+        staging = ingest_rows([self.row()], self.counties, self.sources)
+        result = to_gazetteer_observations(
+            staging, "2026-12-19T10:00:00Z",
+            "public_source_reviewed", "reference_only"
+        )
+        record = result["records"][0]
+        self.assertEqual(record["source_namespace"], "national_government_register")
+        self.assertEqual(record["record_classification"], "national_admin_village")
+        self.assertEqual(record["source_name"], "Example Village")
+        self.assertEqual(record["source_status"], "transcribed_candidate")
+        self.assertIsNone(record["anwani_place_id"])
+        self.assertEqual(result["relationships"], [])
+        self.assertFalse(result["policy"]["national_coverage_claimed"])
+
+    def test_census_extract_keeps_census_namespace(self):
+        row = self.row(
+            source_id="SRC-009",
+            record_classification="census_village_reference",
+            source_record_ref="KNBS-MAP-REF-0001",
+        )
+        staging = ingest_rows([row], self.counties, self.sources)
+        result = to_gazetteer_observations(
+            staging, "2026-12-19T10:00:00Z",
+            "pending_review", "reference_only"
+        )
+        self.assertEqual(result["records"][0]["source_namespace"], "census_cartography")
+        self.assertEqual(result["records"][0]["record_classification"], "census_village_reference")
+
+    def test_conversion_requires_timezone_and_explicit_rights(self):
+        staging = ingest_rows([self.row()], self.counties, self.sources)
+        with self.assertRaisesRegex(GazetteIngestError, "timezone"):
+            to_gazetteer_observations(staging, "2026-12-19T10:00:00",
+                                      "pending_review", "reference_only")
+        with self.assertRaisesRegex(GazetteIngestError, "licence_assessment"):
+            to_gazetteer_observations(staging, "2026-12-19T10:00:00Z",
+                                      "pending_review", "unknown")
 
     def test_stable_candidate_id_uses_source_reference_not_name(self):
         first = self.row(official_name="Name One")
