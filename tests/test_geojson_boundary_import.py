@@ -1,6 +1,6 @@
 import json
 import unittest
-from scripts.geojson_boundary_import import GeoJSONIntakeError, validate_feature_collection
+from scripts.geojson_boundary_import import MAX_BYTES, GeoJSONIntakeError, validate_feature_collection
 
 KNOWN = {"SRC-001", "SRC-002"}
 
@@ -78,6 +78,44 @@ class GeoJSONBoundaryIntakeTests(unittest.TestCase):
     def test_payload_limit_enforced(self):
         with self.assertRaises(GeoJSONIntakeError):
             run(b" " * (50 * 1024 * 1024 + 1))
+
+
+    def test_fourth_coordinate_ordinate_rejected(self):
+        row = feature()
+        row["geometry"]["coordinates"][0][0] = [36.0, -1.0, 10.0, 99.0]
+        with self.assertRaisesRegex(GeoJSONIntakeError, "optional altitude"):
+            run(payload([row]))
+
+    def test_three_dimensional_position_allowed(self):
+        row = feature()
+        row["geometry"]["coordinates"][0] = [
+            [36.0, -1.0, 10.0], [36.1, -1.0, 11.0],
+            [36.1, -1.1, 12.0], [36.0, -1.0, 10.0]
+        ]
+        self.assertEqual(run(payload([row]))["feature_count"], 1)
+
+    def test_consecutive_duplicate_positions_rejected(self):
+        row = feature()
+        row["geometry"]["coordinates"][0] = [
+            [36.0, -1.0], [36.1, -1.0], [36.1, -1.0],
+            [36.1, -1.1], [36.0, -1.0]
+        ]
+        with self.assertRaisesRegex(GeoJSONIntakeError, "consecutive duplicate"):
+            run(payload([row]))
+
+    def test_zero_area_ring_rejected(self):
+        row = feature()
+        row["geometry"]["coordinates"][0] = [
+            [36.0, -1.0], [36.1, -1.0], [36.2, -1.0], [36.0, -1.0]
+        ]
+        with self.assertRaisesRegex(GeoJSONIntakeError, "zero planar area"):
+            run(payload([row]))
+
+    def test_max_bytes_configuration_is_bounded(self):
+        for invalid in (0, -1, True, MAX_BYTES + 1, 1.5):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(GeoJSONIntakeError):
+                    run(max_bytes=invalid)
 
 
 if __name__ == "__main__":
