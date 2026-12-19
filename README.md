@@ -97,6 +97,9 @@ geographic context, durable place identities, physical addresses, entrance
 references and, as validated road/path data becomes available, routing and
 navigation services.
 
+The reverse geocoding domain service is implemented in
+`scripts/reverse_geocoding.py`; its API, data and privacy boundaries are
+documented in `docs/architecture/reverse-geocoding-service.md`.
 The source-aware point-in-area resolver is implemented in
 `scripts/point_in_area.py`; its scope and current data/API limitations are
 recorded in `docs/architecture/point-in-area-resolution.md`.
