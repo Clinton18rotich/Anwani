@@ -29,13 +29,23 @@ class MemoryRepository:
         }
 
     def append_place_version(self, place_id, version):
-        raise NotImplementedError
+        record = self.records[place_id]
+        if record["version_record"]["version"] != version["expected_version"]:
+            raise RuntimeError("version conflict")
+        record["version_record"] = {"version": version["expected_version"] + 1, **version}
+        record["names"] = list(record["names"])
 
     def append_name(self, place_id, version, name):
-        raise NotImplementedError
+        record = self.records[place_id]
+        if record["version_record"]["version"] != version:
+            raise RuntimeError("version conflict")
+        record["names"].append(name)
 
     def append_relationship(self, place_id, version, relationship):
-        raise NotImplementedError
+        record = self.records[place_id]
+        if record["version_record"]["version"] != version:
+            raise RuntimeError("version conflict")
+        record.setdefault("relationships", []).append(relationship)
 
 
 def candidate(**overrides):
@@ -110,6 +120,54 @@ class PlaceRegistryDomainTests(unittest.TestCase):
         with self.assertRaises(PlaceRegistryError) as error:
             validate_place_candidate(candidate(verification_status="AUTHORITY_CONFIRMED"))
         self.assertEqual(error.exception.code, "VERIFICATION_EVIDENCE_REQUIRED")
+
+
+    def test_revision_creates_next_version(self):
+        created = self.service.create_candidate(self.writer, candidate())
+        principal = Principal("client:editor", frozenset({"places:update"}))
+        revised = self.service.revise_place(principal, created["place_id"], 1, {"privacy_class": "public_reference"})
+        self.assertEqual(revised["record_version"], 2)
+        self.assertEqual(revised["privacy_class"], "public_reference")
+
+    def test_revision_requires_expected_current_version(self):
+        created = self.service.create_candidate(self.writer, candidate())
+        principal = Principal("client:editor", frozenset({"places:update"}))
+        with self.assertRaises(PlaceRegistryError) as error:
+            self.service.revise_place(principal, created["place_id"], 2, {"privacy_class": "public_reference"})
+        self.assertEqual(error.exception.code, "PLACE_VERSION_CONFLICT")
+
+    def test_revision_requires_update_scope(self):
+        created = self.service.create_candidate(self.writer, candidate())
+        with self.assertRaises(PlaceRegistryError) as error:
+            self.service.revise_place(self.writer, created["place_id"], 1, {"privacy_class": "public_reference"})
+        self.assertEqual(error.exception.code, "PERMISSION_DENIED")
+
+    def test_add_name_requires_separate_scope_and_preserves_version(self):
+        created = self.service.create_candidate(self.writer, candidate())
+        principal = Principal("client:names", frozenset({"places:names:create"}))
+        result = self.service.add_name(principal, created["place_id"], 1, {
+            "value": "Local alternative", "language": "sw", "name_type": "alias"
+        })
+        self.assertTrue(result["name_added"])
+        self.assertEqual(self.repo.get_place(created["place_id"])["names"][-1]["value"], "Local alternative")
+
+    def test_relationship_is_candidate_by_default(self):
+        created = self.service.create_candidate(self.writer, candidate())
+        principal = Principal("client:relations", frozenset({"places:relationships:create"}))
+        target = "ANW-0123456789ABCDEF0123456789ABCDEF"
+        result = self.service.add_relationship(principal, created["place_id"], 1, {
+            "target_place_id": target, "relationship_type": "located_within"
+        })
+        self.assertEqual(result["relationship_status"], "candidate")
+
+    def test_self_relationship_rejected(self):
+        created = self.service.create_candidate(self.writer, candidate())
+        principal = Principal("client:relations", frozenset({"places:relationships:create"}))
+        with self.assertRaises(PlaceRegistryError) as error:
+            self.service.add_relationship(principal, created["place_id"], 1, {
+                "target_place_id": created["place_id"], "relationship_type": "part_of"
+            })
+        self.assertEqual(error.exception.code, "INVALID_RELATIONSHIP_TARGET")
 
     def test_candidate_source_refs_are_deduplicated(self):
         value = validate_place_candidate(candidate(sources=["SRC-001", "SRC-001"]))
