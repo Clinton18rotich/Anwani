@@ -43,5 +43,7 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_boundary_change_detection.py'
       - name: Test boundary group comparison
         run: python -m unittest discover -s tests -p 'test_boundary_group_comparison.py'
+      - name: Test administrative timeline read model
+        run: python -m unittest discover -s tests -p 'test_administrative_timeline.py'
       - name: Run data-quality tests
         run: python -m unittest discover -s tests
