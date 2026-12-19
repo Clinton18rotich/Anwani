@@ -146,6 +146,31 @@ or commercial-use rights.
 Datasets with restrictive or unclear licensing must remain subject
 to publication and commercial-use review.
 
+## Initial county reference API
+
+A first read-only WSGI API is implemented in `scripts/anwani_api.py`.
+It exposes `GET /healthz`, `GET /v1/counties` and
+`GET /v1/counties/{countyId}`, with bearer-client authentication,
+dataset-release metadata, source provenance, bounded pagination and
+machine-readable errors.
+
+Run locally with:
+
+```sh
+ANWANI_API_TOKEN_SHA256="$(printf '%s' "$ANWANI_API_TOKEN" | sha256sum | cut -d' ' -f1)" \
+  python scripts/anwani_api.py
+```
+
+Set `ANWANI_API_TOKEN` to a high-entropy secret in the deployment
+environment; only its SHA-256 digest is configured in the service.
+The built-in WSGI server is for local development only. Production
+deployment requires a hardened WSGI server, TLS termination, secret
+management, rate limiting, monitoring and operational controls.
+
+The initial API deliberately exposes only the constitutional county
+identity register. Provisional county-code mappings and documentary
+IEBC extractions are not promoted as authoritative county identities.
+
 ## Commercial strategy
 
 Anwani is being developed as an independent commercial data
