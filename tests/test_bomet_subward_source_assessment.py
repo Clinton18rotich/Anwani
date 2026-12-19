@@ -1,16 +1,19 @@
 import json
 import unittest
+from collections import Counter
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSESSMENT = ROOT / "data/staging/bomet-subward-source-assessment.json"
+CANDIDATES = ROOT / "data/staging/bomet-subward-candidates-2021.json"
 
 
 class BometSubwardSourceAssessmentTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.data = json.loads(ASSESSMENT.read_text(encoding="utf-8"))
+        cls.candidates = json.loads(CANDIDATES.read_text(encoding="utf-8"))
 
     def test_assessment_is_not_a_verified_master(self):
         self.assertEqual(self.data["status"], "SOURCE_ASSESSMENT_NOT_VERIFIED_MASTER")
@@ -26,14 +29,40 @@ class BometSubwardSourceAssessmentTests(unittest.TestCase):
         self.assertTrue(policy["sub_ward_is_not_automatically_a_village"])
         self.assertTrue(policy["sub_ward_is_not_automatically_a_national_sub_location"])
 
-    def test_october_2021_printed_total_remains_unresolved(self):
-        finding = next(item for item in self.data["findings"] if item["id"] == "BOM-SW-F005")
-        self.assertEqual(finding["status"], "STAGING_SOURCE_REQUIRES_LAYOUT_AND_REGISTER_RECONCILIATION")
-        self.assertTrue(self.data["classification_policy"]["no_stable_ids_assigned_to_unresolved_names"])
+    def test_2014_act_assent_and_structure_are_separately_recorded(self):
+        finding = next(item for item in self.data["findings"] if item["id"] == "BOM-SW-F007")
+        self.assertEqual(finding["status"], "ASSENT_AND_COMMENCEMENT_CONFIRMED_STRUCTURE_PARTIALLY_CORROBORATED")
 
-    def test_no_boundaries_or_coordinates_are_inferred(self):
-        self.assertTrue(self.data["classification_policy"]["no_boundaries_or_coordinates_inferred"])
-        self.assertTrue(self.data["classification_policy"]["no_records_promoted_to_verified_master"])
+    def test_80_candidates_match_printed_source_total(self):
+        self.assertEqual(self.candidates["source_printed_total"], 80)
+        self.assertEqual(self.candidates["transcribed_candidate_count"], 80)
+        self.assertEqual(len(self.candidates["candidates"]), 80)
+        self.assertEqual(len({x["source_record_id"] for x in self.candidates["candidates"]}), 80)
+
+    def test_candidate_source_pages_match_two_page_table(self):
+        counts = Counter(x["source_page"] for x in self.candidates["candidates"])
+        self.assertEqual(counts, {10: 44, 11: 36})
+
+    def test_page_break_continuation_is_preserved_as_kapletundo(self):
+        rows = self.candidates["candidates"]
+        names = [x for x in rows if x["raw_official_name"] in {"KAMUNG’EI", "KAMBIRA", "SIROIN"}]
+        self.assertEqual(len(names), 3)
+        self.assertTrue(all(x["raw_parent_ward_label"] == "KAPLETUNDO" for x in names))
+        self.assertTrue(all(x["source_page"] == 11 for x in names))
+
+    def test_raw_koinon_spelling_is_not_silently_corrected(self):
+        rows = [x for x in self.candidates["candidates"] if x["raw_sub_county_label"] == "KOINON"]
+        self.assertEqual(len(rows), 22)
+        self.assertTrue(all(x["canonical_sub_county_id"] is None for x in rows))
+
+    def test_no_legal_or_geographic_status_is_invented(self):
+        policy = self.candidates["policy"]
+        self.assertTrue(policy["no_village_equivalence_inferred"])
+        self.assertTrue(policy["no_national_sublocation_equivalence_inferred"])
+        self.assertTrue(policy["no_boundaries_or_coordinates_invented"])
+        self.assertTrue(policy["no_permanent_anwani_ids_assigned"])
+        self.assertTrue(all(x["permanent_anwani_id"] is None for x in self.candidates["candidates"]))
+        self.assertTrue(all(x["geometry_status"] == "NO_BOUNDARY_DATA" for x in self.candidates["candidates"]))
 
 
 if __name__ == "__main__":
