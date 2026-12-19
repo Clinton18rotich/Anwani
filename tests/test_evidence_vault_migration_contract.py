@@ -24,6 +24,9 @@ class EvidenceVaultMigrationContractTests(unittest.TestCase):
         self.assertIn("CREATE TABLE kg_place.evidence_events",SQL)
         self.assertIn("trg_evidence_events_no_update_delete",SQL)
         self.assertIn("trg_evidence_events_no_truncate",SQL)
+    def test_event_order_uses_latest_prior_event_timestamp(self):
+        self.assertIn("SELECT max(e.recorded_at)",SQL)
+        self.assertIn("GREATEST(",SQL)
     def test_evidence_lifecycle_has_explicit_allowed_transitions(self):
         self.assertIn("previous_state = 'quarantined' AND NEW.resulting_status IN ('reviewed','rejected')",SQL)
         self.assertIn("Invalid evidence status transition",SQL)
