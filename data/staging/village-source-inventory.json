@@ -136,6 +136,41 @@
       "target": "FY 2023/2024 ADP per-sub-county location, sub-location and village aggregate counts",
       "status": "source_table_extracted_as_unresolved_aggregate_reference_different_attribution",
       "access_permission": "reference_only_no_village_identity_or_boundary_dataset"
+    },
+    {
+      "source_ref": "SRC-023",
+      "custodian": "County Assembly of Bomet",
+      "target": "Principal 2014 county coordination legislation and any schedules establishing county administrative/village units",
+      "status": "repository_record_found_full_text_and_schedules_not_yet_extracted",
+      "access_permission": "repository_item_license_review_required"
+    },
+    {
+      "source_ref": "SRC-024",
+      "custodian": "County Assembly of Bomet",
+      "target": "2019 proposed amendment Bill for county coordination and sub-ward administration",
+      "status": "bill_listing_found_enactment_status_not_established",
+      "access_permission": "reference_only_until_item_license_review"
+    },
+    {
+      "source_ref": "SRC-025",
+      "custodian": "County Assembly of Bomet",
+      "target": "Committee report and recommendations on the 2019 amendment Bill",
+      "status": "report_reviewed_recommendations_captured_no_enactment_claim",
+      "access_permission": "reference_only"
+    },
+    {
+      "source_ref": "SRC-026",
+      "custodian": "Bomet County Public Service Board",
+      "target": "October 2021 appendix of county sub-ward names grouped under sub-county/ward headings",
+      "status": "source_list_found_count_and_parent_mapping_need_reconciliation",
+      "access_permission": "reference_only_no_boundary_or_village_identity_claim"
+    },
+    {
+      "source_ref": "SRC-027",
+      "custodian": "Bomet County Public Service Board",
+      "target": "September 2021 sub-ward administrator recruitment areas with national sub-location references",
+      "status": "14_recruitment_area_rows_reviewed_relationship_not_legal_boundary_proof",
+      "access_permission": "reference_only"
     }
   ],
   "county_workstreams": [
