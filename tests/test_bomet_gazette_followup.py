@@ -46,6 +46,17 @@ class BometGazetteFollowupTests(unittest.TestCase):
         self.assertIn("exact household GPS points", self.doc)
         self.assertIn("does not authorise release of household points", self.doc)
 
+    def test_knbs_request_route_and_service_charter_are_registered(self):
+        for source_id in ("SRC-047", "SRC-048", "SRC-049"):
+            self.assertIn(source_id, self.by_id)
+
+    def test_acquisition_pack_starts_with_free_discovery_request(self):
+        pack = (ROOT / "docs/operations/kenya-village-registry-data-acquisition-pack.md").read_text(encoding="utf-8")
+        self.assertIn("10-working-day service standard", pack)
+        self.assertIn("written request to the Director General", pack)
+        self.assertIn("No request has been sent", pack)
+        self.assertIn("Only after receiving the written response", pack)
+
 
 if __name__ == "__main__":
     unittest.main()
