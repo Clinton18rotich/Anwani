@@ -24,7 +24,7 @@
   "properties": {
     "evidence_id": {
       "type": "string",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$"
+      "pattern": "^AEV-[A-Za-z0-9][A-Za-z0-9._-]{0,195}$"
     },
     "evidence_type": {
       "enum": [
@@ -91,12 +91,7 @@
     "status": {
       "enum": [
         "submitted",
-        "quarantined",
-        "reviewed",
-        "accepted",
-        "disputed",
-        "rejected",
-        "superseded"
+        "quarantined"
       ]
     },
     "captured_at": {
