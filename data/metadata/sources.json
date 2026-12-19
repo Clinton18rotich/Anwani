@@ -160,7 +160,7 @@
         "national_admin_units",
         "county_devolved_units"
       ],
-      "publication_date": "2025-11-01",
+      "publication_date": "2025-11",
       "url": "https://ifmis.go.ke/sites/default/files/2026-02/SCOA%20Reviewed%20Dec%204%20%202025.pdf",
       "source_type": "official_government_classification_reference",
       "verification_status": "document_content_verified",
@@ -254,7 +254,7 @@
         "electoral_ward",
         "village"
       ],
-      "publication_date": "2026-03-01",
+      "publication_date": "2026-03",
       "url": "https://www.treasury.go.ke/sites/default/files/Latest%20updates/SCOA%20Mar%202026.pdf",
       "source_type": "official_government_classification_reference",
       "verification_status": "document_content_verified",
@@ -274,7 +274,7 @@
         "sub_location",
         "population_statistics"
       ],
-      "publication_date": "2019-12-01",
+      "publication_date": "2019-12",
       "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/2019-Kenya-population-and-Housing-Census-Volume-2-Distribution-of-Population-by-Administrative-Units.pdf",
       "source_type": "official_census_publication",
       "verification_status": "document_content_verified",
@@ -291,7 +291,7 @@
         "administrative_reference_map",
         "census_cartography"
       ],
-      "publication_date": "2022-01-01",
+      "publication_date": "2022",
       "url": "https://repository.knbs.or.ke/entities/publication/e1b6527c-4984-4942-bd2b-45557744ba28",
       "source_type": "official_census_atlas",
       "verification_status": "document_content_verified",
