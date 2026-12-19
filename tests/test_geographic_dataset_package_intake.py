@@ -42,7 +42,7 @@ class GeographicPackageIntakeTests(unittest.TestCase):
         self.temp.cleanup()
 
     def test_computes_digest_and_stores_private_quarantine_copy(self):
-        manifest = intake_package(self.source, self.storage, metadata())
+        manifest = intake(self.source, self.storage, metadata())
         stored = self.storage / "ANW-REL-TEST-0001.package"
         self.assertEqual(manifest["sha256"], hashlib.sha256(self.payload).hexdigest())
         self.assertEqual(manifest["byte_size"], len(self.payload))
@@ -80,7 +80,7 @@ class GeographicPackageIntakeTests(unittest.TestCase):
         with self.assertRaisesRegex(PackageIntakeError, "media_type"):
             intake_package(self.source, self.storage, metadata(media_type="text/plain"))
 
-    def test_rejects_caller_supplied_computed_fields(self):
+    def test_rejects_unregistered_source(self):\n        with self.assertRaisesRegex(Exception, "source_ref"):\n            intake(self.source, self.storage, metadata(), known_sources=set())\n\n    def test_rejects_caller_supplied_computed_fields(self):
         with self.assertRaisesRegex(PackageIntakeError, "computed fields"):
             intake_package(self.source, self.storage, metadata(sha256="0" * 64))
 
