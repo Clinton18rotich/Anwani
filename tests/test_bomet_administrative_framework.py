@@ -30,6 +30,12 @@ class BometAdministrativeFrameworkTests(unittest.TestCase):
         self.assertTrue(self.data["policy"]["groups_are_not_asserted_to_be_national_government_sub_counties"])
         self.assertTrue(self.data["policy"]["requires_cross_check_against_current_iebc_gazette_and_county_legislation"])
 
+    def test_ward_name_variants_are_preserved_without_auto_aliasing(self):
+        variants = self.data["ward_name_variants"]
+        self.assertGreaterEqual(len(variants), 5)
+        self.assertTrue(all(item["decision"] == "UNRESOLVED" for item in variants))
+        self.assertTrue(self.data["policy"]["ward_name_variants_preserved_without_automatic_aliasing"])
+
     def test_source_count_discrepancies_remain_open(self):
         self.assertEqual(self.data["source_observations"]["county_government_webpage"]["reported_villages"], 1977)
         self.assertEqual(self.data["source_observations"]["county_cidp_assembly_copy"]["reported_villages"], 2027)
