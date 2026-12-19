@@ -228,6 +228,88 @@ def read_csv(path: Path) -> list[dict]:
         raise GazetteIngestError(f"Cannot read {path}: {error}") from error
 
 
+
+SOURCE_NAMESPACE_BY_CLASSIFICATION = {
+    "national_admin_village": "national_government_register",
+    "county_village_unit": "county_government_register",
+    "locally_recognised_settlement": "local_community_record",
+    "census_village_reference": "census_cartography",
+}
+
+
+def to_gazetteer_observations(staging, captured_at, privacy_assessment,
+                               licence_assessment):
+    """Map reviewed extract rows into source-observation records only.
+
+    This deliberately does not create crosswalk relationships or Anwani IDs.
+    Rights and privacy are explicit caller decisions, never inferred here.
+    """
+    if not isinstance(staging, dict) or staging.get("status") != "STAGING_ONLY":
+        raise GazetteIngestError("input must be a STAGING_ONLY Gazette extract")
+    if not isinstance(captured_at, str) or not captured_at.strip():
+        raise GazetteIngestError("captured_at is required")
+    try:
+        from datetime import datetime
+        parsed = datetime.fromisoformat(captured_at.replace("Z", "+00:00"))
+    except ValueError as error:
+        raise GazetteIngestError("captured_at must be ISO date-time") from error
+    if parsed.tzinfo is None:
+        raise GazetteIngestError("captured_at must include a timezone")
+    if privacy_assessment not in {
+        "public_source_reviewed", "restricted_source",
+        "personal_data_excluded", "pending_review"
+    }:
+        raise GazetteIngestError("invalid privacy_assessment")
+    if licence_assessment not in {
+        "redistribution_permitted", "permission_required",
+        "reference_only", "restricted", "pending_review"
+    }:
+        raise GazetteIngestError("invalid licence_assessment")
+
+    observations = []
+    for candidate in staging.get("candidates", []):
+        classification = candidate["record_classification"]
+        source_ref = candidate["source_refs"][0]
+        parents = [value for value in candidate["parent_refs"].values() if value]
+        observations.append({
+            "source_record_ref": candidate["source_record_ref"],
+            "source_ref": source_ref,
+            "source_namespace": SOURCE_NAMESPACE_BY_CLASSIFICATION[classification],
+            "record_classification": classification,
+            "source_name": candidate["official_name"],
+            "source_status": "transcribed_candidate",
+            "source_parent_refs": parents,
+            "effective_from": candidate.get("effective_from"),
+            "effective_to": None,
+            "captured_at": captured_at,
+            "evidence_location": candidate["source_page"],
+            "geometry_ref": candidate.get("geometry_ref"),
+            "geometry_source_ref": source_ref if candidate.get("geometry_ref") else None,
+            "privacy_assessment": privacy_assessment,
+            "licence_assessment": licence_assessment,
+            "anwani_place_id": None,
+            "notes": candidate.get("source_notes") or "",
+        })
+    return {
+        "registry": "Anwani National Historical Gazetteer — source observations",
+        "version": "0.1.0",
+        "status": "STAGING_ONLY",
+        "policy": {
+            "place_records_loaded": len(observations),
+            "national_coverage_claimed": False,
+            "permanent_anwani_ids_assigned": 0,
+            "no_name_only_identity_matching": True,
+            "source_names_preserved_verbatim": True,
+            "administrative_namespaces_separate": True,
+            "no_geometry_inferred": True,
+            "no_household_level_census_data": True,
+            "no_unlicensed_source_republication": True,
+        },
+        "records": observations,
+        "relationships": [],
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", required=True, type=Path, help="Human-reviewed source extract CSV")
