@@ -1,4 +1,5 @@
 -- SUPERSEDED DRAFT — DO NOT EXECUTE.
+-- This file is a DRAFT.
 -- The canonical identity decision is kg_place.place_records. Address capabilities
 -- will be keyed by place_id; this migration's independent address_records identity
 -- is retired and must be removed/reworked as part of the consolidated migration set.
