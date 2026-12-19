@@ -565,6 +565,23 @@
       "licensing": "third_party_terms_require_review",
       "commercial_use": "not_assessed",
       "notes": "Secondary commentary claims Act No. 8 of 2014 and publication in the Bomet County Gazette Supplement on 28 July 2014, and summarises zones, areas and villages. Treat these as research leads only until corroborated against the official Gazette and complete primary Act. Do not use the commentary to assert village names, counts or boundaries."
+    },
+    {
+      "source_id": "SRC-035",
+      "authority": "County Assembly of Bomet",
+      "document": "Official Hansard Report — 8 May 2014",
+      "classification": [
+        "county_legislative_debate",
+        "principal_act_legislative_history",
+        "administrative_geography_legislative_history"
+      ],
+      "publication_date": "2014-05-08",
+      "url": "https://www.bometassembly.go.ke/media/k2/attachments/Official_Hansard_Report_8th_May_2014.pdf",
+      "source_type": "primary_legislative_hansard",
+      "verification_status": "official_hansard_searchable_text_observed_relevant_debate_page_3",
+      "licensing": "official_site_reuse_terms_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "Page 3 records a motion to rescind the Assembly's prior resolution adopting the Committee of the Whole report on the 2014 Bill and recommit it for further amendments. A member said proposed clause 13(4) deleted locations and sub-locations and created village administration, but the committee report had omitted that amendment. The motion was agreed to. This demonstrates the Bill was still undergoing material amendment on 8 May 2014; it is legislative history, not by itself the final enacted text. Compare the final Act and Gazette."
     }
   ]
 }
