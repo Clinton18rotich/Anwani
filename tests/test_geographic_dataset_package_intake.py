@@ -53,7 +53,7 @@ class GeographicPackageIntakeTests(unittest.TestCase):
         self.assertEqual(manifest["byte_size"], len(self.payload))
         self.assertEqual(manifest["release_state"], "quarantined")
         self.assertEqual(manifest["storage_ref"], "private://ANW-REL-TEST-0001.package")
-        self.assertEqual(stored.read_bytes(), self.payload)
+        self.assertEqual(stored.read_bytes(), self.payload)\n        saved_manifest = self.storage / "ANW-REL-TEST-0001.manifest.json"\n        self.assertTrue(saved_manifest.is_file())\n        self.assertEqual(os.stat(saved_manifest).st_mode & 0o777, 0o600)
         self.assertEqual(os.stat(self.storage).st_mode & 0o777, 0o700)
         self.assertEqual(os.stat(stored).st_mode & 0o777, 0o600)
 
