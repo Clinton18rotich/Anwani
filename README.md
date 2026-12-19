@@ -153,9 +153,13 @@ It exposes `GET /healthz`, `GET /v1/counties` and
 `GET /v1/counties/{countyId}`, with bearer authentication, dataset-release
 metadata, source provenance, HMAC-signed pagination cursors, bounded
 pagination, request IDs, a process-local request limit (default 120 per
-minute) and machine-readable errors. The current development service uses
-one configured bearer credential; a per-client credential registry, scopes,
-rotation and revocation are still required for production.
+minute) and machine-readable errors. The service supports separate configured platform credentials through
+`ANWANI_API_CLIENTS_JSON`, with client IDs, SHA-256 token digests, active
+status and explicit geography scopes. Set `active` to `false` to disable a
+client on the next service restart. The older single-token setting remains
+available for local development. Credential issuance, rotation and revocation
+workflows are not yet exposed; production must manage this configuration
+through a protected secret/configuration service.
 
 Run locally with:
 
