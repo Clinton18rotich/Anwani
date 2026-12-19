@@ -158,9 +158,12 @@ Planned models include:
 - Enterprise data services.
 - Custom geographical data integration.
 
-FarmDirect is the first planned internal integration customer.
-Anwani will remain independent and may serve other developers,
-platforms and institutions.
+FarmDirect and FarmDirect Logistics are planned internal integration customers.
+Logistics will consume approved geographic references and supported location
+services through versioned APIs. Logistics retains responsibility for
+transport routes, shipment execution, live tracking and delivery evidence.
+Anwani remains independent and may serve other developers, platforms and
+institutions.
 
 ## Public repository and data policy
 
