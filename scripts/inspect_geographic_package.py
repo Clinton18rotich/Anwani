@@ -1,0 +1,96 @@
+"""Content-aware inspection for GeoJSON geographic packages.
+
+Only structural and coordinate checks are performed. This is not a topology,
+authority, completeness, privacy, or licence approval.
+"""
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+
+from scripts.validate_geographic_dataset_releases import ReleaseManifestError
+
+GEOMETRIES = {
+    "Point", "MultiPoint", "LineString", "MultiLineString",
+    "Polygon", "MultiPolygon", "GeometryCollection",
+}
+PERSONAL_PROPERTY_TERMS = {
+    "name", "full_name", "national_id", "id_number", "phone", "mobile",
+    "email", "household", "resident", "owner_name", "personal_number",
+}
+
+
+class GeoJSONInspectionError(ValueError):
+    pass
+
+
+def _position(value):
+    if not isinstance(value, list) or len(value) < 2:
+        raise GeoJSONInspectionError("coordinate position must contain longitude and latitude")
+    lon, lat = value[0], value[1]
+    if (isinstance(lon, bool) or isinstance(lat, bool)
+            or not isinstance(lon, (int, float)) or not isinstance(lat, (int, float))
+            or not math.isfinite(lon) or not math.isfinite(lat)):
+        raise GeoJSONInspectionError("coordinates must be finite numeric WGS84 values")
+    if not -180 <= lon <= 180 or not -90 <= lat <= 90:
+        raise GeoJSONInspectionError("coordinates fall outside WGS84 longitude/latitude ranges")
+
+
+def _coordinates(value):
+    if not isinstance(value, list) or not value:
+        raise GeoJSONInspectionError("geometry coordinates must be non-empty arrays")
+    if len(value) >= 2 and all(
+        isinstance(v, (int, float)) and not isinstance(v, bool) for v in value[:2]
+    ):
+        _position(value)
+        return
+    for child in value:
+        _coordinates(child)
+
+
+def _geometry(value):
+    if value is None:
+        raise GeoJSONInspectionError("features must have a geometry")
+    if not isinstance(value, dict) or value.get("type") not in GEOMETRIES:
+        raise GeoJSONInspectionError("unsupported or malformed GeoJSON geometry")
+    kind = value["type"]
+    if kind == "GeometryCollection":
+        geometries = value.get("geometries")
+        if not isinstance(geometries, list) or not geometries:
+            raise GeoJSONInspectionError("GeometryCollection must contain geometries")
+        for geometry in geometries:
+            _geometry(geometry)
+    else:
+        _coordinates(value.get("coordinates"))
+
+
+def inspect_geojson(path: Path):
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise GeoJSONInspectionError("package is not valid UTF-8 GeoJSON") from exc
+    if not isinstance(document, dict) or document.get("type") != "FeatureCollection":
+        raise GeoJSONInspectionError("GeoJSON package must be a FeatureCollection")
+    if "crs" in document:
+        raise GeoJSONInspectionError("legacy/custom GeoJSON CRS is not accepted; use RFC 7946 WGS84")
+    features = document.get("features")
+    if not isinstance(features, list) or not features:
+        raise GeoJSONInspectionError("FeatureCollection must contain at least one feature")
+    personal_keys = set()
+    for index, feature in enumerate(features):
+        if not isinstance(feature, dict) or feature.get("type") != "Feature":
+            raise GeoJSONInspectionError(f"feature {index} is not a GeoJSON Feature")
+        _geometry(feature.get("geometry"))
+        properties = feature.get("properties")
+        if properties is not None and not isinstance(properties, dict):
+            raise GeoJSONInspectionError(f"feature {index} properties must be an object or null")
+        for key in (properties or {}):
+            normalised = str(key).strip().lower().replace("-", "_").replace(" ", "_")
+            if normalised in PERSONAL_PROPERTY_TERMS:
+                personal_keys.add(normalised)
+    if personal_keys:
+        raise GeoJSONInspectionError(
+            "potential personal-data properties detected: " + ", ".join(sorted(personal_keys))
+        )
+    return {"feature_count": len(features), "detected_data_classes": []}
