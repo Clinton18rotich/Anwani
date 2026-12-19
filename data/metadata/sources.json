@@ -765,6 +765,55 @@
       "licensing": "publication_reuse_terms_require_review",
       "commercial_use": "not_assessed",
       "notes": "States 2019 cartographic GPS coordinates for homesteads, households and other points of interest were collected with stated accuracy +/-5 metres; EA maps were developed over aerial photographs and satellite imagery not more than six months old at field mapping. Accuracy statement is about mapped points in the census exercise, not a guarantee for every point or village boundary and not permission to release household locations."
+    },
+    {
+      "source_id": "SRC-047",
+      "authority": "Kenya National Bureau of Statistics",
+      "document": "Citizens' Service Delivery Charter",
+      "classification": [
+        "data_access_procedure",
+        "cartographic_products_access",
+        "service_standard"
+      ],
+      "publication_date": "2024-03",
+      "url": "https://www.knbs.or.ke/wp-content/uploads/2024/03/Kenya-National-Bureau-of-Statistics-SERVICE-DELIVERY-CHARTER-ENGLISH-ONLINE.pdf",
+      "source_type": "official_service_charter",
+      "verification_status": "document_content_verified",
+      "licensing": "service_procedure_reference",
+      "commercial_use": "not_applicable",
+      "notes": "States written data requests to the Director General or online form/email to datarequest@knbs.or.ke are free with a 10-working-day service standard; cartographic maps require written request to the Director General and are charged according to the Cartographic Products Catalogue, with a 7-working-day standard after payment. Timelines are service standards, not guarantees of data approval or availability."
+    },
+    {
+      "source_id": "SRC-048",
+      "authority": "Kenya National Bureau of Statistics",
+      "document": "KNBS Contacts and Locations",
+      "classification": [
+        "official_contact_directory",
+        "county_office_directory"
+      ],
+      "publication_date": null,
+      "url": "https://www.knbs.or.ke/contacts/",
+      "source_type": "official_contact_directory",
+      "verification_status": "page_content_verified",
+      "licensing": "public_contact_reference",
+      "commercial_use": "not_applicable",
+      "notes": "Lists datarequest@knbs.or.ke, Director General contacts and KNBS county offices including Bomet. Verify contact details immediately before sending any formal request."
+    },
+    {
+      "source_id": "SRC-049",
+      "authority": "Kenya National Bureau of Statistics",
+      "document": "KNBS Data access and dissemination information",
+      "classification": [
+        "data_access_policy_reference",
+        "dataset_access"
+      ],
+      "publication_date": null,
+      "url": "https://www.knbs.or.ke/knbs-data/",
+      "source_type": "official_data_access_information",
+      "verification_status": "page_content_verified",
+      "licensing": "access_policy_requires_review",
+      "commercial_use": "permission_required_as_applicable",
+      "notes": "KNBS states dataset access is governed by its Data Access and Dissemination Policy and requesters submit requests for evaluation. Distinguish public statistical reports from microdata and cartographic products."
     }
   ]
 }
