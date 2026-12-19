@@ -699,3 +699,124 @@ CREATE TRIGGER trg_reviewer_authority_no_update_delete
 CREATE TRIGGER trg_reviewer_authority_no_truncate
     BEFORE TRUNCATE ON kg_place.reviewer_authority_events
     FOR EACH STATEMENT EXECUTE FUNCTION kg_place.reject_place_history_mutation();
+
+
+-- Evidence Vault metadata only. Binary objects remain in private object storage.
+CREATE TABLE kg_place.evidence_objects (
+    evidence_id VARCHAR(200) PRIMARY KEY
+        CHECK (evidence_id ~ '^AEV-[A-Za-z0-9][A-Za-z0-9._-]{0,195}$'),
+    evidence_type VARCHAR(40) NOT NULL
+        CHECK (evidence_type IN ('gazette_notice','legal_instrument','county_register',
+          'knbs_dataset','historical_map','boundary_document','community_photo',
+          'community_observation','other')),
+    title VARCHAR(300) NOT NULL CHECK (length(btrim(title)) > 0),
+    source_ref VARCHAR(7) NOT NULL CHECK (source_ref ~ '^SRC-[0-9]{3}$'),
+    source_record_ref VARCHAR(200) NOT NULL,
+    sha256 CHAR(64) NOT NULL CHECK (sha256 ~ '^[a-f0-9]{64}$'),
+    media_type VARCHAR(127) NOT NULL,
+    byte_size BIGINT NOT NULL CHECK (byte_size >= 0),
+    storage_ref VARCHAR(200) NOT NULL,
+    privacy_class VARCHAR(24) NOT NULL
+        CHECK (privacy_class IN ('public','restricted','confidential','personal_data')),
+    licence_status VARCHAR(32) NOT NULL
+        CHECK (licence_status IN ('redistribution_permitted','permission_required',
+          'reference_only','restricted','unknown','public_domain')),
+    initial_status VARCHAR(16) NOT NULL DEFAULT 'submitted'
+        CHECK (initial_status IN ('submitted','quarantined')),
+    captured_at TIMESTAMPTZ NOT NULL,
+    submitted_by VARCHAR(200) NOT NULL,
+    evidence_location VARCHAR(500) NOT NULL,
+    valid_from DATE,
+    valid_to DATE,
+    supersedes_evidence_id VARCHAR(200)
+        REFERENCES kg_place.evidence_objects(evidence_id) ON DELETE RESTRICT,
+    recorded_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CHECK (valid_to IS NULL OR valid_from IS NULL OR valid_to >= valid_from),
+    CHECK (evidence_id <> supersedes_evidence_id),
+    CHECK (privacy_class NOT IN ('restricted','confidential','personal_data')
+           OR licence_status <> 'public_domain')
+);
+
+CREATE INDEX idx_evidence_source_record
+    ON kg_place.evidence_objects (source_ref, source_record_ref);
+CREATE INDEX idx_evidence_digest ON kg_place.evidence_objects (sha256);
+CREATE INDEX idx_evidence_type_status
+    ON kg_place.evidence_objects (evidence_type, initial_status);
+
+CREATE TABLE kg_place.evidence_events (
+    event_id VARCHAR(200) PRIMARY KEY
+        CHECK (event_id ~ '^AEVE-[A-Za-z0-9][A-Za-z0-9._-]{0,194}$'),
+    evidence_id VARCHAR(200) NOT NULL
+        REFERENCES kg_place.evidence_objects(evidence_id) ON DELETE RESTRICT,
+    event_type VARCHAR(24) NOT NULL
+        CHECK (event_type IN ('status_changed','access_granted','accessed','exported',
+                              'integrity_checked','licence_reviewed')),
+    resulting_status VARCHAR(16)
+        CHECK (resulting_status IN ('submitted','quarantined','reviewed','accepted',
+                                    'disputed','rejected','superseded')),
+    actor_principal_ref VARCHAR(200) NOT NULL,
+    purpose VARCHAR(500) NOT NULL,
+    reason VARCHAR(4000),
+    access_grant_ref VARCHAR(200),
+    recorded_at TIMESTAMPTZ NOT NULL,
+    event_metadata JSONB NOT NULL DEFAULT '{}'::jsonb
+        CHECK (jsonb_typeof(event_metadata) = 'object'),
+    CHECK ((event_type = 'status_changed' AND resulting_status IS NOT NULL)
+        OR (event_type <> 'status_changed' AND resulting_status IS NULL))
+);
+
+CREATE INDEX idx_evidence_events_history
+    ON kg_place.evidence_events (evidence_id, recorded_at, event_id);
+
+CREATE FUNCTION kg_place.validate_evidence_event()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    previous_at TIMESTAMPTZ;
+    initial_state TEXT;
+    previous_state TEXT;
+BEGIN
+    PERFORM pg_advisory_xact_lock(hashtextextended(NEW.evidence_id, 2));
+    SELECT recorded_at, initial_status INTO previous_at, initial_state
+      FROM kg_place.evidence_objects WHERE evidence_id = NEW.evidence_id;
+    IF previous_at IS NULL THEN
+        RAISE EXCEPTION 'Evidence object does not exist' USING ERRCODE = '23503';
+    END IF;
+    IF NEW.recorded_at < previous_at THEN
+        RAISE EXCEPTION 'Evidence event predates evidence registration' USING ERRCODE = '23514';
+    END IF;
+    SELECT resulting_status INTO previous_state
+      FROM kg_place.evidence_events
+     WHERE evidence_id = NEW.evidence_id AND event_type = 'status_changed'
+     ORDER BY recorded_at DESC, event_id DESC LIMIT 1;
+    IF NEW.event_type = 'status_changed' THEN
+        IF previous_state IS NULL THEN previous_state := initial_state; END IF;
+        IF previous_state = 'rejected' OR previous_state = 'superseded' THEN
+            RAISE EXCEPTION 'Rejected or superseded evidence cannot be silently reopened'
+                USING ERRCODE = '23514';
+        END IF;
+        IF NEW.resulting_status = 'submitted' THEN
+            RAISE EXCEPTION 'Evidence cannot transition back to submitted'
+                USING ERRCODE = '23514';
+        END IF;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_validate_evidence_event
+    BEFORE INSERT ON kg_place.evidence_events
+    FOR EACH ROW EXECUTE FUNCTION kg_place.validate_evidence_event();
+CREATE TRIGGER trg_evidence_objects_no_update_delete
+    BEFORE UPDATE OR DELETE ON kg_place.evidence_objects
+    FOR EACH ROW EXECUTE FUNCTION kg_place.reject_place_history_mutation();
+CREATE TRIGGER trg_evidence_objects_no_truncate
+    BEFORE TRUNCATE ON kg_place.evidence_objects
+    FOR EACH STATEMENT EXECUTE FUNCTION kg_place.reject_place_history_mutation();
+CREATE TRIGGER trg_evidence_events_no_update_delete
+    BEFORE UPDATE OR DELETE ON kg_place.evidence_events
+    FOR EACH ROW EXECUTE FUNCTION kg_place.reject_place_history_mutation();
+CREATE TRIGGER trg_evidence_events_no_truncate
+    BEFORE TRUNCATE ON kg_place.evidence_events
+    FOR EACH STATEMENT EXECUTE FUNCTION kg_place.reject_place_history_mutation();
