@@ -309,3 +309,72 @@ CREATE TRIGGER trg_place_events_no_truncate
 CREATE TRIGGER trg_place_records_no_truncate
     BEFORE TRUNCATE ON kg_place.place_records
     FOR EACH STATEMENT EXECUTE FUNCTION kg_place.reject_place_history_mutation();
+
+
+-- Dedicated historical identity events. This remains part of the DRAFT migration.
+-- Evidence references are source-registry IDs; application validation must verify
+-- each reference against the registered source catalogue before insertion.
+CREATE TABLE kg_place.historical_place_events (
+    event_id VARCHAR(80) PRIMARY KEY
+        CHECK (event_id ~ '^AHE-[A-Z0-9-]{8,}$'),
+    event_type VARCHAR(32) NOT NULL
+        CHECK (event_type IN (
+            'renamed', 'split', 'merged', 'abolished', 'transferred',
+            'boundary_adjusted', 'administrative_reclassified', 'identity_confirmed'
+        )),
+    subject_place_ids JSONB NOT NULL,
+    successor_place_ids JSONB NOT NULL DEFAULT '[]'::jsonb,
+    valid_from DATE NOT NULL,
+    valid_to DATE,
+    recorded_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    status VARCHAR(32) NOT NULL
+        CHECK (status IN (
+            'candidate', 'corroborated', 'authoritatively_confirmed',
+            'disputed', 'rejected', 'superseded'
+        )),
+    evidence_refs JSONB NOT NULL,
+    relationship_note VARCHAR(2000) NOT NULL
+        CHECK (length(btrim(relationship_note)) >= 10),
+    review_role VARCHAR(120),
+    reviewed_at TIMESTAMPTZ,
+    CONSTRAINT chk_historical_event_subject_array
+        CHECK (jsonb_typeof(subject_place_ids) = 'array'
+               AND jsonb_array_length(subject_place_ids) >= 1),
+    CONSTRAINT chk_historical_event_successor_array
+        CHECK (jsonb_typeof(successor_place_ids) = 'array'),
+    CONSTRAINT chk_historical_event_evidence_array
+        CHECK (jsonb_typeof(evidence_refs) = 'array'
+               AND jsonb_array_length(evidence_refs) >= 1),
+    CONSTRAINT chk_historical_event_dates
+        CHECK (valid_to IS NULL OR valid_to >= valid_from),
+    CONSTRAINT chk_historical_event_review
+        CHECK (status <> 'authoritatively_confirmed'
+               OR (review_role IS NOT NULL AND reviewed_at IS NOT NULL)),
+    CONSTRAINT chk_historical_event_cardinality
+        CHECK (
+            (event_type <> 'split' OR jsonb_array_length(successor_place_ids) >= 2)
+            AND (event_type <> 'merged' OR
+                 (jsonb_array_length(subject_place_ids) >= 2
+                  AND jsonb_array_length(successor_place_ids) = 1))
+            AND (event_type <> 'renamed' OR
+                 (jsonb_array_length(subject_place_ids) = 1
+                  AND jsonb_array_length(successor_place_ids) = 1))
+            AND (event_type <> 'abolished' OR jsonb_array_length(successor_place_ids) = 0)
+        )
+);
+
+CREATE INDEX idx_historical_place_events_subject
+    ON kg_place.historical_place_events USING gin (subject_place_ids);
+CREATE INDEX idx_historical_place_events_successor
+    ON kg_place.historical_place_events USING gin (successor_place_ids);
+CREATE INDEX idx_historical_place_events_valid_time
+    ON kg_place.historical_place_events (valid_from, valid_to);
+CREATE INDEX idx_historical_place_events_recorded_time
+    ON kg_place.historical_place_events (recorded_at);
+
+CREATE TRIGGER trg_historical_place_events_no_update_delete
+    BEFORE UPDATE OR DELETE ON kg_place.historical_place_events
+    FOR EACH ROW EXECUTE FUNCTION kg_place.reject_place_history_mutation();
+CREATE TRIGGER trg_historical_place_events_no_truncate
+    BEFORE TRUNCATE ON kg_place.historical_place_events
+    FOR EACH STATEMENT EXECUTE FUNCTION kg_place.reject_place_history_mutation();
