@@ -31,8 +31,8 @@ class EvidenceVaultMigrationContractTests(unittest.TestCase):
         self.assertIn("previous_state = 'quarantined' AND NEW.resulting_status IN ('reviewed','rejected')",SQL)
         self.assertIn("Invalid evidence status transition",SQL)
     def test_registration_function_uses_valid_dollar_quoting(self):
-        self.assertIn("LANGUAGE plpgsql\nAS $\nBEGIN",SQL)
-        self.assertIn("END;\n$;\n\nCREATE TRIGGER trg_record_evidence_registration",SQL)
+        self.assertIn("LANGUAGE plpgsql\nAS $evidence_registration$\nBEGIN",SQL)
+        self.assertIn("END;\n$evidence_registration$;\n\nCREATE TRIGGER trg_record_evidence_registration",SQL)
     def test_disputed_evidence_can_be_resolved_after_review(self):
         self.assertIn("previous_state = 'disputed' AND NEW.resulting_status IN ('reviewed','accepted','rejected')",SQL)
     def test_registration_is_automatically_audited(self):
