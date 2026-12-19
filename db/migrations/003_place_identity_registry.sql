@@ -606,6 +606,7 @@ CREATE TABLE kg_place.reviewer_authority_events (
     recorded_at TIMESTAMPTZ NOT NULL,
     CONSTRAINT chk_reviewer_authority_event_shape CHECK (
         (event_type = 'grant'
+         AND role IS NOT NULL
          AND role IN ('community_reviewer', 'geography_reviewer',
                       'senior_geography_reviewer', 'competent_authority_representative')
          AND issuer_ref IS NOT NULL
