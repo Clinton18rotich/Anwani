@@ -24,8 +24,8 @@ class GeoJSONIntakeError(ValueError):
 
 
 def _position(value, label):
-    if not isinstance(value, list) or len(value) < 2:
-        raise GeoJSONIntakeError(f"{label} must be a coordinate position with at least longitude and latitude")
+    if not isinstance(value, list) or len(value) not in (2, 3):
+        raise GeoJSONIntakeError(f"{label} must contain exactly longitude, latitude, and an optional altitude")
     if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) for v in value):
         raise GeoJSONIntakeError(f"{label} contains a non-finite or non-numeric ordinate")
     lon, lat = value[0], value[1]
@@ -40,6 +40,18 @@ def _ring(ring, label):
         _position(position, f"{label}[{index}]")
     if ring[0] != ring[-1]:
         raise GeoJSONIntakeError(f"{label} must be closed (first and last positions equal)")
+    vertices = [tuple(position[:2]) for position in ring[:-1]]
+    if len(set(vertices)) < 3:
+        raise GeoJSONIntakeError(f"{label} must contain at least three distinct horizontal vertices")
+    if any(vertices[index] == vertices[index - 1] for index in range(1, len(vertices))):
+        raise GeoJSONIntakeError(f"{label} contains consecutive duplicate positions")
+    twice_area = sum(
+        vertices[index][0] * vertices[(index + 1) % len(vertices)][1]
+        - vertices[(index + 1) % len(vertices)][0] * vertices[index][1]
+        for index in range(len(vertices))
+    )
+    if twice_area == 0:
+        raise GeoJSONIntakeError(f"{label} has zero planar area")
 
 
 def _polygon(coordinates, label):
@@ -78,9 +90,11 @@ def _iso_date(value, label):
 
 def validate_feature_collection(payload, *, known_sources, licence_status, licence_evidence_ref,
                                 source_release, captured_at, max_bytes=MAX_BYTES):
+    if not isinstance(max_bytes, int) or isinstance(max_bytes, bool) or not 1 <= max_bytes <= MAX_BYTES:
+        raise GeoJSONIntakeError("max_bytes must be a positive integer no greater than 50 MiB")
     if not isinstance(payload, (bytes, bytearray)):
         raise GeoJSONIntakeError("payload must be bytes")
-    if not payload or len(payload) > min(max_bytes, MAX_BYTES):
+    if not payload or len(payload) > max_bytes:
         raise GeoJSONIntakeError("GeoJSON payload is empty or exceeds the configured size limit")
     if licence_status not in ALLOWED_LICENCES:
         raise GeoJSONIntakeError("licence_status is invalid")
