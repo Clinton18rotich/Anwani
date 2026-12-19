@@ -769,7 +769,7 @@ CREATE INDEX idx_evidence_events_history
 CREATE FUNCTION kg_place.record_evidence_registration()
 RETURNS trigger
 LANGUAGE plpgsql
-AS $
+AS $evidence_registration$
 BEGIN
     INSERT INTO kg_place.evidence_events (
         event_id,evidence_id,event_type,actor_principal_ref,purpose,recorded_at,event_metadata
@@ -783,7 +783,7 @@ BEGIN
     );
     RETURN NEW;
 END;
-$;
+$evidence_registration$;
 
 CREATE TRIGGER trg_record_evidence_registration
     AFTER INSERT ON kg_place.evidence_objects
