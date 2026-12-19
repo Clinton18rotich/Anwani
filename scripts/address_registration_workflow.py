@@ -160,10 +160,11 @@ class AddressRegistrationWorkflow:
             )
         preview = self.preview(principal_ref, payload)
         if not confirm_new_address:
-            raise AddressRegistrationWorkflowError(
-                "NEW_ADDRESS_CONFIRMATION_REQUIRED",
-                "explicit confirmation is required before creating a new address",
-            )
+            return {
+                "registration_status": "confirmation_required",
+                "preview": preview,
+                "address": None,
+            }
         # The preview is advisory, not a reservation or lock. The repository
         # must make create_address_with_event atomic and idempotent; production
         # deployment should also record the preview/audit reference.
