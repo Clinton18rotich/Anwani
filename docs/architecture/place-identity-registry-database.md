@@ -1,0 +1,70 @@
+# Place Identity Registry — Database Design and Rollout
+
+**Status:** Draft migration and contract tests only. Not approved for execution.
+**Migration:** `db/migrations/003_place_identity_registry.sql`
+
+## 1. Why a separate place registry
+
+The existing provisional address registry in migration 002 models an address capture workflow. The new `kg_place` registry models the durable identity of a real-world place across administrative, community, rural, built-environment, transport-access and indoor classifications.
+
+They are related but not interchangeable:
+- A place may have several address representations.
+- A building may have multiple entrances.
+- A farm may contain several homesteads, fields and loading points.
+- An address record can describe a destination without proving ownership or official postal recognition.
+- An external map or government ID remains an external reference, not an Anwani identity.
+
+Migration 003 therefore does not rename, drop or silently repurpose the existing address tables.
+
+## 2. Tables in the draft
+
+| Table | Responsibility |
+|---|---|
+| `place_records` | Permanent opaque identity and current version pointer |
+| `place_record_versions` | Versioned classification, lifecycle, privacy, verification, valid time and provenance |
+| `place_names` | Official/common/local/historical/alias/transliteration names by language and version |
+| `place_relationships` | Typed, evidence-backed links between places |
+| `external_place_identifiers` | Namespaced IDs from government, census, postal and map sources |
+| `spatial_feature_versions` | Versioned points, lines and polygons, with capture method, accuracy and privacy |
+| `place_events` | Append-only audit timeline |
+
+## 3. Version and integrity rules
+
+- Place IDs use the permanent opaque `ANW-` namespace.
+- The first version is version 1; subsequent versions must be sequential.
+- A row lock serialises concurrent version creation for the same place.
+- The current-version foreign key is deferred so the identity and first version can be inserted in one transaction.
+- Names and relationships point to the place version that introduced the assertion.
+- Corrections are new records or versions; evidence rows cannot be updated, deleted or truncated.
+- Place identities are deactivated or superseded, never deleted.
+- Geometry is stored in WGS 84 (SRID 4326), with accuracy, method, provenance, verification and privacy metadata.
+
+## 4. Security boundary
+
+The migration deliberately does not store raw access instructions, household names, phone numbers, identity documents or unencrypted photographs. Exact geometry is classified independently from the place record. Public search must use privacy-filtered projections; database access to private geometry must be restricted to an authorised service role.
+
+The migration alone does not implement row-level security, API authorisation, consent grants or encryption-key management. Those are required before production access is enabled. Chukua must receive shipment-scoped minimum-necessary disclosure through an Anwani API, never direct database access.
+
+## 5. Important limitations
+
+This draft does not:
+- create a national gazetteer or import village records;
+- establish that every Kenyan place has an ID;
+- infer official parentage from point-in-polygon;
+- prove land ownership, tenancy, building legality or postal status;
+- implement geocoding, reverse geocoding, routing or address search APIs;
+- enable public access to residential coordinates.
+
+## 6. Required validation before activation
+
+1. Review table and relationship semantics against the place identity model.
+2. Run migration 001 and the complete active migration sequence in an isolated PostgreSQL/PostGIS database.
+3. Test first-version and concurrent-version transactions, deferred constraints and append-only triggers.
+4. Test SRID, geometry-type, empty geometry and invalid-coordinate handling.
+5. Add role grants and row-level/column-level access controls; prove public clients cannot read private geometries.
+6. Add purpose-bound disclosure and revocation integration.
+7. Run backup/restore and migration rollback/recovery rehearsals.
+8. Complete privacy, security and legal review.
+9. Only then remove the DRAFT marker under explicit release approval.
+
+The existing migration runner intentionally refuses draft migrations. Do not bypass that guard.
