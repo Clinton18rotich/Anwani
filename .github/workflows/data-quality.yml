@@ -27,5 +27,7 @@ jobs:
         run: python scripts/validate_national_gazetteer.py
       - name: Validate national geographic data acquisition ledger
         run: python scripts/national_data_acquisition.py
+      - name: Validate administrative change observations
+        run: python scripts/validate_administrative_change_observations.py
       - name: Run data-quality tests
         run: python -m unittest discover -s tests
