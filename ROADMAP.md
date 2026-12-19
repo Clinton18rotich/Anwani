@@ -214,3 +214,4 @@ provisional, documentary, staged and unresolved records.
 - [x] Transcribe the 182 numbered rows in Bomet's official 2 April 2026 sub-ward staffing schedule, retaining source page provenance and unresolved parent cells; add regression tests.
 - [x] Record the conflicting official Bomet 2025 sub-ward recruitment schedule versions (177 and 180 positions) without choosing a definitive boundary count.
 - [x] Capture the 8 April 2026 official addendum's four additional Sub-Ward Administrator Assistant III areas as a separate snapshot; verify the 2 April advertisement's explicit supersession of the 2025 public recruitment advertisement.
+- [x] Add a CI validator for Bomet's 2021/2026 base/addendum source snapshots, unique source IDs, exact counts and no-invented-boundary safeguards.
