@@ -116,7 +116,22 @@ businesses and platforms.
 
 **Exit criteria:** Core lookup, geocoding, reverse-geocoding, search and spatial services are validated, documented and securely consumable by independent clients. Routing remains a separately gated capability until its data quality and licensing are established.
 
-## Phase 10 — Commercialisation and licensing
+## Phase 10 — Address identity, HouseScan and digital parcel addressing
+
+- [ ] Define stable Anwani identities for buildings, entrances, units, farms, businesses and collection points.
+- [ ] Define provisional user-submitted address records and explicit provenance/verification lifecycle.
+- [ ] Implement foreground device-location capture with permission, accuracy, timestamp and manual-pin fallback.
+- [ ] Implement private address storage, owner controls, correction/deletion workflows and audit access.
+- [ ] Implement shipment-scoped address disclosure to authorised delivery providers.
+- [ ] Design HouseScan photo/GPS support without treating photos or GPS as proof of ownership or official address.
+- [ ] Design QR address plaques and privacy-safe public scan pages.
+- [ ] Integrate parcel booking, delivery, tracking and proof of delivery with an independent logistics network.
+- [ ] Link official postal codes and P.O. Box references only from authorised sources.
+- [ ] Establish postal operator and regulatory partnership requirements.
+
+**Exit criteria:** A user can create and manage a provisional digital delivery address, explicitly capture or manually place its entrance, and authorise a logistics provider to use it for a specific shipment without making unsupported claims of official postal recognition or verification.
+
+## Phase 11 — Commercialisation and licensing
 
 - [ ] Establish dataset-specific licensing policies.
 - [ ] Define commercial API access plans.
@@ -125,7 +140,7 @@ businesses and platforms.
 - [ ] Establish customer support and service-level policies.
 - [ ] Review applicable legal and regulatory requirements.
 
-## Phase 11 — FarmDirect and Logistics integration
+## Phase 12 — FarmDirect and independent logistics integration
 
 FarmDirect and FarmDirect Logistics are planned internal customers.
 Logistics is the transport operator and consumes Anwani geographic references
@@ -144,7 +159,7 @@ and location services through versioned APIs.
 No unverified geographical records should be introduced into
 FarmDirect through this integration.
 
-## Phase 12 — External developers and enterprise adoption
+## Phase 13 — External developers and enterprise adoption
 
 - [ ] Publish developer onboarding documentation.
 - [ ] Provide API keys and customer access management.
