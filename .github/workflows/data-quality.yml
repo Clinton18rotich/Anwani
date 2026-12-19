@@ -23,5 +23,7 @@ jobs:
         run: python scripts/validate_bomet_subward_staging.py
       - name: Validate historical place identity events
         run: python scripts/validate_historical_place_events.py
+      - name: Validate national historical gazetteer staging
+        run: python scripts/validate_national_gazetteer.py
       - name: Run data-quality tests
         run: python -m unittest discover -s tests
