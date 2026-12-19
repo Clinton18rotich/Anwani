@@ -28,6 +28,12 @@ class HistoricalPlaceEventTests(unittest.TestCase):
   with self.assertRaises(HistoricalEventError): validate(doc(e),SOURCES)
   e["reviewed_at"]="2026-12-19T11:00:00Z"
   self.assertEqual(validate(doc(e),SOURCES)["events"],1)
+ def test_registry_can_grow_when_event_count_matches(self):
+  d=doc(BASE)
+  self.assertEqual(validate(d,SOURCES)["events"],1)
+ def test_registry_event_count_must_match(self):
+  d=doc(BASE); d["policy"]["historical_events_loaded"]=0
+  with self.assertRaises(HistoricalEventError): validate(d,SOURCES)
  def test_empty_registry_does_not_claim_historical_coverage(self):
   d={"policy":{"historical_events_loaded":0,"no_name_only_identity_matching":True,"no_unproven_successor_links":True,"preserve_valid_time_and_recorded_time":True,"source_evidence_required":True,"authoritative_confirmation_required_for_official_claims":True},"events":[]}
   self.assertEqual(validate(d,SOURCES)["events"],0)
