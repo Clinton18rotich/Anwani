@@ -134,6 +134,39 @@
       "licensing": "not_established_for_underlying_cartographic_data",
       "commercial_use": "permission_required_for_underlying_data",
       "notes": "Confirms the national cartographic mapping programme and its stated use of chiefs, assistant chiefs and village elders to identify village boundaries, and GPS capture/digitisation of homesteads and other features. This webpage documents methodology only; it does not provide the underlying national village dataset or authorise reuse of confidential household-level data."
+    },
+    {
+      "source_id": "SRC-010",
+      "authority": "Ministry of Interior and National Administration",
+      "document": "Government update on the National Government Village Elders programme",
+      "classification": [
+        "national_village_administration",
+        "village_elder_verification_process"
+      ],
+      "publication_date": "2026-11-09",
+      "url": "https://interior.go.ke/news/government-advances-support-programme-for-106000-village-elders",
+      "source_type": "official_ministry_update",
+      "verification_status": "document_content_verified",
+      "licensing": "webpage_reference_only",
+      "commercial_use": "not_a_bulk_personal_data_source",
+      "notes": "Ministry states that verified records were submitted for processing and that records would be available at county commissioners' offices for public verification. This supports institutional source discovery only. It is not permission to obtain or republish personal elder records, national ID numbers, phone numbers or payment data."
+    },
+    {
+      "source_id": "SRC-011",
+      "authority": "National Treasury and Economic Planning",
+      "document": "Standard Chart of Accounts (SCOA) Manual, November 2025 — Geographic Location Segment",
+      "classification": [
+        "geographic_classification_reference",
+        "national_admin_units",
+        "county_devolved_units"
+      ],
+      "publication_date": "2025-11-01",
+      "url": "https://ifmis.go.ke/sites/default/files/2026-02/SCOA%20Reviewed%20Dec%204%20%202025.pdf",
+      "source_type": "official_government_classification_reference",
+      "verification_status": "document_content_verified",
+      "licensing": "webpage_reference_only",
+      "commercial_use": "not_assessed_for_derived_data",
+      "notes": "Describes multiple non-standardised geographic classifications across government spheres and an ongoing harmonisation effort. Useful evidence that national and county classification systems must remain separate; not itself a village boundary or master village register."
     }
   ]
 }
