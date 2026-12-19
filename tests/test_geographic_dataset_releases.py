@@ -84,4 +84,5 @@ class GeographicDatasetReleaseTests(unittest.TestCase):
             validate_registry(registry, {"SRC-001"})
 
 
-if __ (unittest.main)
+if __name__ == "__main__":
+    unittest.main()
