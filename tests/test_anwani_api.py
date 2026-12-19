@@ -8,6 +8,8 @@ from scripts.anwani_api import create_app
 
 ROOT = Path(__file__).resolve().parents[1]
 TOKEN = "local-development-client-token"
+TOKEN_B = "second-independent-platform-token"
+TOKEN_B_HASH = hashlib.sha256(TOKEN_B.encode()).hexdigest()
 TOKEN_HASH = hashlib.sha256(TOKEN.encode()).hexdigest()
 
 
@@ -151,6 +153,71 @@ class AnwaniCountyApiTests(unittest.TestCase):
         )
         self.assertEqual(status, "200 OK")
         self.assertEqual(headers["X-Request-ID"], body["meta"]["request_id"])
+
+    def test_separate_platform_credentials_are_isolated_and_scoped(self):
+        self.app = create_app(client_credentials=[
+            {
+                "client_id": "farmdirect",
+                "token_sha256": TOKEN_HASH,
+                "scopes": ["geography:counties:read"],
+                "active": True,
+            },
+            {
+                "client_id": "logistics",
+                "token_sha256": TOKEN_B_HASH,
+                "scopes": ["geography:counties:read"],
+                "active": True,
+            },
+        ])
+        first_status, _, first = self.request(
+            "/v1/counties?limit=1", authorization=f"Bearer {TOKEN}"
+        )
+        second_status, _, second = self.request(
+            "/v1/counties?limit=1", authorization=f"Bearer {TOKEN_B}"
+        )
+        self.assertEqual(first_status, "200 OK")
+        self.assertEqual(second_status, "200 OK")
+        self.assertEqual(first["data"]["items"][0]["id"], second["data"]["items"][0]["id"])
+        self.assertNotEqual(first["data"]["next_cursor"], second["data"]["next_cursor"])
+
+    def test_inactive_client_and_missing_scope_are_rejected(self):
+        self.app = create_app(client_credentials=[
+            {
+                "client_id": "paused-platform",
+                "token_sha256": TOKEN_HASH,
+                "scopes": ["geography:counties:read"],
+                "active": False,
+            },
+        ])
+        status, _, body = self.request(
+            "/v1/counties", authorization=f"Bearer {TOKEN}"
+        )
+        self.assertEqual(status, "403 Forbidden")
+        self.assertEqual(body["error"]["code"], "CLIENT_NOT_ACTIVE")
+
+        self.app = create_app(client_credentials=[
+            {
+                "client_id": "no-geography-access",
+                "token_sha256": TOKEN_HASH,
+                "scopes": ["geography:places:read"],
+                "active": True,
+            },
+        ])
+        status, _, body = self.request(
+            "/v1/counties", authorization=f"Bearer {TOKEN}"
+        )
+        self.assertEqual(status, "403 Forbidden")
+        self.assertEqual(body["error"]["code"], "PERMISSION_DENIED")
+
+    def test_duplicate_client_ids_or_token_hashes_are_rejected(self):
+        record = {
+            "client_id": "platform-a",
+            "token_sha256": TOKEN_HASH,
+            "scopes": ["geography:counties:read"],
+            "active": True,
+        }
+        with self.assertRaisesRegex(ValueError, "must be unique"):
+            create_app(client_credentials=[record, {**record, "client_id": "platform-b"}])
 
 
 if __name__ == "__main__":
