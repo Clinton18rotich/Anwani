@@ -52,6 +52,27 @@
       "target": "Cross-government geographic classification reference and harmonisation context",
       "status": "official_classification_reference_registered",
       "access_permission": "reference_only_no_boundary_dataset_claimed"
+    },
+    {
+      "source_ref": "SRC-012",
+      "custodian": "County Government of Bomet",
+      "target": "Bomet CIDP 2023–2027 administrative-unit and village references",
+      "status": "official_document_reviewed_conflicting_counts_flagged",
+      "access_permission": "reference_only_geospatial_reuse_not_established"
+    },
+    {
+      "source_ref": "SRC-013",
+      "custodian": "County Government of Bomet",
+      "target": "Current published Bomet administrative-unit summary",
+      "status": "official_webpage_reviewed_conflicting_counts_flagged",
+      "access_permission": "public_web_reference_only"
+    },
+    {
+      "source_ref": "SRC-014",
+      "custodian": "County Government of Bomet",
+      "target": "Bomet CIDP 2023–2027 alternate hosted copy and village distribution tables",
+      "status": "official_document_reviewed_conflicting_counts_flagged",
+      "access_permission": "reference_only_geospatial_reuse_not_established"
     }
   ],
   "county_workstreams": [
