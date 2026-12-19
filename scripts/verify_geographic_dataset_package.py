@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import mimetypes
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import stat
 import sqlite3
 import zipfile
@@ -135,6 +135,7 @@ def verify_package(path, expected_sha256, *, max_bytes=MAX_PACKAGE_BYTES):
                 expanded = 0
                 actual_expanded = 0
                 seen_names = set()
+                archive_file_names = set()
                 for entry in entries:
                     name = entry.filename.replace("\\", "/")
                     if not name or "\\x00" in name or name.startswith("/") or name.startswith("//"):
@@ -166,6 +167,7 @@ def verify_package(path, expected_sha256, *, max_bytes=MAX_PACKAGE_BYTES):
                         raise PackageVerificationError("archive compression ratio exceeds limit")
                     if entry.is_dir():
                         continue
+                    archive_file_names.add(name)
                     actual_member = 0
                     with archive.open(entry, "r") as member:
                         while chunk := member.read(1024 * 1024):
@@ -175,7 +177,22 @@ def verify_package(path, expected_sha256, *, max_bytes=MAX_PACKAGE_BYTES):
                                 raise PackageVerificationError("archive actual expanded bytes exceed declared limits")
                     if actual_member != entry.file_size:
                         raise PackageVerificationError("archive member size differs from its directory metadata")
-                archive_summary = {"entry_count": len(entries), "declared_expanded_bytes": expanded, "verified_expanded_bytes": actual_expanded, "extraction_performed": False}
+                lower_names = {name.casefold() for name in archive_file_names}
+                shapefiles = {
+                    PurePosixPath(name).with_suffix("").as_posix().casefold()
+                    for name in archive_file_names
+                    if PurePosixPath(name).suffix.casefold() == ".shp"
+                }
+                companion_suffixes = {".shx", ".dbf", ".prj"}
+                for stem in shapefiles:
+                    for suffix in companion_suffixes:
+                        if (stem + suffix) not in lower_names:
+                            raise PackageVerificationError("Shapefile archive is missing a required same-basename .shp/.shx/.dbf/.prj companion")
+                for name in archive_file_names:
+                    member_path = PurePosixPath(name)
+                    if member_path.suffix.casefold() in companion_suffixes and member_path.with_suffix("").as_posix().casefold() not in shapefiles:
+                        raise PackageVerificationError("archive contains an orphan Shapefile companion without its .shp file")
+                archive_summary = {"entry_count": len(entries), "declared_expanded_bytes": expanded, "verified_expanded_bytes": actual_expanded, "shapefile_dataset_count": len(shapefiles), "extraction_performed": False}
         except zipfile.BadZipFile as exc:
             raise PackageVerificationError("ZIP package is corrupt") from exc
         except (OSError, RuntimeError, NotImplementedError, EOFError, zlib.error) as exc:
