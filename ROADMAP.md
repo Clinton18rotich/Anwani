@@ -100,6 +100,7 @@ businesses and platforms.
 - [x] Register three official Bomet source references and record conflicting published counts (1,275 / 1,977 / 2,027 villages; 66 / 72 / 77 locations; 177 / 182 / 190 sub-locations) as unresolved source discrepancies, not verified totals.
 - [x] Create a Bomet pilot source profile and written clarification questions; no village records have been fabricated or loaded.
 - [x] Capture Bomet's five published county group headings and 25 ward names in a separate source-backed staging framework; keep legal hierarchy and IEBC boundary validation open.
+- [x] Cross-check Bomet ward names against the FY 2025/2026 Annual Development Plan and Spatial Plan; preserve spelling/name-order variants as unresolved source observations.
 - [ ] Pilot reconciliation and local verification in Bomet County.
 - [ ] Build a versioned national village gazetteer and read-only API after source and licensing gates.
 - [ ] Expand and publish county-by-county coverage with explicit gaps and quality metrics.
