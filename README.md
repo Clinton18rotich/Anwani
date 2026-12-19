@@ -264,3 +264,6 @@ Product: Anwani
 Former internal project name: KenyaGeo
 Domain: Kenyan geographical data infrastructure
 Initial internal integration customer: FarmDirect
+
+
+Bomet's source-backed five-group/25-ward staging extract is documented in `docs/operations/bomet-administrative-framework.md`; it does not contain village records or claim verified boundaries.
