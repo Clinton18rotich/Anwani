@@ -51,15 +51,15 @@ Census enumeration areas, census village references, national administrative vil
 Implemented:
 - `scripts/validate_geographic_dataset_releases.py`;
 - an intentionally empty registry at `data/staging/geographic-dataset-releases.json`;
-- `scripts/intake_geographic_dataset_package.py`, which accepts a local package plus provenance metadata, verifies the source is registered, enforces a configurable byte limit, rejects symlink/non-regular inputs, computes SHA-256 from the copied bytes, and writes a private package plus mode-0600 JSON receipt under a mode-0700 storage directory;
+- `scripts/intake_geographic_dataset_package.py`, which accepts a local package plus provenance metadata, verifies the source is registered, enforces a configurable byte limit, rejects symlink/non-regular inputs, computes SHA-256 from the copied bytes, and writes a private package plus mode-0600 JSON receipt under a mode-0700 storage directory; GeoJSON is parsed as RFC 7946 FeatureCollection data, its feature count is computed from content, coordinates are checked for finite WGS84 ranges, likely personal-data property names are rejected, and parsing is capped at 64 MiB;
 - automated contract and intake security tests.
 
 Not implemented:
-- managed object storage, malware scanning or content-aware GIS parsing;
+- managed object storage, malware scanning, or content-aware ZIP/GeoPackage/Shapefile parsing;
 - custodian signature verification;
 - real GIS package parsing or topology validation in this registry;
 - durable append-only database storage or tamper-evident audit ledger;
 - public download/API endpoints;
 - national datasets or coverage.
 
-The intake worker computes the digest from the received bytes and persists a private receipt, but it does not add that receipt to the tracked staging registry. Operators must preserve the private storage root outside the public web root, back it up securely, and retain the custodian's original permission evidence. The media type and feature count remain supplied metadata until a content-aware parser independently inspects the package. A checksum proves byte identity, not authenticity, completeness, accuracy, legal authority or permission to redistribute.
+The intake worker computes the digest from the received bytes and persists a private receipt, but it does not add that receipt to the tracked staging registry. Operators must preserve the private storage root outside the public web root, back it up securely, and retain the custodian's original permission evidence. For GeoJSON, feature count is computed from parsed content. For ZIP, GeoPackage and Shapefile packages, feature count and internal structure remain unverified metadata until format-specific parsers are implemented. A checksum proves byte identity, not authenticity, completeness, accuracy, legal authority or permission to redistribute.
