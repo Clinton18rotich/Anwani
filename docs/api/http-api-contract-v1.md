@@ -109,13 +109,13 @@ Where applicable, a geographic response includes:
 
 Allowed verification values are `verified`, `provisional`, `disputed` and `unresolved`. Omit unsupported fields rather than manufacturing values. A source reference does not imply that every field on a record is verified.
 
-## 8. Query, pagination and caching
+## 9. Query, pagination and caching
 
 List/search endpoints use bounded page sizes and opaque continuation cursors. Responses expose dataset release and freshness. Clients may cache public, versioned reference data according to explicit cache headers. Sensitive/private location responses must use restrictive cache controls and must not be stored in shared caches.
 
 A dataset release must be immutable once published. Corrections create a new release with a documented change record; clients can pin or migrate between releases.
 
-## 9. Availability and error behaviour
+## 10. Availability and error behaviour
 
 Use stable machine-readable error codes, including:
 
