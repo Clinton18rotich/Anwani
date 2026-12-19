@@ -95,6 +95,7 @@ businesses and platforms.
 ## Phase 9 — Anwani API and location services
 
 - [x] Define the initial versioned HTTP API contract and public response/error envelopes (`docs/api/http-api-contract-v1.md`).
+- [x] Expose public API capability discovery so clients can distinguish implemented endpoints from planned services.
 - [ ] Implement and validate service-level objectives.
 - [x] Implement authenticated, versioned county reference lookup endpoints with provenance and bounded pagination (`scripts/anwani_api.py`).
 - [x] Implement separately scoped, read-only public source metadata list and detail endpoints with signed pagination, licensing/verification fields and an allowlisted response that excludes raw source URLs, documents and private evidence.
