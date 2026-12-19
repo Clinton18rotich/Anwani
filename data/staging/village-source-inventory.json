@@ -122,6 +122,20 @@
       "target": "Bomet County Spatial Plan 2022–2031 ward grouping and spatial context",
       "status": "official_spatial_plan_registered_name_variants_flagged",
       "access_permission": "reference_only_geometry_reuse_not_assessed"
+    },
+    {
+      "source_ref": "SRC-021",
+      "custodian": "County Government of Bomet / County Commissioner, Bomet",
+      "target": "FY 2020/2021 ADP per-sub-county location, sub-location and village aggregate counts",
+      "status": "source_table_extracted_as_unresolved_aggregate_reference",
+      "access_permission": "reference_only_no_village_identity_or_boundary_dataset"
+    },
+    {
+      "source_ref": "SRC-022",
+      "custodian": "County Government of Bomet / County Governor's Office",
+      "target": "FY 2023/2024 ADP per-sub-county location, sub-location and village aggregate counts",
+      "status": "source_table_extracted_as_unresolved_aggregate_reference_different_attribution",
+      "access_permission": "reference_only_no_village_identity_or_boundary_dataset"
     }
   ],
   "county_workstreams": [
