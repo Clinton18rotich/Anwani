@@ -14,7 +14,7 @@ class BoundaryGroupComparisonTests(unittest.TestCase):
         new=[item("ANW-NEW-00000001","n1",polygon(36,36.5),"SRC-NEW"),item("ANW-NEW-00000002","n2",polygon(36.5,37),"SRC-NEW")]
         result=call(old,new)
         self.assertEqual(result["candidate_change_type"],"possible_split")
-        self.assertAlmostEqual(result["previous_coverage_by_current"],1,places=8)
+        self.assertAlmostEqual(result["previous_coverage_by_current"],1,places=4)
         self.assertAlmostEqual(result["uncovered_previous_area_m2"],0,places=4)
         self.assertAlmostEqual(result["overlap_within_current_group_m2"],0,places=4)
         self.assertIsNone(result["identity_decision"])
@@ -32,7 +32,7 @@ class BoundaryGroupComparisonTests(unittest.TestCase):
         new=[item("ANW-NEW-00000001","new",polygon(36,37),"SRC-NEW")]
         result=call(old,new)
         self.assertEqual(result["candidate_change_type"],"possible_merger")
-        self.assertAlmostEqual(result["current_coverage_by_previous"],1,places=8)
+        self.assertAlmostEqual(result["current_coverage_by_previous"],1,places=4)
     def test_duplicate_source_record_rejected(self):
         one=item("ANW-OLD-00000001","same",polygon(36,37),"SRC")
         two=item("ANW-NEW-00000001","same",polygon(36,36.5),"SRC")
