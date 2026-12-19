@@ -732,9 +732,7 @@ CREATE TABLE kg_place.evidence_objects (
         REFERENCES kg_place.evidence_objects(evidence_id) ON DELETE RESTRICT,
     recorded_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     CHECK (valid_to IS NULL OR valid_from IS NULL OR valid_to >= valid_from),
-    CHECK (evidence_id <> supersedes_evidence_id),
-    CHECK (privacy_class NOT IN ('restricted','confidential','personal_data')
-           OR licence_status <> 'public_domain')
+    CHECK (evidence_id <> supersedes_evidence_id)
 );
 
 CREATE INDEX idx_evidence_source_record
