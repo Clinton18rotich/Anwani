@@ -85,6 +85,14 @@ class GeographicDatasetPackageTests(unittest.TestCase):
         with self.assertRaisesRegex(PackageVerificationError, "duplicate"):
             verify_package(path, digest)
 
+    def test_rejects_extreme_zip_compression_ratio(self):
+        path = self.root / "zip-bomb.zip"
+        with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("repeated.txt", b"0" * (1024 * 1024))
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        with self.assertRaisesRegex(PackageVerificationError, "compression ratio"):
+            verify_package(path, digest)
+
     def test_rejects_zip_symbolic_link(self):
         import stat
         path = self.root / "symlink.zip"
