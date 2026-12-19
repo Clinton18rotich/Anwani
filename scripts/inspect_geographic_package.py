@@ -26,27 +26,29 @@ class GeoJSONInspectionError(ValueError):
 
 
 def _position(value):
-    if not isinstance(value, list) or len(value) < 2:
-        raise GeoJSONInspectionError("coordinate position must contain longitude and latitude")
-    lon, lat = value[0], value[1]
-    if (isinstance(lon, bool) or isinstance(lat, bool)
-            or not isinstance(lon, (int, float)) or not isinstance(lat, (int, float))
-            or not math.isfinite(lon) or not math.isfinite(lat)):
+    if not isinstance(value, list) or len(value) not in (2, 3):
+        raise GeoJSONInspectionError("coordinate position must contain two or three ordinates")
+    if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) for v in value):
         raise GeoJSONInspectionError("coordinates must be finite numeric WGS84 values")
+    lon, lat = value[0], value[1]
     if not -180 <= lon <= 180 or not -90 <= lat <= 90:
         raise GeoJSONInspectionError("coordinates fall outside WGS84 longitude/latitude ranges")
 
 
-def _coordinates(value):
+def _line(value, *, ring=False):
+    if not isinstance(value, list) or len(value) < (4 if ring else 2):
+        raise GeoJSONInspectionError("line must contain at least two positions; rings need at least four")
+    for position in value:
+        _position(position)
+    if ring and value[0] != value[-1]:
+        raise GeoJSONInspectionError("GeoJSON polygon rings must be closed")
+
+
+def _polygon(value):
     if not isinstance(value, list) or not value:
-        raise GeoJSONInspectionError("geometry coordinates must be non-empty arrays")
-    if len(value) >= 2 and all(
-        isinstance(v, (int, float)) and not isinstance(v, bool) for v in value[:2]
-    ):
-        _position(value)
-        return
-    for child in value:
-        _coordinates(child)
+        raise GeoJSONInspectionError("Polygon must contain at least one linear ring")
+    for ring in value:
+        _line(ring, ring=True)
 
 
 def _geometry(value):
@@ -55,14 +57,34 @@ def _geometry(value):
     if not isinstance(value, dict) or value.get("type") not in GEOMETRIES:
         raise GeoJSONInspectionError("unsupported or malformed GeoJSON geometry")
     kind = value["type"]
-    if kind == "GeometryCollection":
+    coordinates = value.get("coordinates")
+    if kind == "Point":
+        _position(coordinates)
+    elif kind == "MultiPoint":
+        if not isinstance(coordinates, list) or not coordinates:
+            raise GeoJSONInspectionError("MultiPoint must contain positions")
+        for position in coordinates:
+            _position(position)
+    elif kind == "LineString":
+        _line(coordinates)
+    elif kind == "MultiLineString":
+        if not isinstance(coordinates, list) or not coordinates:
+            raise GeoJSONInspectionError("MultiLineString must contain lines")
+        for line in coordinates:
+            _line(line)
+    elif kind == "Polygon":
+        _polygon(coordinates)
+    elif kind == "MultiPolygon":
+        if not isinstance(coordinates, list) or not coordinates:
+            raise GeoJSONInspectionError("MultiPolygon must contain polygons")
+        for polygon in coordinates:
+            _polygon(polygon)
+    else:
         geometries = value.get("geometries")
         if not isinstance(geometries, list) or not geometries:
             raise GeoJSONInspectionError("GeometryCollection must contain geometries")
         for geometry in geometries:
             _geometry(geometry)
-    else:
-        _coordinates(value.get("coordinates"))
 
 
 def inspect_geojson(path: Path):
