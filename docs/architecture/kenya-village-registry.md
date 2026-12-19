@@ -68,6 +68,15 @@ Anwani should request the following from KNBS through an appropriate formal data
 
 Published 2019 population statistics must retain their reference year and published geographic level. Do not invent village population values by allocating sub-location totals or treating enumeration-area counts as village counts.
 
+
+### 4.5 Important KNBS clarification: village and enumeration-area crosswalk
+
+A Parliamentary committee report reproducing KNBS evidence records that KNBS described the village as the smallest unit covered on the ground during cartographic mapping and referred to a village as an enumeration area in that explanation. It further states that KNBS identified the administrative unit to which a village/EA belonged and its political unit, including ward.
+
+This is an important lead for a formal KNBS data request. Anwani must request the actual 2019 village-to-EA crosswalk, definitions and geographic outputs, if releasable. It does **not** justify assuming that every dataset or every administrative classification uses village and EA as universally interchangeable concepts. Preserve both identifiers and their relationship exactly as KNBS defines them in each source, with source/version/effective date and a documented crosswalk. Do not expose household-level census records or confidential homestead coordinates.
+
+Reference: Parliamentary Joint JLACs / Committee of the Whole report on the Constitution of Kenya Amendment Bill 2020, paragraph 522, reproducing KNBS's explanation of census cartographic mapping.
+
 ### 4.3 County government acquisition
 
 For each county, request:
