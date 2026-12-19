@@ -39,7 +39,12 @@ def validate(doc, sources_doc):
         typ=e["event_type"]
         if typ=="split" and len(successors)<2: raise HistoricalEventError(f"{eid}: split requires at least two successors")
         if typ=="merged" and (len(subjects)<2 or len(successors)!=1): raise HistoricalEventError(f"{eid}: merge requires multiple subjects and one successor")
-        if typ=="renamed" and (len(subjects)!=1 or len(successors)!=1): raise HistoricalEventError(f"{eid}: rename requires one continuous place identity")
+        if typ=="renamed" and (len(subjects)!=1 or len(successors)!=1 or subjects[0]!=successors[0]):
+            raise HistoricalEventError(f"{eid}: rename must preserve the same continuous place identity")
+        if typ=="split" and set(subjects).intersection(successors):
+            raise HistoricalEventError(f"{eid}: split successors must have distinct new place identities")
+        if typ=="merged" and set(subjects).intersection(successors):
+            raise HistoricalEventError(f"{eid}: merge successor must have a distinct place identity")
         if typ=="abolished" and successors: raise HistoricalEventError(f"{eid}: abolition cannot invent a successor")
         start=_date(e.get("valid_from"),f"{eid}.valid_from")
         end=e.get("valid_to")
