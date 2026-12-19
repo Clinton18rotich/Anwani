@@ -533,6 +533,38 @@
       "licensing": "repository_item_specific_license_requires_review",
       "commercial_use": "not_assessed",
       "notes": "The County Assembly committee collection lists a report dated 24 April 2024 with this title and Bills No. 2. This is a separate lead from the 2019 Amendment Bill. The report and underlying Bill have not yet been retrieved or reviewed; no legislative stage, passage, assent, commencement or legal effect is inferred."
+    },
+    {
+      "source_id": "SRC-033",
+      "authority": "County Government of Bomet",
+      "document": "About Bomet County — Administrative Units",
+      "classification": [
+        "county_administrative_overview",
+        "national_county_administrative_units"
+      ],
+      "publication_date": null,
+      "url": "https://bomet.go.ke/about",
+      "source_type": "official_county_government_webpage",
+      "verification_status": "official_page_observed_current_publication_date_not_stated",
+      "licensing": "website_terms_and_reuse_permissions_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "The page reports five sub-counties (constituencies), 25 wards, 66 locations, 177 sub-locations and 1,977 villages. It explicitly identifies locations and sub-locations as national-government administrative units and says the 2014 Bomet County Coordination Act established county sub-county, ward, community and village administration. Counts are source observations, not a verified current geospatial register."
+    },
+    {
+      "source_id": "SRC-034",
+      "authority": "Secondary legal commentary (Nyongesa Sande Law)",
+      "document": "Bomet County Coordination of Government Functions Act, 2014 — commentary",
+      "classification": [
+        "secondary_legal_commentary",
+        "county_decentralised_administration"
+      ],
+      "publication_date": "2026-09-05",
+      "url": "https://legal.nyongesasande.com/legislation/county-laws/bomet-county-government-functions-act-2014/",
+      "source_type": "secondary_legal_commentary",
+      "verification_status": "secondary_claims_identified_primary_gazette_not_yet_verified",
+      "licensing": "third_party_terms_require_review",
+      "commercial_use": "not_assessed",
+      "notes": "Secondary commentary claims Act No. 8 of 2014 and publication in the Bomet County Gazette Supplement on 28 July 2014, and summarises zones, areas and villages. Treat these as research leads only until corroborated against the official Gazette and complete primary Act. Do not use the commentary to assert village names, counts or boundaries."
     }
   ]
 }
