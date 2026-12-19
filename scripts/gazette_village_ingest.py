@@ -337,7 +337,8 @@ def main() -> int:
             "candidate_count": result["candidate_count"],
             "exception_count": len(result["exceptions"]),
             "duplicate_groups": len(result["duplicate_candidates"]),
-            "output": str(args.output),\n            "gazetteer_output": str(args.gazetteer_output) if args.gazetteer_output else None,
+            "output": str(args.output),
+            "gazetteer_output": str(args.gazetteer_output) if args.gazetteer_output else None,
         }, indent=2))
         return 0
     except GazetteIngestError as error:
