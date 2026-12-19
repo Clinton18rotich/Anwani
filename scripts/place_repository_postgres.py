@@ -24,70 +24,121 @@ class PostgresPlaceRepository:
             raise TypeError("connection_factory must be callable")
         self.connection_factory = connection_factory
 
+    @staticmethod
+    def _insert_place(cursor, place: dict) -> None:
+        """Insert the canonical place and its initial immutable evidence."""
+        version = place["version_record"]
+        cursor.execute(
+            """
+            INSERT INTO kg_place.place_records
+                (place_id, created_by_principal_ref, current_version)
+            VALUES (%s, %s, 1)
+            """,
+            (place["place_id"], place["created_by_principal_ref"]),
+        )
+        cursor.execute(
+            """
+            INSERT INTO kg_place.place_record_versions (
+                place_id, version, place_class, lifecycle_status,
+                privacy_class, verification_status, verification_scope,
+                valid_from, valid_to, source_refs, recorded_at,
+                recorded_by_principal_ref
+            ) VALUES (
+                %s, 1, %s, %s, %s, %s, %s, %s, %s, %s::jsonb,
+                %s, %s
+            )
+            """,
+            (
+                place["place_id"], version["place_class"],
+                version["lifecycle_status"], version["privacy_class"],
+                version["verification_status"], version.get("verification_scope"),
+                version.get("valid_from"), version.get("valid_to"),
+                json.dumps(version.get("sources", [])), version["recorded_at"],
+                version["recorded_by_principal_ref"],
+            ),
+        )
+        for name in place["names"]:
+            cursor.execute(
+                """
+                INSERT INTO kg_place.place_names (
+                    place_id, place_version, name_value, language_code,
+                    name_type, source_ref, valid_from, valid_to
+                ) VALUES (%s, 1, %s, %s, %s, %s, %s, %s)
+                """,
+                (
+                    place["place_id"], name["value"], name["language"],
+                    name["name_type"], name.get("source_ref"),
+                    name.get("valid_from"), name.get("valid_to"),
+                ),
+            )
+        cursor.execute(
+            """
+            INSERT INTO kg_place.place_events (
+                place_id, place_version, event_type,
+                actor_principal_ref, reason_code, event_metadata, occurred_at
+            ) VALUES (%s, 1, 'created', %s, 'candidate_created', %s::jsonb, %s)
+            """,
+            (
+                place["place_id"], place["created_by_principal_ref"],
+                json.dumps({"initial_status": version["lifecycle_status"]}),
+                version["recorded_at"],
+            ),
+        )
+
     def create_place(self, place: dict) -> None:
         """Atomically insert identity, version 1, names and creation event."""
-        version = place["version_record"]
+        with self.connection_factory() as connection:
+            with connection.cursor() as cursor:
+                self._insert_place(cursor, place)
+
+    def create_place_idempotent(
+        self, client_id: str, idempotency_key: str, request_sha256: str, place: dict
+    ) -> str:
+        """Create once per client/key; retries return the original permanent ID.
+
+        A transaction-scoped advisory lock serialises concurrent requests sharing
+        a client/key. The request digest prevents a key being reused for a
+        different payload. All writes, including the idempotency record, commit
+        or roll back together.
+        """
+        import re
+
+        if not client_id or not idempotency_key:
+            raise ValueError("client_id and idempotency_key are required")
+        if not isinstance(request_sha256, str) or not re.fullmatch(r"[a-f0-9]{64}", request_sha256):
+            raise ValueError("request_sha256 must be a lowercase SHA-256 hex digest")
+
         with self.connection_factory() as connection:
             with connection.cursor() as cursor:
                 cursor.execute(
-                    """
-                    INSERT INTO kg_place.place_records
-                        (place_id, created_by_principal_ref, current_version)
-                    VALUES (%s, %s, 1)
-                    """,
-                    (place["place_id"], place["created_by_principal_ref"]),
+                    "SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))",
+                    (client_id + ":" + idempotency_key,),
                 )
                 cursor.execute(
                     """
-                    INSERT INTO kg_place.place_record_versions (
-                        place_id, version, place_class, lifecycle_status,
-                        privacy_class, verification_status, verification_scope,
-                        valid_from, valid_to, source_refs, recorded_at,
-                        recorded_by_principal_ref
-                    ) VALUES (
-                        %s, 1, %s, %s, %s, %s, %s, %s, %s, %s::jsonb,
-                        %s, %s
-                    )
+                    SELECT request_sha256, place_id
+                      FROM kg_place.place_creation_idempotency
+                     WHERE client_id = %s AND idempotency_key = %s
+                     FOR UPDATE
                     """,
-                    (
-                        place["place_id"], version["place_class"],
-                        version["lifecycle_status"], version["privacy_class"],
-                        version["verification_status"], version.get("verification_scope"),
-                        version.get("valid_from"), version.get("valid_to"),
-                        json.dumps(version.get("sources", [])), version["recorded_at"],
-                        version["recorded_by_principal_ref"],
-                    ),
+                    (client_id, idempotency_key),
                 )
-                for name in place["names"]:
-                    cursor.execute(
-                        """
-                        INSERT INTO kg_place.place_names (
-                            place_id, place_version, name_value, language_code,
-                            name_type, source_ref, valid_from, valid_to
-                        ) VALUES (%s, 1, %s, %s, %s, %s, %s, %s)
-                        """,
-                        (
-                            place["place_id"], name["value"], name["language"],
-                            name["name_type"], name.get("source_ref"),
-                            name.get("valid_from"), name.get("valid_to"),
-                        ),
-                    )
-                cursor.execute(
-                    """
-                    INSERT INTO kg_place.place_events (
-                        place_id, place_version, event_type,
-                        actor_principal_ref, reason_code, event_metadata,
-                        occurred_at
-                    ) VALUES (%s, 1, 'created', %s, 'candidate_created',
-                              %s::jsonb, %s)
-                    """,
-                    (
-                        place["place_id"], place["created_by_principal_ref"],
-                        json.dumps({"initial_status": version["lifecycle_status"]}),
-                        version["recorded_at"],
-                    ),
-                )
+                existing = cursor.fetchone()
+                if existing is not None:
+                    if existing[0] != request_sha256:
+                        raise PlacePersistenceError("IDEMPOTENCY_KEY_REUSED")
+                    return existing[1]
 
+                self._insert_place(cursor, place)
+                cursor.execute(
+                    """
+                    INSERT INTO kg_place.place_creation_idempotency
+                        (client_id, idempotency_key, request_sha256, place_id)
+                    VALUES (%s, %s, %s, %s)
+                    """,
+                    (client_id, idempotency_key, request_sha256, place["place_id"]),
+                )
+                return place["place_id"]
 
     def _lock_current(self, cursor, place_id, expected_version):
         cursor.execute("SELECT current_version FROM kg_place.place_records WHERE place_id = %s FOR UPDATE", (place_id,))
