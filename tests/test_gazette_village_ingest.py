@@ -8,6 +8,7 @@ from scripts.gazette_village_ingest import (
     to_gazetteer_observations,
     ROOT,
 )
+from scripts.validate_national_gazetteer import validate_gazetteer
 
 
 class GazetteVillageIngestTests(unittest.TestCase):
@@ -109,6 +110,7 @@ class GazetteVillageIngestTests(unittest.TestCase):
         self.assertIsNone(record["anwani_place_id"])
         self.assertEqual(result["relationships"], [])
         self.assertFalse(result["policy"]["national_coverage_claimed"])
+        self.assertEqual(validate_gazetteer(result, self.sources)["records"], 1)
 
     def test_census_extract_keeps_census_namespace(self):
         row = self.row(
@@ -123,6 +125,23 @@ class GazetteVillageIngestTests(unittest.TestCase):
         )
         self.assertEqual(result["records"][0]["source_namespace"], "census_cartography")
         self.assertEqual(result["records"][0]["record_classification"], "census_village_reference")
+
+    def test_census_enumeration_area_is_not_converted_to_village(self):
+        row = self.row(
+            source_id="SRC-009",
+            record_classification="census_enumeration_area",
+            source_record_ref="KNBS-EA-REF-0001",
+        )
+        staging = ingest_rows([row], self.counties, self.sources)
+        result = to_gazetteer_observations(
+            staging, "2026-12-19T10:00:00Z",
+            "pending_review", "reference_only"
+        )
+        record = result["records"][0]
+        self.assertEqual(record["record_classification"], "census_enumeration_area")
+        self.assertEqual(record["source_namespace"], "census_cartography")
+        self.assertIsNone(record["anwani_place_id"])
+        self.assertEqual(validate_gazetteer(result, self.sources)["records"], 1)
 
     def test_conversion_requires_timezone_and_explicit_rights(self):
         staging = ingest_rows([self.row()], self.counties, self.sources)
