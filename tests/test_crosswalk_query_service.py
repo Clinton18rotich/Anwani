@@ -23,7 +23,7 @@ def event(**overrides):
 class CrosswalkQueryServiceTests(unittest.TestCase):
     def setUp(self):
         self.ledger = InMemoryDecisionLedger({"SRC-003", "SRC-004"})
-        self.ledger.append(event())
+        self.ledger.append(event(valid_from='2022-01-01'))
         self.records = [
             {"source_ref":"SRC-003","source_record_ref":"VILL-1","namespace":"national_administrative",
              "classification":"national_admin_village","official_name":"Example Village",
@@ -53,7 +53,7 @@ class CrosswalkQueryServiceTests(unittest.TestCase):
         self.assertEqual(result["relationship_count"], 0)
 
     def test_as_of_date_excludes_relationship_outside_validity(self):
-        result = self.service.get_record("SRC-003", "VILL-1", as_of_date="2010-01-01")
+        result = self.service.get_record("SRC-003", "VILL-1", as_of_date="2021-01-01")
         self.assertTrue(result["found"])
         self.assertEqual(result["relationship_count"], 0)
 
