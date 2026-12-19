@@ -60,14 +60,14 @@ class AdministrativeHierarchyExplorerTests(unittest.TestCase):
         self.assertEqual(result["root_count"], 0)
         self.assertEqual(result["requested_root_not_found"], "Bomet Central")
 
-    def test_temporal_filter_excludes_records_outside_validity(self):
+    def test_temporal_filter_marks_parent_outside_validity(self):
         records = [rec("P", "Parent", "national_admin_county", end="2015-12-31"),
                    rec("C", "Child", "national_admin_sub_county", ["P"], start="2010-01-01", end="2020-12-31")]
         explorer = AdministrativeHierarchyExplorer(records)
         result = explorer.explore(source_ref="SRC-003", namespace="national_government_register",
                                   as_of_date="2018-01-01")
         self.assertEqual(result["visible_record_count"], 1)
-        self.assertEqual(result["unresolved_parent_references"][0]["status"], "resolved_source_parent")
+        self.assertEqual(result["unresolved_parent_references"][0]["status"], "parent_outside_time_window")
 
     def test_cross_namespace_parent_is_not_joined(self):
         records = [
@@ -99,12 +99,14 @@ class AdministrativeHierarchyExplorerTests(unittest.TestCase):
         result = explorer.explore(source_ref="SRC-003", namespace="national_government_register")
         self.assertEqual(result["unresolved_parent_references"][0]["status"], "unresolved_missing_parent")
 
-    def test_cycle_is_rejected(self):
+    def test_incompatible_parent_direction_is_not_promoted_to_a_cycle(self):
         records = [rec("A", "A", "national_admin_county", ["B"]),
                    rec("B", "B", "national_admin_sub_county", ["A"])]
         explorer = AdministrativeHierarchyExplorer(records)
-        with self.assertRaisesRegex(HierarchyExplorerError, "cycle"):
-            explorer.explore(source_ref="SRC-003", namespace="national_government_register")
+        result = explorer.explore(source_ref="SRC-003", namespace="national_government_register")
+        self.assertEqual(result["unresolved_parent_references"][0]["status"],
+                         "incompatible_parent_classification")
+        self.assertFalse(result["identity_inferred"])
 
     def test_duplicate_source_key_rejected(self):
         with self.assertRaisesRegex(HierarchyExplorerError, "duplicate"):
