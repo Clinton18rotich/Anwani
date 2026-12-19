@@ -131,3 +131,21 @@ The service requires explicit history/search scopes and filters private resident
 **Important model limitation:** `place_events.occurred_at` records event occurrence and is not a second recorded-time clock. The timeline therefore does not claim a bitemporal “what Anwani knew at time T” view. Version and name assertions use their own `recorded_at` fields for `known_as_of` filtering. The current schema also does not yet implement the full dedicated rename/split/merge/abolition event model specified in `historical-place-identity.md`; these queries provide bitemporal version/name snapshots and typed relationship reads, not a complete historical legal gazetteer.
 
 No public HTTP route is enabled by this slice. Real database integration, permission-boundary tests against PostgreSQL, and a dedicated historical event schema remain required.
+
+
+## 11. Dedicated historical identity events
+
+The draft migration now includes `kg_place.historical_place_events`, separate from the operational audit timeline. It records event type, predecessor/subject IDs, successor IDs, valid-time interval, recorded time, evidence references, review status and reviewer metadata.
+
+Database checks enforce:
+- event-specific cardinality for split, merge, rename and abolition;
+- unique subject and successor IDs;
+- references to existing permanent Anwani place identities;
+- rename continuity (the same place ID before and after);
+- new identities for split/merge successors;
+- non-empty evidence references and a valid date interval;
+- reviewer role and timestamp for authoritative confirmation.
+
+Rows are append-only. The Python staging validator independently applies matching continuity rules and checks source references against the registered source catalogue.
+
+The SQL stores source references as identifiers but does not itself establish that the source catalogue entry is authentic, licensed for redistribution or competent to prove the event. The application must validate source registry membership and reviewers must assess legal effect. No event data has been loaded, and migration 003 remains DRAFT.
