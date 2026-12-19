@@ -86,6 +86,27 @@ class GeographicDatasetPackageTests(unittest.TestCase):
         with self.assertRaisesRegex(PackageVerificationError, "duplicate"):
             verify_package(path, digest)
 
+    def test_rejects_incomplete_shapefile_companion_set(self):
+        path = self.root / "incomplete-shapefile.zip"
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("county.shp", b"shape")
+            archive.writestr("county.dbf", b"attributes")
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        with self.assertRaisesRegex(PackageVerificationError, "missing a required"):
+            verify_package(path, digest)
+
+    def test_accepts_complete_shapefile_companion_names_without_extracting(self):
+        path = self.root / "complete-shapefile.zip"
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("county/County.SHP", b"shape")
+            archive.writestr("county/county.shx", b"index")
+            archive.writestr("county/COUNTY.dbf", b"attributes")
+            archive.writestr("county/County.prj", b"projection")
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        result = verify_package(path, digest)
+        self.assertEqual(result["archive"]["shapefile_dataset_count"], 1)
+        self.assertFalse(result["extraction_performed"])
+
     def test_rejects_extreme_zip_compression_ratio(self):
         path = self.root / "zip-bomb.zip"
         with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
