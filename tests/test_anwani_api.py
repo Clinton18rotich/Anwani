@@ -276,6 +276,21 @@ class AnwaniCountyApiTests(unittest.TestCase):
         self.assertEqual(missing["error"]["code"], "NOT_FOUND")
 
 
+    def test_capabilities_discovery_is_public_and_does_not_overstate_available_services(self):
+        status, headers, body = self.request("/v1/capabilities")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(headers["Cache-Control"], "no-store")
+        data = body["data"]
+        self.assertEqual(data["service_status"], "development_only")
+        self.assertEqual(data["dataset_release"], "0.1.0")
+        resources = {item["id"]: item for item in data["available_resources"]}
+        self.assertIn("GET /v1/counties", resources["county_reference"]["endpoints"])
+        self.assertIn("GET /v1/sources", resources["public_source_metadata"]["endpoints"])
+        self.assertIn("geocoding", data["not_yet_available"])
+        self.assertIn("routing", data["not_yet_available"])
+        self.assertNotIn("GET /v1/geocode", resources["county_reference"]["endpoints"])
+
+
 if __name__ == "__main__":
     unittest.main()
 
