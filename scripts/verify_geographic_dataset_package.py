@@ -77,6 +77,8 @@ def _inspect_geopackage(candidate):
                     raise PackageVerificationError("GeoPackage geometry column is missing from its feature table")
                 if geometry[3] not in srs_ids:
                     raise PackageVerificationError("GeoPackage geometry metadata references an unknown spatial reference")
+                if srs_id is not None and geometry[3] != srs_id:
+                    raise PackageVerificationError("GeoPackage content and geometry spatial references do not match")
                 feature_tables.append(table_name)
         foreign_key_errors = connection.execute("PRAGMA foreign_key_check").fetchall()
         if foreign_key_errors:
