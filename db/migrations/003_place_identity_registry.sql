@@ -391,7 +391,7 @@ DECLARE
 BEGIN
     SELECT count(*), count(DISTINCT value)
       INTO item_count, distinct_count
-      FROM jsonb_array_elements_text(NEW.subject_place_ids) AS value;
+      FROM jsonb_array_elements_text(NEW.subject_place_ids) AS item(value);
     IF item_count <> distinct_count THEN
         RAISE EXCEPTION 'Historical event subject place IDs must be unique'
             USING ERRCODE = '23514';
@@ -399,7 +399,7 @@ BEGIN
 
     SELECT count(*), count(DISTINCT value)
       INTO item_count, distinct_count
-      FROM jsonb_array_elements_text(NEW.successor_place_ids) AS value;
+      FROM jsonb_array_elements_text(NEW.successor_place_ids) AS item(value);
     IF item_count <> distinct_count THEN
         RAISE EXCEPTION 'Historical event successor place IDs must be unique'
             USING ERRCODE = '23514';
