@@ -47,14 +47,30 @@ def verify_package(path, expected_sha256, *, max_bytes=MAX_PACKAGE_BYTES):
                 if len(entries) > MAX_ARCHIVE_ENTRIES:
                     raise PackageVerificationError("archive contains too many entries")
                 expanded = 0
+                actual_expanded = 0
+                seen_names = set()
                 for entry in entries:
                     name = entry.filename.replace("\\\\", "/")
-                    parts = name.split("/")
-                    mode = entry.external_attr >> 16
-                    if name.startswith("/") or any(part in {"", ".", ".."} for part in parts if part != ""):
+                    if not name or "\\x00" in name or name.startswith("/") or name.startswith("//"):
                         raise PackageVerificationError("archive contains an unsafe path")
-                    if stat.S_ISLNK(mode):
-                        raise PackageVerificationError("archive contains a symbolic link")
+                    if len(name) >= 2 and name[1] == ":":
+                        raise PackageVerificationError("archive contains a drive-qualified path")
+                    parts = name.split("/")
+                    effective_parts = parts[:-1] if entry.is_dir() and parts[-1] == "" else parts
+                    if not effective_parts or any(part in {"", ".", ".."} for part in effective_parts):
+                        raise PackageVerificationError("archive contains an unsafe path")
+                    canonical_name = "/".join(effective_parts).casefold()
+                    if canonical_name in seen_names:
+                        raise PackageVerificationError("archive contains duplicate or case-colliding paths")
+                    seen_names.add(canonical_name)
+                    mode = entry.external_attr >> 16
+                    file_type = stat.S_IFMT(mode)
+                    if stat.S_ISLNK(mode) or (file_type and not (stat.S_ISREG(mode) or stat.S_ISDIR(mode))):
+                        raise PackageVerificationError("archive contains a symbolic link or special file")
+                    if entry.flag_bits & 0x1:
+                        raise PackageVerificationError("encrypted ZIP members are not accepted")
+                    if entry.compress_type not in {zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED}:
+                        raise PackageVerificationError("ZIP member uses an unsupported compression method")
                     expanded += entry.file_size
                     if expanded > MAX_EXPANDED_BYTES:
                         raise PackageVerificationError("archive expanded size exceeds limit")
@@ -62,9 +78,22 @@ def verify_package(path, expected_sha256, *, max_bytes=MAX_PACKAGE_BYTES):
                         raise PackageVerificationError("archive contains suspicious compression metadata")
                     if entry.compress_size and entry.file_size / entry.compress_size > MAX_COMPRESSION_RATIO:
                         raise PackageVerificationError("archive compression ratio exceeds limit")
-                archive_summary = {"entry_count": len(entries), "declared_expanded_bytes": expanded}
+                    if entry.is_dir():
+                        continue
+                    actual_member = 0
+                    with archive.open(entry, "r") as member:
+                        while chunk := member.read(1024 * 1024):
+                            actual_member += len(chunk)
+                            actual_expanded += len(chunk)
+                            if actual_member > entry.file_size or actual_expanded > MAX_EXPANDED_BYTES:
+                                raise PackageVerificationError("archive actual expanded bytes exceed declared limits")
+                    if actual_member != entry.file_size:
+                        raise PackageVerificationError("archive member size differs from its directory metadata")
+                archive_summary = {"entry_count": len(entries), "declared_expanded_bytes": expanded, "verified_expanded_bytes": actual_expanded, "extraction_performed": False}
         except zipfile.BadZipFile as exc:
             raise PackageVerificationError("ZIP package is corrupt") from exc
+        except (OSError, RuntimeError, NotImplementedError, EOFError) as exc:
+            raise PackageVerificationError("ZIP member could not be safely verified") from exc
 
     media_type = mimetypes.guess_type(candidate.name)[0] or "application/octet-stream"
     return {
