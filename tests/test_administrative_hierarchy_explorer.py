@@ -69,6 +69,31 @@ class AdministrativeHierarchyExplorerTests(unittest.TestCase):
         self.assertEqual(result["visible_record_count"], 1)
         self.assertEqual(result["unresolved_parent_references"][0]["status"], "resolved_source_parent")
 
+    def test_cross_namespace_parent_is_not_joined(self):
+        records = [
+            rec("P", "Census Sublocation Ref", "national_admin_sub_location", [],
+                namespace="national_government_register"),
+            rec("EA", "EA 1", "census_enumeration_area", ["P"], source="SRC-003",
+                namespace="census_cartography"),
+        ]
+        explorer = AdministrativeHierarchyExplorer(records)
+        result = explorer.explore(source_ref="SRC-003", namespace="census_cartography")
+        self.assertEqual(result["root_count"], 1)
+        self.assertEqual(result["unresolved_parent_references"][0]["status"],
+                         "unresolved_cross_namespace_parent")
+
+    def test_parent_outside_selected_time_window_is_reported(self):
+        records = [
+            rec("P", "Parent", "national_admin_county", end="2015-12-31"),
+            rec("C", "Child", "national_admin_sub_county", ["P"],
+                start="2010-01-01", end="2020-12-31"),
+        ]
+        result = AdministrativeHierarchyExplorer(records).explore(
+            source_ref="SRC-003", namespace="national_government_register",
+            as_of_date="2018-01-01")
+        self.assertEqual(result["unresolved_parent_references"][0]["status"],
+                         "parent_outside_time_window")
+
     def test_unresolved_parent_is_reported(self):
         explorer = AdministrativeHierarchyExplorer([rec("V", "Village", "national_admin_village", ["MISSING"])])
         result = explorer.explore(source_ref="SRC-003", namespace="national_government_register")
