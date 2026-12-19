@@ -84,6 +84,11 @@ source-to-record verification.
 The project maintains a source register, evidence records and
 documented exceptions.
 
+The development API exposes a public `GET /v1/capabilities` discovery
+endpoint. It reports the currently available county/source metadata
+resources and explicitly lists geocoding, place search, verified boundaries
+and routing as unavailable until their data and release gates are met.
+
 A source being registered or its document being inspected does not
 automatically verify every geographical record extracted from it.
 
