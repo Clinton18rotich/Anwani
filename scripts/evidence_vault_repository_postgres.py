@@ -1,5 +1,7 @@
 """Parameterised PostgreSQL repository for Anwani Evidence Vault metadata."""
 from __future__ import annotations
+import json
+from uuid import uuid4
 
 
 class PostgresEvidenceVaultRepository:
@@ -39,8 +41,36 @@ class PostgresEvidenceVaultRepository:
                     (event["event_id"],event["evidence_id"],event["event_type"],
                      event.get("resulting_status"),event["actor_principal_ref"],
                      event["purpose"],event.get("reason"),event.get("access_grant_ref"),
-                     event["recorded_at"],__import__("json").dumps(event.get("event_metadata",{}))),
+                     event["recorded_at"],json.dumps(event.get("event_metadata",{}))),
                 )
+
+    def record_event(self, evidence_id, event_type, actor_ref, purpose,
+                     recorded_at, metadata=None, reason=None):
+        self.append_event({
+            "event_id":"AEVE-"+uuid4().hex,
+            "evidence_id":evidence_id,
+            "event_type":event_type,
+            "actor_principal_ref":actor_ref,
+            "purpose":purpose,
+            "reason":reason,
+            "recorded_at":recorded_at,
+            "event_metadata":metadata or {},
+        })
+
+    def record_review(self, evidence_id, status, reviewer_ref, reason, recorded_at):
+        if status not in {"reviewed","accepted","disputed","rejected","superseded"}:
+            raise ValueError("invalid review status")
+        self.append_event({
+            "event_id":"AEVE-"+uuid4().hex,
+            "evidence_id":evidence_id,
+            "event_type":"status_changed",
+            "resulting_status":status,
+            "actor_principal_ref":reviewer_ref,
+            "purpose":"Evidence review status decision.",
+            "reason":reason,
+            "recorded_at":recorded_at,
+            "event_metadata":{},
+        })
 
     def list_events(self, evidence_id, limit=100):
         if not isinstance(limit,int) or isinstance(limit,bool) or not 1 <= limit <= 500:
