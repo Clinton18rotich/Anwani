@@ -146,3 +146,21 @@ Anwani does not receive shipment tracking responsibility and does not declare a 
 6. Implement search/geocoding only after eligible place datasets and licensing are approved.
 7. Implement spatial endpoints only after authoritative geometry is acquired and validated.
 8. Publish OpenAPI specification and client integration examples.
+
+## 13. Future route distance and travel-time contract
+
+Routing and travel-time estimation are future capabilities and are not implemented or available in the current service. The API must not advertise or accept production route requests until licensed road/water network data, route profiles, quality validation, operations and test coverage are in place.
+
+The reserved endpoint is POST /v1/routes/estimate — estimate one or more route legs for an explicitly selected travel profile.
+
+A future request contains origin and destination as either approved Anwani place IDs or authorised operational coordinates, a supported route profile, and optional constraints. Exact operational coordinates are sensitive and require a separately authorised private-location scope; they must not be logged or persisted as public place data.
+
+A successful response includes route geometry or a separately authorised geometry reference; route distance with units and network type (road, waterway or other); estimated travel duration and confidence/range information; selected profile and constraints applied; route engine and network-data release/version; calculation timestamp, freshness and limitations; and explicit indication whether the route is verified, provisional or unavailable.
+
+Supported profiles must be explicit and data-backed. Candidate profiles include pedestrian, motorcycle, light vehicle, heavy truck, refrigerated transport, livestock transport and water vessel. A profile must not be enabled merely because it is named in the API contract. Cargo suitability and vehicle legal/operating authority remain Logistics responsibilities; Anwani estimates geographic routes, it does not authorise a vehicle to carry cargo.
+
+Anwani must not substitute straight-line distance, a county/sub-county centroid, or an administrative boundary for a traversable road/water route. If the network is incomplete or a rural entrance cannot be resolved, return a structured ROUTE_UNAVAILABLE or DESTINATION_UNRESOLVED result and allow Logistics to collect a customer-confirmed pin or landmark marked with its provenance. Do not invent an ETA.
+
+For multi-leg journeys, Logistics—not Anwani—combines individual leg durations with scheduled departures, loading/unloading, hub dwell, handovers, service windows and operational buffers. Anwani returns network travel estimates, not a delivery promise. Live driver telemetry, traffic observations where not licensed/available, shipment status and proof of delivery remain outside Anwani's responsibility.
+
+The GET /v1/capabilities endpoint must continue to list route estimation and travel-time estimates as unavailable until implementation and release gates pass. Once released, it must publish exact supported profiles, network coverage, limitations, pricing/entitlement and versioning policy.
