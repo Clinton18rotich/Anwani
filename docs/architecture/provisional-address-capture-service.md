@@ -1,6 +1,6 @@
 # Provisional Address Capture Domain Service
 
-**Status:** Domain validation and repository contract implemented; no HTTP endpoint or production database adapter is connected. Migration 002 remains DRAFT.
+**Status:** Domain validation and repository contract implemented; private discovery orchestration is implemented as a separate domain service. No HTTP endpoint or production database adapter is connected. Migration 002 remains DRAFT.
 
 ## Scope
 
@@ -27,9 +27,9 @@ Residential, building, apartment and farm records default to private-residential
 
 The service does not return coordinates, landmark text or access instructions in its creation response. Exact coordinates and directions belong in protected storage with access controls and encryption. Do not place private coordinates in logs, QR payloads, public search indexes or analytics. Device location is captured only after an explicit foreground user action in the client.
 
-## Duplicate detection
+## Duplicate detection and discovery
 
-This first slice intentionally does not auto-deduplicate. A later duplicate-candidate service must use private, access-controlled spatial queries, accuracy-aware proximity and human confirmation. Nearby points are not proof of duplicate identity: separate entrances, units, farms and buildings can be close together.
+The separate `address_registration_workflow.py` coordinates the capture validator with the duplicate-candidate engine. It requires distinct `address_discovery` consent before spatial lookup, requests a bounded set of nearby records from an injected repository, returns privacy-minimised possible-match summaries, and requires explicit confirmation before creating a new address. Manual-description-only capture remains available without spatial discovery consent. The repository must use an indexed query and enforce caller-specific visibility; this domain layer does not scan the national register. Discovery remains advisory and does not automatically merge or block records.
 
 ## Repository contract
 
