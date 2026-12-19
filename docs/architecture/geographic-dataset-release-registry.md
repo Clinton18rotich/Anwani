@@ -51,7 +51,7 @@ Census enumeration areas, census village references, national administrative vil
 Implemented:
 - `scripts/validate_geographic_dataset_releases.py`;
 - an intentionally empty registry at `data/staging/geographic-dataset-releases.json`;
-- `scripts/intake_geographic_dataset_package.py`, which accepts a local package plus provenance metadata, verifies the source is registered, enforces a configurable byte limit, rejects symlink/non-regular inputs, computes SHA-256 from the copied bytes, and writes a private package plus mode-0600 JSON receipt under a mode-0700 storage directory; GeoJSON is parsed as RFC 7946 FeatureCollection data, its feature count is computed from content, coordinates are checked for finite WGS84 ranges, likely personal-data property names are rejected, and parsing is capped at 64 MiB;
+- `scripts/intake_geographic_dataset_package.py`, which accepts a local package plus provenance metadata, verifies the source is registered, enforces a configurable byte limit, rejects symlink/non-regular inputs, computes SHA-256 from the copied bytes, and writes a private package plus mode-0600 JSON receipt under a mode-0700 storage directory; GeoJSON is parsed as RFC 7946 FeatureCollection data, its feature count is computed from content, coordinates are checked for finite WGS84 ranges, likely personal-data property names, including nested property objects, are rejected, and parsing is capped at 64 MiB;
 - automated contract and intake security tests.
 
 Not implemented:
