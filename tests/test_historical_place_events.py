@@ -17,6 +17,15 @@ class HistoricalPlaceEventTests(unittest.TestCase):
  def test_abolition_has_no_successor(self):
   e={**BASE,"event_type":"abolished"}
   with self.assertRaises(HistoricalEventError): validate(doc(e),SOURCES)
+ def test_rename_must_preserve_same_identity(self):
+  e={**BASE,"successor_place_ids":["ANW-DIFFERENT00001"]}
+  with self.assertRaises(HistoricalEventError): validate(doc(e),SOURCES)
+ def test_split_successors_must_be_new_identities(self):
+  e={**BASE,"event_type":"split","successor_place_ids":["ANW-PLACE000001","ANW-PLACE000002"]}
+  with self.assertRaises(HistoricalEventError): validate(doc(e),SOURCES)
+ def test_merge_successor_must_be_distinct(self):
+  e={**BASE,"event_type":"merged","subject_place_ids":["ANW-PLACE000001","ANW-PLACE000002"],"successor_place_ids":["ANW-PLACE000001"]}
+  with self.assertRaises(HistoricalEventError): validate(doc(e),SOURCES)
  def test_unknown_source_rejected(self):
   e={**BASE,"evidence_refs":["SRC-999"]}
   with self.assertRaises(HistoricalEventError): validate(doc(e),SOURCES)
