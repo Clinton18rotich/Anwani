@@ -11,7 +11,9 @@ from pathlib import Path
 
 from scripts.validate_geographic_dataset_releases import ReleaseManifestError
 
-MAX_GEOJSON_BYTES = 64 * 1024 * 1024\n\nGEOMETRIES = {
+MAX_GEOJSON_BYTES = 64 * 1024 * 1024
+
+GEOMETRIES = {
     "Point", "MultiPoint", "LineString", "MultiLineString",
     "Polygon", "MultiPolygon", "GeometryCollection",
 }
@@ -88,6 +90,8 @@ def _geometry(value):
 
 
 def inspect_geojson(path: Path):
+    if path.stat().st_size > MAX_GEOJSON_BYTES:
+        raise GeoJSONInspectionError("GeoJSON exceeds the 64 MiB inspection limit")
     try:
         document = json.loads(path.read_text(encoding="utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
