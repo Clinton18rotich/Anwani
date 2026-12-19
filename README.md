@@ -281,3 +281,5 @@ Bomet's dated 2021, 2025 and 2026 sub-ward staffing schedules are recorded as se
 The 2 April 2026 official Bomet vacancy schedule's 182 Sub-Ward Administrator Assistant III area rows are transcribed in `data/staging/bomet-subward-candidates-2026.json`. Blank source parent cells remain unresolved; the records are staffing-area references, not verified legal boundaries.
 
 Bomet's 2025 recruitment evidence includes two separate official county-hosted schedule versions (177 and 180 positions); the discrepancy is retained as unresolved rather than interpreted as a change in legal geography.
+
+The 2026 recruitment sequence is now recorded as 182 base posts in the 2 April advertisement plus four additional posts in the 8 April addendum (186 recruitment posts if additive). The advertisement explicitly supersedes the 2025 public recruitment advertisement; the 177-row 2025 Job Indent is retained as a separate planning source.
