@@ -53,5 +53,7 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_administrative_hierarchy_explorer.py'
       - name: Test provisional address capture
         run: python -m unittest discover -s tests -p 'test_provisional_address_capture.py'
+      - name: Test address duplicate-candidate detection
+        run: python -m unittest discover -s tests -p 'test_address_duplicate_detection.py'
       - name: Run data-quality tests
         run: python -m unittest discover -s tests
