@@ -1,0 +1,146 @@
+# Anwani–Chukua address resolution and private disclosure API contract v1
+
+**Status:** Approved target API contract; endpoints are not implemented or publicly available.
+**Owners:** Anwani (address identity and disclosure authority); Chukua (shipment execution and operational snapshot).
+**Scope:** Kenya-first; versioned platform-to-platform integration.
+
+## 1. Authority and separation
+
+Anwani is the only authority for permanent place/address identity, stable address IDs, address versions, geographic relationships, source provenance and verification state.
+
+Chukua is the only authority for shipment-specific operational destination selection, confirmed delivery entrance or handover point, route execution, driver telemetry, custody and proof of delivery.
+
+Chukua must not maintain a competing permanent address register. A Chukua shipment may retain an encrypted, purpose-limited snapshot of data disclosed by Anwani, but that snapshot is a cache/evidence copy for that shipment—not a new address, an address correction or an authoritative record.
+
+## 2. API availability and versioning
+
+The current Anwani development API exposes county reference and public source metadata only. The address and disclosure operations below are a target contract, not live endpoints. The public capabilities response must not advertise these operations as available until implementation, security review, tests and a versioned dataset release are complete.
+
+All operations use HTTPS, bearer client credentials, explicit scopes, bounded request/response sizes, request IDs and machine-readable errors. Client credentials are issued separately for Chukua and must be revocable independently.
+
+## 3. Public address resolution
+
+### Target operation
+
+`GET /v1/addresses/{addressId}?version={addressVersion}`
+
+Required scope: `geography:addresses:read`.
+
+The response is a non-secret address binding and must include:
+
+- stable `address_id`;
+- immutable `address_version`;
+- `api_version`;
+- `dataset_release`;
+- `retrieved_at`;
+- address/destination classification;
+- customer-safe human-readable description and geographic context, where available;
+- explicit resolution/verification status;
+- source/provenance references and relevant source status.
+
+The response must not include private coordinates, resident identity, recipient phone, gate codes, entrance/access instructions or other private data. The exact allowlist must be enforced server-side.
+
+The address version is required. A request for an unavailable historical version returns a specific not-found/version-unavailable error; the API must not silently substitute the latest version.
+
+## 4. Purpose-bound private disclosure
+
+### Target operation
+
+`POST /v1/disclosures`
+
+Required scope: `geography:addresses:disclose`.
+Required header: `Idempotency-Key`.
+
+The request must bind all of the following:
+
+- address ID and exact address version;
+- requesting platform identity (Chukua);
+- Chukua shipment reference;
+- authenticated participant identity and participant role;
+- declared purpose: pickup, delivery, return or authorised support;
+- exact requested field set (least privilege);
+- a consent assertion issued through an Anwani-controlled consent flow;
+- requested expiry, bounded by Anwani policy.
+
+A plain `consent=true`, a user ID, a shipment ID or knowledge of an Anwani ID is not consent. The consent assertion must be verifiable by Anwani, bound to the address/version, shipment, requesting platform, participant, purpose and allowed fields, and protected against replay.
+
+### Successful response
+
+Return only the approved fields and include:
+
+- disclosure/grant reference;
+- address ID and exact address version;
+- Chukua shipment reference and participant binding;
+- granted purpose and field set;
+- issued and expiry timestamps;
+- retrieval timestamp;
+- API version and dataset release;
+- provenance/source references and verification state;
+- a unique response/request ID.
+
+Private fields are delivered only over authenticated TLS. Chukua must encrypt any retained copy at rest using managed keys, keep the Anwani references and provenance beside the encrypted envelope, and never put private fields in normal shipment summaries, public tracking, analytics or application logs.
+
+### Revocation
+
+Target operation: `POST /v1/disclosures/{disclosureId}/revoke`.
+
+Anwani records revocation as an auditable event. Chukua must stop subsequent access, invalidate its local grant and apply retention rules to any snapshot already lawfully retained for active delivery, dispute or statutory evidence. Revocation does not rewrite shipment history or erase records that must lawfully be retained; access to retained evidence remains separately controlled.
+
+## 5. Chukua snapshot and operational entrance rules
+
+If an authorised disclosure supplies exact location fields, Chukua stores them in a separate encrypted shipment-scoped snapshot. The snapshot metadata must include:
+
+- source system = Anwani;
+- address ID and address version;
+- API version and dataset release;
+- source/provenance references and verification status;
+- retrieved and locally captured timestamps;
+- disclosure/grant reference;
+- shipment reference, purpose, participant and permitted field set;
+- encryption key reference and storage status.
+
+The operational entrance or handover point confirmed for a specific delivery is a separate shipment-level observation. It may be more precise than the permanent address record, but it does not silently update Anwani. Any proposal to update the permanent address must go through Anwani's own authorised correction workflow with evidence and version history.
+
+A centroid, village point, building centroid, stale pin or device observation is not proof of a reachable entrance. Chukua must obtain customer confirmation and independently assess serviceability.
+
+## 6. Errors and outage behaviour
+
+The API must distinguish at least:
+
+- `ADDRESS_NOT_FOUND`;
+- `ADDRESS_VERSION_NOT_FOUND`;
+- `ADDRESS_NOT_DISCLOSABLE`;
+- `CONSENT_INVALID`;
+- `CONSENT_SCOPE_MISMATCH`;
+- `DISCLOSURE_EXPIRED`;
+- `DISCLOSURE_REVOKED`;
+- `FIELD_NOT_PERMITTED`;
+- `IDEMPOTENCY_CONFLICT`;
+- `CLIENT_SCOPE_DENIED`;
+- `RATE_LIMITED`;
+- `SERVICE_UNAVAILABLE`.
+
+Errors must not reveal whether a private address belongs to a named person. Use generic denial responses where existence itself is sensitive.
+
+A temporary Anwani outage must not corrupt a shipment or silently replace its destination. Chukua may continue from a previously authorised, encrypted snapshot while marking the enrichment as stale and respecting its expiry and purpose limits. If no valid snapshot exists, Chukua must ask the customer to reconfirm or use an explicitly agreed alternative; it must not invent an Anwani identity or verification state.
+
+## 7. Event and audit requirements
+
+Anwani audits disclosure issuance, access, denial, expiry and revocation. Chukua audits local grant creation, each private-field read, denied access, snapshot creation, expiry and deletion/retention decision.
+
+Audit records contain references, actors, purposes, field names, outcomes and timestamps—not plaintext coordinates, phone numbers, gate codes or access instructions.
+
+Both platforms use correlation IDs and idempotency keys for cross-platform operations. Retries must be safe. Neither platform depends on synchronous availability of the other for unrelated functions.
+
+## 8. Implementation gates
+
+Before enabling the integration in production:
+
+1. Anwani implements and tests versioned address retrieval and disclosure/consent endpoints.
+2. Anwani publishes these capabilities only after data governance, privacy, licensing and access-control review.
+3. Chukua implements the client adapter, strict response validation, immutable shipment binding and encrypted snapshot persistence.
+4. Chukua connects its grant service to persistent authorisation, revocation and append-only access auditing.
+5. Both sides test consent mismatch, replay, expiry, revocation, idempotency, API outage, stale snapshot, address-version change and historical shipment integrity.
+6. Security review verifies key management/rotation, log redaction, least-privilege scopes, tenant isolation and data-retention controls.
+
+No implementation may treat this target contract as evidence that an endpoint, dataset or production capability already exists.
