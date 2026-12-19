@@ -799,8 +799,15 @@ DECLARE
     previous_state TEXT;
 BEGIN
     PERFORM pg_advisory_xact_lock(hashtextextended(NEW.evidence_id, 2));
-    SELECT recorded_at, initial_status INTO previous_at, initial_state
-      FROM kg_place.evidence_objects WHERE evidence_id = NEW.evidence_id;
+    SELECT GREATEST(
+               o.recorded_at,
+               COALESCE((SELECT max(e.recorded_at)
+                           FROM kg_place.evidence_events e
+                          WHERE e.evidence_id = o.evidence_id), o.recorded_at)
+           ), o.initial_status
+      INTO previous_at, initial_state
+      FROM kg_place.evidence_objects o
+     WHERE o.evidence_id = NEW.evidence_id;
     IF previous_at IS NULL THEN
         RAISE EXCEPTION 'Evidence object does not exist' USING ERRCODE = '23503';
     END IF;
