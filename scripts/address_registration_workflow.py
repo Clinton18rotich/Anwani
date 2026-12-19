@@ -93,16 +93,19 @@ class AddressRegistrationWorkflow:
                 raise AddressRegistrationWorkflowError(
                     "DISCOVERY_RESULT_LIMIT", "nearby-address repository returned an invalid result set"
                 )
-            comparisons = [
-                {
+            comparisons = []
+            for item in nearby:
+                if not isinstance(item, dict):
+                    raise AddressRegistrationWorkflowError(
+                        "DISCOVERY_DATA_INVALID", "nearby-address repository returned a malformed record"
+                    )
+                comparisons.append({
                     "address_id": item.get("address_id"),
                     "feature_type": item.get("feature_type"),
                     "latitude": item.get("latitude"),
                     "longitude": item.get("longitude"),
                     "horizontal_accuracy_m": item.get("horizontal_accuracy_m"),
-                }
-                for item in nearby
-            ]
+                })
             comparisons.append({
                 "address_id": NEW_ADDRESS_SENTINEL,
                 "feature_type": capture["feature_type"],
