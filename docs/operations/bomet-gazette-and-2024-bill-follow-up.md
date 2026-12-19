@@ -58,3 +58,20 @@ This is valuable evidence of the County Government's published administrative fr
 - SRC-032: 2024 Bills No. 2 committee report catalogue listing; document not retrieved.
 - SRC-033: official Bomet County administrative overview.
 - SRC-034: secondary legal commentary identifying Gazette publication/Act-number leads; primary Gazette verification outstanding.
+
+
+## KNBS census village geography: additional evidence
+
+The 2009 census methodology records mapping visits to over 7,000 sub-locations and over 100,000 villages nationally to compile Enumeration Area maps (SRC-037). This establishes the scale of the historical cartographic exercise, not a current village count or proof that a complete gazetteer is publicly downloadable.
+
+The 2021 Joint National Assembly/Senate Committee report records KNBS evidence that cartographic mapping covers every village and can identify the administrative unit to which a village belongs, from sub-location through national level, and its political ward (SRC-045). This is a parliamentary record of KNBS evidence, not the underlying dataset. The phrase village (enumeration area) in that report must not collapse feature types: an EA may be a village, group of villages or part of a village.
+
+KNBS's 2019 analytical methodology states that GPS coordinates for homesteads, households and other points of interest were captured with stated accuracy of approximately ±5 metres, with EA maps built over recent aerial photographs and satellite imagery (SRC-046). This is not a blanket guarantee for every coordinate or village boundary and does not authorise release of household points.
+
+### Expanded KNBS data-access request
+
+Request separate 2009 and 2019 snapshots with village gazetteers and source codes; village-to-EA crosswalks with cardinality and validity dates; village boundary representations with CRS, scale, accuracy, method and validity; EA polygons and code dictionaries; village-to-historical/current administrative relationships; village-to-political-ward crosswalks; aliases and split/merge/retirement history; map indexes, data dictionaries, metadata and update logs; and separate licence terms for each dataset. Request a privacy-screened village-level product only. Explicitly exclude household names, household-head names, personal identifiers, questionnaire responses and exact household GPS points.
+
+### Bomet source ingestion safeguards
+
+Load any released Bomet data into quarantine first. Validate file integrity, schema, CRS, source release, code uniqueness and geometry metadata. Count villages, EAs and crosswalk rows independently. Compare 2009 and 2019 records using names and codes as evidence, not automatic identity. Keep political ward membership separate from administrative parentage. Send unresolved parentage, spelling and boundary cases for competent-authority/community review before promotion.
