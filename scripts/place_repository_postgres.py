@@ -84,6 +84,83 @@ class PostgresPlaceRepository:
                     ),
                 )
 
+
+    def _lock_current(self, cursor, place_id, expected_version):
+        cursor.execute("SELECT current_version FROM kg_place.place_records WHERE place_id = %s FOR UPDATE", (place_id,))
+        row = cursor.fetchone()
+        if row is None:
+            raise PlacePersistenceError("PLACE_NOT_FOUND")
+        if row[0] != expected_version:
+            raise PlaceVersionConflict("PLACE_VERSION_CONFLICT")
+
+    def append_place_version(self, place_id: str, version: dict) -> None:
+        expected = version["expected_version"]
+        with self.connection_factory() as connection:
+            with connection.cursor() as cursor:
+                self._lock_current(cursor, place_id, expected)
+                cursor.execute("""INSERT INTO kg_place.place_record_versions
+                    (place_id, version, place_class, lifecycle_status, privacy_class,
+                     verification_status, verification_scope, valid_from, valid_to,
+                     source_refs, recorded_at, recorded_by_principal_ref)
+                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s)""",
+                    (place_id, expected + 1, version["place_class"], version["lifecycle_status"],
+                     version["privacy_class"], version["verification_status"],
+                     version.get("verification_scope"), version.get("valid_from"),
+                     version.get("valid_to"), json.dumps(version.get("sources", [])),
+                     version["recorded_at"], version["recorded_by_principal_ref"]))
+                cursor.execute("""INSERT INTO kg_place.place_names
+                    (place_id, place_version, name_value, language_code, name_type,
+                     source_ref, valid_from, valid_to)
+                    SELECT place_id, %s, name_value, language_code, name_type,
+                           source_ref, valid_from, valid_to
+                      FROM kg_place.place_names WHERE place_id = %s AND place_version = %s""",
+                    (expected + 1, place_id, expected))
+                cursor.execute("""INSERT INTO kg_place.place_events
+                    (place_id, place_version, event_type, actor_principal_ref,
+                     reason_code, event_metadata, occurred_at)
+                    VALUES (%s,%s,'attributes_revised',%s,'attributes_revised',%s::jsonb,%s)""",
+                    (place_id, expected + 1, version["recorded_by_principal_ref"],
+                     json.dumps({"previous_version": expected}), version["recorded_at"]))
+
+    def append_name(self, place_id: str, version: int, name: dict) -> None:
+        with self.connection_factory() as connection:
+            with connection.cursor() as cursor:
+                self._lock_current(cursor, place_id, version)
+                cursor.execute("""INSERT INTO kg_place.place_names
+                    (place_id, place_version, name_value, language_code, name_type,
+                     source_ref, valid_from, valid_to)
+                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""",
+                    (place_id, version, name["value"], name["language"], name["name_type"],
+                     name.get("source_ref"), name.get("valid_from"), name.get("valid_to")))
+                cursor.execute("""INSERT INTO kg_place.place_events
+                    (place_id, place_version, event_type, actor_principal_ref,
+                     reason_code, event_metadata, occurred_at)
+                    VALUES (%s,%s,'name_added',%s,'name_added',%s::jsonb,%s)""",
+                    (place_id, version, name["recorded_by_principal_ref"],
+                     json.dumps({"name_type": name["name_type"]}), name["recorded_at"]))
+
+    def append_relationship(self, place_id: str, version: int, relationship: dict) -> None:
+        with self.connection_factory() as connection:
+            with connection.cursor() as cursor:
+                self._lock_current(cursor, place_id, version)
+                cursor.execute("""INSERT INTO kg_place.place_relationships
+                    (source_place_id, source_version, relationship_type, target_place_id,
+                     relationship_status, valid_from, valid_to, source_refs, recorded_by_principal_ref)
+                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s)""",
+                    (place_id, version, relationship["relationship_type"],
+                     relationship["target_place_id"], relationship["relationship_status"],
+                     relationship.get("valid_from"), relationship.get("valid_to"),
+                     json.dumps(relationship.get("sources", [])),
+                     relationship["recorded_by_principal_ref"]))
+                cursor.execute("""INSERT INTO kg_place.place_events
+                    (place_id, place_version, event_type, actor_principal_ref,
+                     reason_code, event_metadata)
+                    VALUES (%s,%s,'relationship_asserted',%s,'relationship_asserted',%s::jsonb)""",
+                    (place_id, version, relationship["recorded_by_principal_ref"],
+                     json.dumps({"relationship_type": relationship["relationship_type"],
+                                 "target_place_id": relationship["target_place_id"],
+                                 "relationship_status": relationship["relationship_status"]})))
+
     def get_place(self, place_id: str) -> dict | None:
         with self.connection_factory() as connection:
             with connection.cursor() as cursor:
