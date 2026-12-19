@@ -81,15 +81,21 @@
     },
     {
       "id": "BOM-SW-F011",
-      "subject": "Conflicting official Bomet 2025 recruitment schedule totals",
-      "finding": "Two county-hosted 2025 documents show different Sub-Ward Administrator Assistant III totals: SRC-028 advertises 177 positions, while SRC-030 (17 April 2025 declared vacancies) advertises 180 and enumerates 180 schedule rows. Both are official county-hosted records. The available evidence does not establish whether one superseded the other, whether their scopes differ, or whether the additional rows represent geographic changes. Preserve both versions; do not collapse the count or promote either to a legal boundary register.",
-      "status": "OFFICIAL_SOURCE_VERSION_CONFLICT_177_VS_180_UNRESOLVED"
+      "subject": "2025 Bomet job indent and declared-vacancies advertisement are different source types",
+      "finding": "SRC-028 is a County-hosted Job Indent PDF with a 177-area schedule; SRC-030 is the separately published declared-vacancies advertisement with 180 posts. These are not interchangeable records or competing legal registers. Preserve both with their distinct document types. The 2 April 2026 recruitment advertisement (SRC-029) explicitly says it supersedes the earlier advertisement issued 17 April 2025; it does not erase the historical job-indent evidence. None of these staffing documents proves legal sub-ward boundaries.",
+      "status": "DISTINCT_JOB_INDENT_AND_RECRUITMENT_AD_DOCUMENTS_NOT_LEGAL_BOUNDARY_PROOF"
     },
     {
       "id": "BOM-SW-F012",
       "subject": "8 April 2026 addendum — four additional sub-ward staffing areas",
       "finding": "The official County Government careers archive lists an 8 April 2026 addendum. It expressly labels four Sub-Ward Administrator Assistant III posts as additional and lists four area tuples: Chepalungu / Siongiroi / Siongiroi; Sotik / Kapletundo / Lelechwet; Konoin / Kimulot / Mugenyi; Bomet East / Kembu / Mogoma. These four records are distinct from the 182 rows in the 2 April base advertisement. If all are additive as the addendum states, the recruitment plan totals 186 positions. They remain staffing-area references, not boundary evidence.",
       "status": "FOUR_ADDITIONAL_POSTS_OFFICIAL_ADDENDUM_NOT_BOUNDARY_PROOF"
+    },
+    {
+      "id": "BOM-SW-F013",
+      "subject": "2026 advertisement supersession statement",
+      "finding": "The closing section of the 2 April 2026 County recruitment advertisement explicitly states that it supersedes the earlier advertisement issued 17 April 2025. This establishes the recruitment-advertisement sequence for the 2025 public advert and 2026 base advert. It does not make the recruitment schedule a legal boundary register, and the separate 2025 Job Indent remains a distinct planning document.",
+      "status": "SUPERSESSION_EXPLICIT_IN_2026_ADVERTISEMENT"
     }
   ],
   "classification_policy": {
