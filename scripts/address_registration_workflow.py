@@ -60,6 +60,16 @@ class AddressRegistrationWorkflow:
         except AddressCaptureError:
             raise
 
+        if capture["latitude"] is None:
+            return {
+                "discovery_status": "not_spatially_resolved",
+                "search_performed": False,
+                "coverage_complete": False,
+                "possible_matches": [],
+                "registration_allowed": True,
+                "message": "No location pin was supplied; a text-described provisional address can still be registered.",
+            }
+
         # Discovery is a distinct purpose. Registration consent alone must not
         # silently authorise a nearby-address lookup.
         consent_ref = capture["consent_record_ref"]
@@ -70,16 +80,6 @@ class AddressRegistrationWorkflow:
                 "DISCOVERY_CONSENT_NOT_CONFIRMED",
                 "consent could not be confirmed for nearby-address discovery",
             )
-
-        if capture["latitude"] is None:
-            return {
-                "discovery_status": "not_spatially_resolved",
-                "search_performed": False,
-                "coverage_complete": False,
-                "possible_matches": [],
-                "registration_allowed": True,
-                "message": "No location pin was supplied; a text-described provisional address can still be registered.",
-            }
 
         try:
             nearby = self.repository.find_nearby_addresses(
