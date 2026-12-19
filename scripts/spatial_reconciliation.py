@@ -20,7 +20,7 @@ class SpatialEvidenceError(ValueError):
     pass
 
 ALLOWED_GEOMETRIES = {"Polygon", "MultiPolygon"}
-ALLOWED_CRS = {"EPSG:4326", "EPSG:21037", "EPSG:21036"}
+ALLOWED_CRS = {"EPSG:4326", "EPSG:32737", "EPSG:32736", "EPSG:21037", "EPSG:21036"}
 ALLOWED_LICENCES = {"redistribution_permitted", "permission_required", "reference_only", "restricted", "unknown"}
 
 
