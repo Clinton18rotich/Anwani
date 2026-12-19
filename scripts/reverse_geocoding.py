@@ -16,6 +16,7 @@ class ReverseGeocodingError(ValueError):
 
 MAX_PLACE_POINTS = 5000
 MAX_RADIUS_M = 100000.0
+PRIVACY_CLASSES = {"public_reference", "public_listing", "private_residential", "restricted_operational", "confidential_access"}
 PRIVATE_CLASSES = {"private_residential", "restricted_operational", "confidential_access"}
 
 def _number(value, field, low, high):
@@ -39,7 +40,7 @@ def _as_date(value):
 
 def reverse_geocode(*, latitude, longitude, horizontal_accuracy_m, as_of_date,
                     boundaries, place_points=(), radius_m=2000, limit=20,
-                    include_private=False, max_place_points=MAX_PLACE_POINTS):
+                    include_private=False, principal_scopes=(), max_place_points=MAX_PLACE_POINTS):
     """Resolve administrative boundary candidates and nearby source-backed places.
 
     Place points require source_ref, source_record_ref, source_name,
@@ -55,6 +56,10 @@ def reverse_geocode(*, latitude, longitude, horizontal_accuracy_m, as_of_date,
         raise ReverseGeocodingError("limit must be an integer between 1 and 100")
     if not isinstance(include_private, bool):
         raise ReverseGeocodingError("include_private must be a boolean")
+    if not isinstance(principal_scopes, (list, tuple, set)) or any(not isinstance(scope, str) for scope in principal_scopes):
+        raise ReverseGeocodingError("principal_scopes must be a collection of scope strings")
+    if include_private and "places:private:read" not in principal_scopes:
+        raise ReverseGeocodingError("private place results require places:private:read")
     if not isinstance(max_place_points, int) or isinstance(max_place_points, bool) or not 1 <= max_place_points <= MAX_PLACE_POINTS:
         raise ReverseGeocodingError("max_place_points must be between 1 and 5000")
     if not isinstance(place_points, (list, tuple)) or len(place_points) > max_place_points:
@@ -87,10 +92,15 @@ def reverse_geocode(*, latitude, longitude, horizontal_accuracy_m, as_of_date,
             raise ReverseGeocodingError(f"place_points[{index}] has reversed validity dates")
         if cutoff < start or (end is not None and cutoff > end):
             continue
+        if raw["privacy_class"] not in PRIVACY_CLASSES:
+            raise ReverseGeocodingError(f"place_points[{index}] has an unsupported privacy_class")
         if raw["privacy_class"] in PRIVATE_CLASSES and not include_private:
             continue
         point_lat = _number(raw.get("latitude"), f"place_points[{index}].latitude", -90, 90)
         point_lon = _number(raw.get("longitude"), f"place_points[{index}].longitude", -180, 180)
+        candidate_accuracy = raw.get("horizontal_accuracy_m")
+        if candidate_accuracy is not None:
+            candidate_accuracy = _number(candidate_accuracy, f"place_points[{index}].horizontal_accuracy_m", 0, 100000)
         distance = measure_distance(
             from_latitude=lat, from_longitude=lon,
             to_latitude=point_lat, to_longitude=point_lon,
@@ -107,6 +117,8 @@ def reverse_geocode(*, latitude, longitude, horizontal_accuracy_m, as_of_date,
             "privacy_class": raw["privacy_class"],
             "distance_m": round(distance, 1),
             "distance_method": "wgs84_ellipsoidal_geodesic",
+            "reported_accuracy_buffer_m": round(accuracy + candidate_accuracy, 1) if candidate_accuracy is not None else None,
+            "accuracy_context": "reported_metadata_not_confidence_interval" if candidate_accuracy is not None else "candidate_accuracy_unknown",
             "valid_from": start.isoformat(),
             "valid_to": end.isoformat() if end else None,
         })
