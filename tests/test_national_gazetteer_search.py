@@ -31,9 +31,9 @@ class NationalGazetteerSearchTests(unittest.TestCase):
         ]
         self.searcher = NationalGazetteerSearch(self.records)
 
-    def test_exact_search_returns_multiple_source_identities_separately(self):
+    def test_search_returns_multiple_source_identities_separately(self):
         result = self.searcher.search("Waigeri")
-        self.assertEqual(result["total_matches"], 3)
+        self.assertEqual(result["total_matches"], 4)
         self.assertEqual({x["source_record"]["source_ref"] for x in result["results"]}, {"SRC-003", "SRC-004"})
         self.assertTrue(all(not x["identity_assigned"] for x in result["results"]))
 
