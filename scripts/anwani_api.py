@@ -12,11 +12,18 @@ import uuid
 from pathlib import Path
 from urllib.parse import unquote
 
-from scripts.validate_county_data import (
-    ROOT,
-    load_json,
-    validate_county_register,
-)
+try:
+    from scripts.validate_county_data import (
+        ROOT,
+        load_json,
+        validate_county_register,
+    )
+except ModuleNotFoundError:
+    from validate_county_data import (
+        ROOT,
+        load_json,
+        validate_county_register,
+    )
 
 
 def _json_bytes(value: object) -> bytes:
