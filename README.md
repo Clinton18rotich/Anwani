@@ -89,6 +89,19 @@ Anwani–Chukua service is not dependent on any one operator. Nationwide
 coverage and regulated postal capabilities are future goals, not current
 service claims.
 
+## Versioned geographic dataset releases
+
+Received geographic data is tracked through a governed, versioned release
+registry. Each package retains its source namespace, release identity,
+checksum, licence evidence, privacy assessment and review state. The registry
+is intentionally empty until custodians provide datasets and the required
+permissions are assessed.
+
+The release lifecycle and publication gate are documented in
+`docs/architecture/geographic-dataset-release-registry.md` and validated by
+`scripts/validate_geographic_dataset_releases.py`. A package checksum is
+not proof of authority, completeness or redistribution rights.
+
 ## GPS-aligned positioning and geospatial intelligence
 
 Anwani is designed to complement GPS/GNSS, not replace satellite positioning.
