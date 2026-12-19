@@ -37,6 +37,10 @@ def validate_manifest(item, known_sources=None, known_evidence=None):
     for field in ("evidence_id","source_record_ref","storage_ref","submitted_by","evidence_location"):
         if not isinstance(item[field], str) or not item[field].strip() or not REF_RE.fullmatch(item[field]):
             raise EvidenceVaultError(f"invalid {field}")
+    if not re.fullmatch(r"^AEV-[A-Za-z0-9][A-Za-z0-9._-]{0,195}$", item["evidence_id"]):
+        raise EvidenceVaultError("evidence_id must use the AEV- namespace")
+    if item["storage_ref"].startswith(("http://","https://","file://")) or ".." in item["storage_ref"].split("/"):
+        raise EvidenceVaultError("storage_ref must be a private object-store reference")
     if item["evidence_type"] not in EVIDENCE_TYPES:
         raise EvidenceVaultError("unsupported evidence_type")
     if not isinstance(item["title"], str) or not item["title"].strip() or len(item["title"]) > 300:
@@ -56,8 +60,8 @@ def validate_manifest(item, known_sources=None, known_evidence=None):
         raise EvidenceVaultError("invalid privacy_class")
     if item["licence_status"] not in LICENCES:
         raise EvidenceVaultError("invalid licence_status")
-    if item["status"] not in STATUSES:
-        raise EvidenceVaultError("invalid status")
+    if item["status"] not in {"submitted","quarantined"}:
+        raise EvidenceVaultError("initial evidence status must be submitted or quarantined")
     try:
         captured = datetime.fromisoformat(item["captured_at"].replace("Z","+00:00"))
     except (ValueError, TypeError, AttributeError) as exc:
