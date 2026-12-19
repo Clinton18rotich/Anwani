@@ -124,8 +124,18 @@ class InMemoryEvidenceVault:
     def record_review(self, evidence_id, status, reviewer_ref, reason, recorded_at):
         if evidence_id not in self._records:
             raise EvidenceVaultError("unknown evidence_id")
-        if status not in {"reviewed","accepted","disputed","rejected","superseded"}:
+        if status not in {"quarantined","reviewed","accepted","disputed","rejected","superseded"}:
             raise EvidenceVaultError("invalid review status")
+        previous_status=self._records[evidence_id]["status"]
+        allowed={
+            "submitted":{"quarantined"},
+            "quarantined":{"reviewed","rejected"},
+            "reviewed":{"accepted","disputed","rejected"},
+            "disputed":{"reviewed","accepted","rejected"},
+            "accepted":{"disputed","superseded"},
+        }
+        if status not in allowed.get(previous_status,set()):
+            raise EvidenceVaultError(f"invalid evidence status transition: {previous_status} to {status}")
         if not isinstance(reviewer_ref,str) or not REF_RE.fullmatch(reviewer_ref):
             raise EvidenceVaultError("invalid reviewer_ref")
         if not isinstance(reason,str) or len(reason.strip()) < 10:
