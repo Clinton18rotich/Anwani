@@ -54,3 +54,22 @@ A candidate can move into a reviewed master release only through a separate huma
 ## Current limitation
 
 The pipeline does not yet download, OCR or parse PDFs. It does not have the source material or reuse permission needed to do so safely. Automated PDF extraction may be added later as an assistive step, but the original document page remains the evidence of record and every extracted field must be checked by a reviewer.
+
+
+## National gazetteer observation output
+
+The reviewed CSV extractor can now optionally emit a second, separate source-observation file compatible with `scripts/validate_national_gazetteer.py`:
+
+```sh
+python scripts/gazette_village_ingest.py \
+  --input data/staging/reviewed-source-extract.csv \
+  --output data/staging/reviewed-source-candidates.json \
+  --gazetteer-output data/staging/reviewed-source-observations.json \
+  --captured-at 2026-12-19T10:00:00Z \
+  --privacy-assessment pending_review \
+  --licence-assessment reference_only
+```
+
+The operator must explicitly supply capture time, privacy assessment and licence assessment. The converter preserves the original source name and classification, assigns the appropriate source namespace, and leaves `anwani_place_id` null. It does not create cross-source relationships or assert national coverage.
+
+The supported source classes include national administrative villages, county village units, locally recognised settlements, census village references and census enumeration areas. Census enumeration areas remain a distinct census-cartography class and are never converted to village records.
