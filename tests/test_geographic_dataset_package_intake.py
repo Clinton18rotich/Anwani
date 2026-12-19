@@ -29,6 +29,11 @@ def metadata(**overrides):
     return value
 
 
+def intake(*args, **kwargs):
+    kwargs.setdefault("known_sources", {"SRC-001"})
+    return intake_package(*args, **kwargs)
+
+
 class GeographicPackageIntakeTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -56,39 +61,43 @@ class GeographicPackageIntakeTests(unittest.TestCase):
         link = self.root / "linked.geojson"
         link.symlink_to(self.source)
         with self.assertRaisesRegex(PackageIntakeError, "non-symlink"):
-            intake_package(link, self.storage, metadata())
+            intake(link, self.storage, metadata())
 
     def test_rejects_non_regular_input(self):
         with self.assertRaisesRegex(PackageIntakeError, "regular"):
-            intake_package(self.root, self.storage, metadata())
+            intake(self.root, self.storage, metadata())
 
     def test_rejects_package_over_size_limit(self):
         with self.assertRaisesRegex(PackageIntakeError, "size limit"):
-            intake_package(self.source, self.storage, metadata(), max_bytes=5)
+            intake(self.source, self.storage, metadata(), max_bytes=5)
 
     def test_rechecks_size_while_streaming(self):
         with self.assertRaisesRegex(PackageIntakeError, "size limit"):
-            intake_package(self.source, self.storage, metadata(), max_bytes=len(self.payload) - 1)
+            intake(self.source, self.storage, metadata(), max_bytes=len(self.payload) - 1)
         self.assertFalse((self.storage / "ANW-REL-TEST-0001.package").exists())
 
     def test_rejects_empty_package(self):
         self.source.write_bytes(b"")
         with self.assertRaisesRegex(PackageIntakeError, "empty"):
-            intake_package(self.source, self.storage, metadata())
+            intake(self.source, self.storage, metadata())
 
     def test_rejects_unsupported_media_type(self):
         with self.assertRaisesRegex(PackageIntakeError, "media_type"):
-            intake_package(self.source, self.storage, metadata(media_type="text/plain"))
+            intake(self.source, self.storage, metadata(media_type="text/plain"))
 
-    def test_rejects_unregistered_source(self):\n        with self.assertRaisesRegex(Exception, "source_ref"):\n            intake(self.source, self.storage, metadata(), known_sources=set())\n\n    def test_rejects_caller_supplied_computed_fields(self):
+    def test_rejects_unregistered_source(self):
+        with self.assertRaisesRegex(Exception, "source_ref"):
+            intake(self.source, self.storage, metadata(), known_sources=set())
+
+    def test_rejects_caller_supplied_computed_fields(self):
         with self.assertRaisesRegex(PackageIntakeError, "computed fields"):
-            intake_package(self.source, self.storage, metadata(sha256="0" * 64))
+            intake(self.source, self.storage, metadata(sha256="0" * 64))
 
     def test_rejects_duplicate_release_id_without_overwriting(self):
-        intake_package(self.source, self.storage, metadata())
+        intake(self.source, self.storage, metadata())
         self.source.write_bytes(b"changed")
         with self.assertRaisesRegex(PackageIntakeError, "already"):
-            intake_package(self.source, self.storage, metadata())
+            intake(self.source, self.storage, metadata())
         self.assertEqual(
             (self.storage / "ANW-REL-TEST-0001.package").read_bytes(),
             self.payload,
@@ -96,7 +105,7 @@ class GeographicPackageIntakeTests(unittest.TestCase):
 
     def test_rejects_bad_release_metadata_and_cleans_partial_file(self):
         with self.assertRaises(Exception):
-            intake_package(self.source, self.storage, metadata(feature_count=0))
+            intake(self.source, self.storage, metadata(feature_count=0))
         self.assertEqual(
             [p.name for p in self.storage.iterdir()] if self.storage.exists() else [],
             [],
