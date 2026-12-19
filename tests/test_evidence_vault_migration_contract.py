@@ -24,6 +24,12 @@ class EvidenceVaultMigrationContractTests(unittest.TestCase):
         self.assertIn("CREATE TABLE kg_place.evidence_events",SQL)
         self.assertIn("trg_evidence_events_no_update_delete",SQL)
         self.assertIn("trg_evidence_events_no_truncate",SQL)
+    def test_evidence_lifecycle_has_explicit_allowed_transitions(self):
+        self.assertIn("previous_state = 'quarantined' AND NEW.resulting_status IN ('reviewed','rejected')",SQL)
+        self.assertIn("Invalid evidence status transition",SQL)
+    def test_registration_function_uses_valid_dollar_quoting(self):
+        self.assertIn("LANGUAGE plpgsql\nAS $\nBEGIN",SQL)
+        self.assertIn("END;\n$;\n\nCREATE TRIGGER trg_record_evidence_registration",SQL)
     def test_registration_is_automatically_audited(self):
         self.assertIn("CREATE TRIGGER trg_record_evidence_registration",SQL)
         self.assertIn("'registered'",SQL)
