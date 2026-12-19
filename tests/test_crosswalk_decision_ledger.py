@@ -39,6 +39,38 @@ class CrosswalkDecisionLedgerTests(unittest.TestCase):
     def test_recorded_time_cannot_go_backwards(self):
         self.ledger.append(decision())
         with self.assertRaisesRegex(DecisionLedgerError, "backwards"): self.ledger.append(decision(decision_id="DEC-002", recorded_at="2026-12-18T08:00:00Z"))
+    def test_decision_and_resulting_status_must_agree(self):
+        with self.assertRaisesRegex(DecisionLedgerError, "must result in"):
+            self.ledger.append(decision(decision="reject", resulting_status="corroborated"))
+
+    def test_supersede_requires_existing_same_relationship_decision(self):
+        with self.assertRaisesRegex(DecisionLedgerError, "does not exist"):
+            self.ledger.append(decision(decision_id="DEC-002", decision="supersede",
+                resulting_status="superseded", supersedes_decision_id="DEC-001"))
+
+    def test_supersede_preserves_relationship_and_requires_later_recording(self):
+        self.ledger.append(decision())
+        revised=decision(decision_id="DEC-002", decision="supersede", resulting_status="superseded",
+            supersedes_decision_id="DEC-001", recorded_at="2026-12-19T09:00:00Z")
+        self.ledger.append(revised)
+        self.assertEqual(len(self.ledger.list_events("REL-001")),2)
+
+    def test_supersede_cannot_change_relationship_endpoints(self):
+        self.ledger.append(decision())
+        revised=decision(decision_id="DEC-002", decision="supersede", resulting_status="superseded",
+            supersedes_decision_id="DEC-001", to_record_ref="OTHER-1",
+            recorded_at="2026-12-19T09:00:00Z")
+        with self.assertRaisesRegex(DecisionLedgerError, "preserve relationship endpoints"):
+            self.ledger.append(revised)
+
+    def test_decision_cannot_be_superseded_twice(self):
+        self.ledger.append(decision())
+        self.ledger.append(decision(decision_id="DEC-002", decision="supersede", resulting_status="superseded",
+            supersedes_decision_id="DEC-001", recorded_at="2026-12-19T09:00:00Z"))
+        with self.assertRaisesRegex(DecisionLedgerError, "already been superseded"):
+            self.ledger.append(decision(decision_id="DEC-003", decision="supersede", resulting_status="superseded",
+                supersedes_decision_id="DEC-001", recorded_at="2026-12-19T10:00:00Z"))
+
     def test_returned_records_are_copies(self):
         saved = self.ledger.append(decision())
         saved["reason"] = "tampered"
