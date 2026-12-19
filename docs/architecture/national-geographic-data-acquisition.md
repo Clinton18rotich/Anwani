@@ -1,6 +1,6 @@
 # National Geographic Data Acquisition Engine
 
-**Status:** Intake and validation foundation only. No external requests have been sent, no packages have been received and no source data has been imported.
+**Status:** Intake and validation foundation only. Four acquisition workstreams are recorded as planned; no external requests have been sent, no packages have been received and no source data has been imported.
 
 ## Purpose
 
@@ -34,3 +34,14 @@ A publicly viewable webpage, research citation, or a KNBS catalogue entry is not
 ## Next ingestion gates
 
 After package integrity and rights review, source-specific parsers should produce quarantined source observations. Gazette notices, national administrative registers, county village-unit registers, KNBS village references and census enumeration areas must retain distinct classifications. Existing Gazette CSV ingestion and national gazetteer validators remain the next-stage tools; no crosswalk or permanent Anwani identity is created automatically.
+
+
+## Initial national workstreams
+
+The planning ledger currently records four unsent workstreams:
+1. Ministry of Interior — national administrative village registers and Gazette changes.
+2. KNBS — privacy-screened 2009/2019 village references, EA metadata, boundaries and crosswalks.
+3. County governments — county village-unit registers and enabling legal instruments.
+4. Bomet County — pilot county register, source definitions and legal instruments.
+
+These are planning records, not requests or approvals. The ledger validator prevents the repository from claiming requests were sent or packages received unless the recorded state is updated with the required evidence.
