@@ -1,0 +1,173 @@
+"""Safely quarantine a received geographic dataset package.
+
+This worker computes the digest from the bytes actually received. It does not
+approve source authority, licence, privacy, geometry quality or publication.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import tempfile
+from datetime import datetime, timezone
+
+from scripts.validate_geographic_dataset_releases import (
+    ReleaseManifestError, validate_release,
+)
+
+MAX_PACKAGE_BYTES = 2 * 1024 * 1024 * 1024
+ALLOWED_MEDIA_TYPES = {
+    "application/geo+json",
+    "application/json",
+    "application/zip",
+    "application/geopackage+sqlite3",
+    "application/x-esri-shape",
+}
+CHUNK_SIZE = 1024 * 1024
+
+
+class PackageIntakeError(ValueError):
+    """Package cannot safely enter private quarantine."""
+
+
+def _private_directory(path: Path) -> Path:
+    path = path.expanduser().absolute()
+    if path.exists() and path.is_symlink():
+        raise PackageIntakeError("storage root must not be a symbolic link")
+    path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    resolved = path.resolve(strict=True)
+    if not resolved.is_dir():
+        raise PackageIntakeError("storage root is not a directory")
+    os.chmod(resolved, 0o700)
+    return resolved
+
+
+def intake_package(package_path, storage_root, metadata, *, max_bytes=MAX_PACKAGE_BYTES):
+    """Copy one package into private quarantine and return its verified manifest.
+
+    metadata must contain the provenance and review fields required by the
+    release validator. Hash, size, receive time and storage reference are
+    always computed here, never accepted from the caller.
+    """
+    if not isinstance(metadata, dict):
+        raise PackageIntakeError("metadata must be an object")
+    forbidden = {"sha256", "byte_size", "storage_ref", "received_at"} & metadata.keys()
+    if forbidden:
+        raise PackageIntakeError("computed fields cannot be supplied: " + ", ".join(sorted(forbidden)))
+    release_id = metadata.get("release_id")
+    if not isinstance(release_id, str) or not re.fullmatch(r"ANW-REL-[A-Z0-9-]{4,64}", release_id):
+        raise PackageIntakeError("invalid release_id")
+    media_type = metadata.get("media_type")
+    if media_type not in ALLOWED_MEDIA_TYPES:
+        raise PackageIntakeError("media_type is not supported for quarantine")
+    if not isinstance(max_bytes, int) or isinstance(max_bytes, bool) or max_bytes <= 0:
+        raise PackageIntakeError("max_bytes must be a positive integer")
+
+    source = Path(package_path).expanduser().absolute()
+    try:
+        source_stat = source.lstat()
+    except OSError as exc:
+        raise PackageIntakeError("package cannot be accessed") from exc
+    if stat.S_ISLNK(source_stat.st_mode) or not stat.S_ISREG(source_stat.st_mode):
+        raise PackageIntakeError("package must be a regular non-symlink file")
+    if source_stat.st_size > max_bytes:
+        raise PackageIntakeError("package exceeds configured size limit")
+
+    root = _private_directory(Path(storage_root))
+    target = root / (release_id + ".package")
+    lock = root / (release_id + ".lock")
+    try:
+        lock_fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    except FileExistsError as exc:
+        raise PackageIntakeError("release ID is already being processed or exists") from exc
+
+    temp_path = None
+    try:
+        os.close(lock_fd)
+        if target.exists() or target.is_symlink():
+            raise PackageIntakeError("release ID already has a stored package")
+        digest = hashlib.sha256()
+        byte_size = 0
+        fd, temp_name = tempfile.mkstemp(prefix=release_id + ".", suffix=".part", dir=root)
+        temp_path = Path(temp_name)
+        os.fchmod(fd, 0o600)
+        try:
+            flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+            input_fd = os.open(source, flags)
+            try:
+                current = os.fstat(input_fd)
+                if not stat.S_ISREG(current.st_mode):
+                    raise PackageIntakeError("package must be a regular file")
+                with os.fdopen(input_fd, "rb", closefd=True) as incoming, os.fdopen(fd, "wb", closefd=True) as outgoing:
+                    while True:
+                        chunk = incoming.read(CHUNK_SIZE)
+                        if not chunk:
+                            break
+                        byte_size += len(chunk)
+                        if byte_size > max_bytes:
+                            raise PackageIntakeError("package exceeds configured size limit")
+                        digest.update(chunk)
+                        outgoing.write(chunk)
+                    outgoing.flush()
+                    os.fsync(outgoing.fileno())
+            except Exception:
+                try:
+                    os.close(fd)
+                except OSError:
+                    pass
+                raise
+            if byte_size == 0:
+                raise PackageIntakeError("empty packages are not accepted")
+            os.replace(temp_path, target)
+            temp_path = None
+            os.chmod(target, 0o600)
+            directory_fd = os.open(root, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+            try:
+                os.fsync(directory_fd)
+            finally:
+                os.close(directory_fd)
+        finally:
+            if temp_path is not None:
+                temp_path.unlink(missing_ok=True)
+
+        manifest = dict(metadata)
+        manifest.update({
+            "sha256": digest.hexdigest(),
+            "byte_size": byte_size,
+            "received_at": datetime.now(timezone.utc).isoformat(),
+            "storage_ref": "private://" + release_id + ".package",
+            "release_state": "quarantined",
+            "national_coverage_claimed": False,
+        })
+        # The source registry is checked by the caller/CLI; this validates all
+        # other release invariants before a manifest can be returned.
+        return validate_release(manifest, {manifest.get("source_ref")})
+    except Exception:
+        if target.exists():
+            target.unlink()
+        raise
+    finally:
+        lock.unlink(missing_ok=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("package", help="local package file to quarantine")
+    parser.add_argument("--metadata", required=True, help="JSON file with source/licence/privacy provenance")
+    parser.add_argument("--storage-root", required=True, help="private storage directory outside the public web root")
+    parser.add_argument("--max-bytes", type=int, default=MAX_PACKAGE_BYTES)
+    args = parser.parse_args()
+    try:
+        metadata = json.loads(Path(args.metadata).read_text(encoding="utf-8"))
+        manifest = intake_package(args.package, args.storage_root, metadata, max_bytes=args.max_bytes)
+    except (OSError, json.JSONDecodeError, PackageIntakeError, ReleaseManifestError) as exc:
+        parser.error(str(exc))
+    print(json.dumps(manifest, indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
