@@ -73,6 +73,20 @@
       "target": "Bomet CIDP 2023–2027 alternate hosted copy and village distribution tables",
       "status": "official_document_reviewed_conflicting_counts_flagged",
       "access_permission": "reference_only_geospatial_reuse_not_established"
+    },
+    {
+      "source_ref": "SRC-015",
+      "custodian": "National Assembly of Kenya",
+      "target": "Parliamentary reproduction of KNBS village/EA mapping definitions and crosswalk evidence",
+      "status": "parliamentary_reference_registered_knbs_primary_data_not_acquired",
+      "access_permission": "report_reference_only"
+    },
+    {
+      "source_ref": "SRC-016",
+      "custodian": "National Treasury and Economic Planning",
+      "target": "March 2026 geographic classification standard across national, county and electoral systems",
+      "status": "newer_official_classification_reference_registered",
+      "access_permission": "reference_only_no_village_dataset_claimed"
     }
   ],
   "county_workstreams": [
