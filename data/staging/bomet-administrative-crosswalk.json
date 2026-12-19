@@ -1,0 +1,64 @@
+{
+  "dataset": "Bomet administrative geography crosswalk",
+  "version": "0.1.0",
+  "county_id": "KG-CTY-0036",
+  "county_name": "Bomet",
+  "status": "CROSSWALK_FOUNDATION_NO_ASSERTED_EQUIVALENCES",
+  "architecture_ref": "docs/architecture/admin-geography-crosswalk.md",
+  "namespaces": [
+    "national_admin_county",
+    "national_admin_sub_county",
+    "national_admin_location",
+    "national_admin_sub_location",
+    "national_admin_village",
+    "county_admin_county",
+    "county_admin_sub_county",
+    "county_admin_ward",
+    "county_admin_village_unit",
+    "county_admin_zone",
+    "county_admin_area",
+    "locally_recognised_settlement",
+    "census_enumeration_area",
+    "census_village_reference",
+    "electoral_constituency",
+    "electoral_ward",
+    "operational_staffing_area_reference"
+  ],
+  "source_observations": [
+    {
+      "observation_id": "BOM-OBS-2026-STAFFING-182",
+      "source_ref": "SRC-029",
+      "classification": "operational_staffing_area_reference",
+      "reported_count": 182,
+      "effective_date": "2026-04-02",
+      "asserts_legal_boundary": false
+    },
+    {
+      "observation_id": "BOM-OBS-2026-ADDENDUM-4",
+      "source_ref": "SRC-031",
+      "classification": "operational_staffing_area_reference",
+      "reported_count": 4,
+      "effective_date": "2026-04-08",
+      "additive_to_base": "not_independently_confirmed_as_legal_unit_count",
+      "asserts_legal_boundary": false
+    },
+    {
+      "observation_id": "BOM-OBS-2021-STAFFING-80",
+      "source_ref": "SRC-026",
+      "classification": "operational_staffing_area_reference",
+      "reported_count": 80,
+      "effective_date": "2021-10-29",
+      "asserts_legal_boundary": false
+    }
+  ],
+  "relationships": [],
+  "policy": {
+    "same_name_is_not_identity_proof": true,
+    "no_staffing_area_to_sub_location_equivalence_inferred": true,
+    "no_staffing_area_to_village_equivalence_inferred": true,
+    "no_geometry_inferred_from_staffing_schedule": true,
+    "no_permanent_anwani_ids_assigned_to_source_candidates": true,
+    "source_spelling_and_valid_time_preserved": true,
+    "private_verifier_and_household_data_excluded": true
+  }
+}\n
