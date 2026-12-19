@@ -14,7 +14,7 @@ The `scripts/address_registration_workflow.py` module coordinates the provisiona
 4. For coordinate-based captures, call the repository's bounded nearby-address lookup.
 5. Compare the submitted location with authorised nearby records using the conservative duplicate-candidate engine.
 6. Return privacy-minimised possible-match summaries without coordinates, accuracy or landmark text.
-7. Require an explicit `confirm_new_address` decision before creating a new provisional record.
+7. Return the possible matches to the client and require an explicit `confirm_new_address` decision before creating a new provisional record. Without confirmation, the workflow returns `confirmation_required` plus the safe preview and creates nothing.
 8. Reconfirm `address_registration` consent in the capture service before persistence.
 
 Manual-description-only registration remains available. It is reported as not spatially resolved and does not trigger a spatial lookup.
