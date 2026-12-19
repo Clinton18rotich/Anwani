@@ -48,6 +48,29 @@ class AdministrativeTimelineTests(unittest.TestCase):
     def test_as_of_date_hides_future_validity(self):
         result=build_administrative_timeline(PID,boundary_observations=[boundary()],as_of_date="2005-01-01")
         self.assertEqual(result["timeline_count"],0)
+    def test_as_of_date_respects_valid_to_for_each_evidence_stream(self):
+        ended_event=event()
+        ended_event["valid_to"]="2005-12-31"
+        ended_boundary={**boundary(),"current_valid_to":"2008-12-31"}
+        ended_version={**version(),"valid_to":"2009-12-31"}
+        ended_classification={**classification("national_administrative"),"valid_to":"2007-12-31"}
+        result=build_administrative_timeline(
+            PID,historical_events=[ended_event],boundary_observations=[ended_boundary],
+            place_versions=[ended_version],source_classifications=[ended_classification],
+            as_of_date="2010-01-01")
+        self.assertEqual(result["timeline_count"],0)
+
+    def test_as_of_date_includes_evidence_inside_validity_interval(self):
+        ended_event=event()
+        ended_event["valid_to"]="2015-12-31"
+        result=build_administrative_timeline(PID,historical_events=[ended_event],as_of_date="2010-01-01")
+        self.assertEqual(result["timeline_count"],1)
+
+    def test_reversed_classification_validity_is_rejected(self):
+        bad={**classification("national_administrative"),"valid_from":"2020-01-01","valid_to":"2019-12-31"}
+        with self.assertRaises(AdministrativeTimelineError):
+            build_administrative_timeline(PID,source_classifications=[bad])
+
     def test_unknown_classification_namespace_rejected(self):
         with self.assertRaises(AdministrativeTimelineError):
             build_administrative_timeline(PID,source_classifications=[classification("village")])
