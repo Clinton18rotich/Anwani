@@ -283,3 +283,5 @@ The 2 April 2026 official Bomet vacancy schedule's 182 Sub-Ward Administrator As
 Bomet's 2025 recruitment evidence includes two separate official county-hosted schedule versions (177 and 180 positions); the discrepancy is retained as unresolved rather than interpreted as a change in legal geography.
 
 The 2026 recruitment sequence is now recorded as 182 base posts in the 2 April advertisement plus four additional posts in the 8 April addendum (186 recruitment posts if additive). The advertisement explicitly supersedes the 2025 public recruitment advertisement; the 177-row 2025 Job Indent is retained as a separate planning source.
+
+A dedicated validator now checks Bomet's 2021 (80), 2026 base (182) and 2026 addendum (4) staging snapshots, source-reference uniqueness, candidate IDs, and the rule that no permanent Anwani IDs or boundary geometries are invented. It runs in GitHub Actions before the unit-test suite.
