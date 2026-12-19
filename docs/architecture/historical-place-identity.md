@@ -104,3 +104,12 @@ A caller with `places:history:read` can retrieve events where a place appears as
 The service classifies each relationship relative to the requested place as predecessor, successor or same-identity. It returns related permanent IDs and evidence metadata. It deliberately does **not** choose a current destination or redirect a customer to a successor. Historical relationships are not proof of present-day reachability or delivery suitability; the current destination must be resolved and confirmed independently.
 
 This is a direct event lookup, not yet a recursive multi-generation lineage graph. Recursive traversal must preserve event status, valid-time ordering, cycles, ambiguity and branch splits rather than selecting a single successor automatically.
+
+
+## Bounded historical lineage graph
+
+A first bounded graph traversal is implemented in `scripts/historical_relationship_service.py`. It follows recorded subject-to-successor relationships across multiple generations, preserving event IDs, evidence references, review status and valid/recorded dates. It retains all branches of a split and reports directed cycles rather than choosing a preferred lineage.
+
+Traversal is bounded by maximum depth, maximum node count and per-place event limit. The response reports truncation explicitly. By default, graph traversal includes only authoritatively confirmed events; callers may explicitly request non-authoritative records for research and review. The graph is a historical evidence structure, not a current address resolver, and never redirects a delivery or selects a successor automatically.
+
+This initial graph is bounded and in-memory assembled from repository queries. It is not yet a materialized national graph, a spatial topology engine or an exhaustive historical reconstruction. Production rollout still requires a real PostgreSQL/PostGIS integration test suite, query-plan review, event-data governance and source licensing approval.
