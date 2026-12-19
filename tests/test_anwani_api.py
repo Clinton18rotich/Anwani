@@ -1,5 +1,4 @@
 import hashlib
-import io
 import json
 import unittest
 from pathlib import Path
@@ -44,7 +43,7 @@ class AnwaniCountyApiTests(unittest.TestCase):
         self.assertEqual(body["error"]["code"], "ACCESS_DENIED")
 
     def test_counties_returns_versioned_provenance(self):
-        status, _, body = self.request(
+        status, headers, body = self.request(
             "/v1/counties?limit=2",
             authorization=f"Bearer {TOKEN}",
         )
