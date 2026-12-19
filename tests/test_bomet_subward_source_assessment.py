@@ -55,6 +55,12 @@ class BometSubwardSourceAssessmentTests(unittest.TestCase):
         self.assertEqual(len(rows), 22)
         self.assertTrue(all(x["canonical_sub_county_id"] is None for x in rows))
 
+    def test_2025_and_2026_staffing_snapshots_are_not_boundary_proof(self):
+        finding = next(item for item in self.data["findings"] if item["id"] == "BOM-SW-F009")
+        self.assertEqual(finding["status"], "OFFICIAL_OPERATIONAL_SNAPSHOTS_NOT_LEGAL_BOUNDARY_PROOF")
+        self.assertIn("SRC-028", self.data["source_refs"])
+        self.assertIn("SRC-029", self.data["source_refs"])
+
     def test_no_legal_or_geographic_status_is_invented(self):
         policy = self.candidates["policy"]
         self.assertTrue(policy["no_village_equivalence_inferred"])
