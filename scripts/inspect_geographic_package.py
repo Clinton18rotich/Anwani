@@ -11,7 +11,7 @@ from pathlib import Path
 
 from scripts.validate_geographic_dataset_releases import ReleaseManifestError
 
-GEOMETRIES = {
+MAX_GEOJSON_BYTES = 64 * 1024 * 1024\n\nGEOMETRIES = {
     "Point", "MultiPoint", "LineString", "MultiLineString",
     "Polygon", "MultiPolygon", "GeometryCollection",
 }
