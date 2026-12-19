@@ -261,6 +261,43 @@
       "licensing": "webpage_reference_only",
       "commercial_use": "not_assessed_for_derived_data",
       "notes": "March 2026 edition sets out distinct National Government administrative, county devolved and IEBC constituency/ward classifications; states village is part of the county-government geographic structure and that national location/sub-location/village harmonisation remains an ongoing exercise. Supersedes the November 2025 reference as the newer edition, but is not a village register."
+    },
+    {
+      "source_id": "SRC-017",
+      "authority": "Kenya National Bureau of Statistics",
+      "document": "2019 Kenya Population and Housing Census Volume II — Distribution of Population by Administrative Units",
+      "classification": [
+        "county",
+        "sub_county",
+        "division",
+        "location",
+        "sub_location",
+        "population_statistics"
+      ],
+      "publication_date": "2019-12-01",
+      "url": "https://www.knbs.or.ke/wp-content/uploads/2023/09/2019-Kenya-population-and-Housing-Census-Volume-2-Distribution-of-Population-by-Administrative-Units.pdf",
+      "source_type": "official_census_publication",
+      "verification_status": "document_content_verified",
+      "licensing": "CC_BY_NC_SA_4.0",
+      "commercial_use": "permission_required",
+      "notes": "Published population tables cover county, sub-county, division, location and sub-location. They do not provide a national village-level population register. Use exact published geography and reference year only; do not allocate sub-location totals to villages."
+    },
+    {
+      "source_id": "SRC-018",
+      "authority": "Kenya National Bureau of Statistics",
+      "document": "2019 Kenya Population and Housing Census Atlas — Section A: Reference Maps",
+      "classification": [
+        "county",
+        "administrative_reference_map",
+        "census_cartography"
+      ],
+      "publication_date": "2022-01-01",
+      "url": "https://repository.knbs.or.ke/entities/publication/e1b6527c-4984-4942-bd2b-45557744ba28",
+      "source_type": "official_census_atlas",
+      "verification_status": "document_content_verified",
+      "licensing": "CC_BY_NC_4.0",
+      "commercial_use": "permission_required",
+      "notes": "Published atlas reference maps and county-level administrative/reference information. Repository metadata indicates Attribution-NonCommercial 4.0; do not assume commercial redistribution rights or that the atlas contains village-level vector data."
     }
   ]
 }
