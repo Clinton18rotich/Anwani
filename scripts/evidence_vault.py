@@ -108,8 +108,17 @@ class InMemoryEvidenceVault:
         if item.get("supersedes_evidence_id") and item["supersedes_evidence_id"] not in self._records:
             raise EvidenceVaultError("superseded evidence record does not exist")
         self._records[item["evidence_id"]] = deepcopy(item)
+        registered_at = item.get("recorded_at", item["captured_at"])
+        try:
+            registered_time = datetime.fromisoformat(registered_at.replace("Z", "+00:00"))
+        except (ValueError, TypeError, AttributeError) as exc:
+            del self._records[item["evidence_id"]]
+            raise EvidenceVaultError("recorded_at must be ISO date-time") from exc
+        if registered_time.tzinfo is None:
+            del self._records[item["evidence_id"]]
+            raise EvidenceVaultError("recorded_at must include timezone")
         self._events.append({"event":"registered","evidence_id":item["evidence_id"],
-                             "at":datetime.now(timezone.utc).isoformat()})
+                             "at":registered_time.astimezone(timezone.utc).isoformat()})
         return deepcopy(item)
 
     def record_review(self, evidence_id, status, reviewer_ref, reason, recorded_at):
