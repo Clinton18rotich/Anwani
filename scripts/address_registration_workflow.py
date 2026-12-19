@@ -165,9 +165,10 @@ class AddressRegistrationWorkflow:
                 "preview": preview,
                 "address": None,
             }
-        # The preview is advisory, not a reservation or lock. The repository
-        # must make create_address_with_event atomic and idempotent; production
-        # deployment should also record the preview/audit reference.
+        # The preview is advisory, not a reservation or lock. The current
+        # repository contract only promises atomic record + event persistence;
+        # request idempotency and durable preview/audit linkage remain
+        # production release requirements.
         result = self.capture_service.create(principal_ref, payload)
         return {
             **result,
