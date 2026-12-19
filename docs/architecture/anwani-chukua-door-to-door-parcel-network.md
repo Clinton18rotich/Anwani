@@ -152,7 +152,7 @@ The following ownership boundary is mandatory:
 
 Anwani's current development API exposes county reference and public source metadata only. It does not yet expose permanent address/place resolution, versioned address retrieval or shipment-scoped private disclosure. Therefore this contract defines the required future integration; it does not claim that the endpoints are live. Chukua must treat manually supplied/customer-confirmed locations as operational inputs with explicit provenance, never fabricate an Anwani ID, address version or official verification state.
 
-The companion Chukua contract is `docs/architecture/anwani-shipment-destination-contract.md`, with the non-secret payload schema at `docs/contracts/shipment-destination-binding-v1.schema.json`. Both must evolve together through reviewed, versioned changes.
+The companion API contract is `docs/architecture/chukua-address-disclosure-api-contract-v1.md`. Chukua's shipment-side binding contract is `docs/architecture/anwani-shipment-destination-contract.md`, with its non-secret payload schema at `docs/contracts/shipment-destination-binding-v1.schema.json`. Both repositories must evolve these contracts together through reviewed, versioned changes.
 
 ## 11. Rollout sequence
 
