@@ -44,7 +44,7 @@ class GeographicDatasetReleaseTests(unittest.TestCase):
             validate_release(release(sha256="bad"), {"SRC-001"})
 
     def test_naive_timestamp_rejected(self):
-        with self.assertRaisesRegex(ReleaseManifestError, "timezone-aware"):
+        with self.assertRaisesRegex(ReleaseManifestError, "include a timezone"):
             validate_release(release(received_at="2026-12-19T12:00:00"), {"SRC-001"})
 
     def test_storage_traversal_rejected(self):
