@@ -131,7 +131,7 @@
       "url": null,
       "source_type": "secondary_reference",
       "verification_status": "reference_pending",
-      "notes": "Referenced by the Anwani 2009 census evidence review as describing processed Enumeration Area data and access to unpublished EA/Village-level material through KNBS. Obtain and verify the original paper and its exact wording before treating this as authoritative source evidence. Unpublished EA/Village-level data is not included in this metadata record."
+      "notes": "Referenced by the Anwani 2009 census evidence review as describing processed Enumeration Area data and access to unpublished EA/Village-level data through KNBS. Obtain and verify the original paper and its exact wording before treating this as authoritative source evidence. The unpublished EA/Village-level data is not included in this metadata record."
     },
     {
       "source_id": "SRC-038",
@@ -146,7 +146,7 @@
       "url": null,
       "source_type": "primary_document_reference",
       "verification_status": "reference_pending",
-      "notes": "A reproduced questionnaire is reported to contain a Village field alongside other geographic descriptors. The original official questionnaire and provenance must be verified. A Village field demonstrates collection of a field, not a nationally published or standardised village register."
+      "notes": "A reproduced questionnaire is reported to contain a Village field alongside other geographic descriptors. The original official questionnaire and provenance must be verified. A Village field demonstrates collection of a field; it does not prove a nationally published or standardised village register."
     },
     {
       "source_id": "SRC-039",
@@ -164,7 +164,7 @@
       "url": null,
       "source_type": "primary_publication_reference",
       "verification_status": "reference_pending",
-      "notes": "The evidence review reports published tables at sub-location and higher administrative levels, not villages. Verify the official Volume 1A publication and table coverage before asserting the complete publication scope."
+      "notes": "The evidence review reports published tables for sub-locations, locations, divisions, districts and provinces, not villages. Verify the official Volume 1A publication and table coverage before asserting the complete publication scope."
     },
     {
       "source_id": "SRC-040",
