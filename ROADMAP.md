@@ -97,6 +97,7 @@ businesses and platforms.
 - [x] Define the initial versioned HTTP API contract and public response/error envelopes (`docs/api/http-api-contract-v1.md`).
 - [ ] Implement and validate service-level objectives.
 - [x] Implement authenticated, versioned county reference lookup endpoints with provenance and bounded pagination (`scripts/anwani_api.py`).
+- [x] Harden the initial county API with HMAC-signed release-bound cursors, request IDs, strict query parsing and a bounded process-local request limit. Distributed rate limiting and per-client credential management remain pending.
 - [ ] Expand geographical and administrative-unit lookup endpoints after source verification.
 - [ ] Implement geocoding: resolve a structured or free-text address/place description into a location, with confidence and provenance.
 - [ ] Implement reverse geocoding: resolve coordinates into candidate place and administrative descriptions, without overstating precision.
