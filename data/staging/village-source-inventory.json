@@ -125,14 +125,14 @@
     },
     {
       "source_ref": "SRC-021",
-      "custodian": "County Government of Bomet / County Commissioner, Bomet",
+      "custodian": "County Government of Bomet",
       "target": "FY 2020/2021 ADP per-sub-county location, sub-location and village aggregate counts",
       "status": "source_table_extracted_as_unresolved_aggregate_reference",
       "access_permission": "reference_only_no_village_identity_or_boundary_dataset"
     },
     {
       "source_ref": "SRC-022",
-      "custodian": "County Government of Bomet / County Governor's Office",
+      "custodian": "County Government of Bomet",
       "target": "FY 2023/2024 ADP per-sub-county location, sub-location and village aggregate counts",
       "status": "source_table_extracted_as_unresolved_aggregate_reference_different_attribution",
       "access_permission": "reference_only_no_village_identity_or_boundary_dataset"
@@ -160,21 +160,21 @@
     },
     {
       "source_ref": "SRC-026",
-      "custodian": "Bomet County Public Service Board",
+      "custodian": "County Government of Bomet Public Service Board",
       "target": "October 2021 appendix of county sub-ward names grouped under sub-county/ward headings",
       "status": "source_list_found_count_and_parent_mapping_need_reconciliation",
       "access_permission": "reference_only_no_boundary_or_village_identity_claim"
     },
     {
       "source_ref": "SRC-027",
-      "custodian": "Bomet County Public Service Board",
+      "custodian": "County Government of Bomet Public Service Board",
       "target": "September 2021 sub-ward administrator recruitment areas with national sub-location references",
       "status": "14_recruitment_area_rows_reviewed_relationship_not_legal_boundary_proof",
       "access_permission": "reference_only"
     },
     {
       "source_ref": "SRC-028",
-      "custodian": "Bomet County Public Service Board",
+      "custodian": "County Government of Bomet Public Service Board",
       "target": "2025 Sub-Ward Administrator Assistant III recruitment schedule, 177 positions, Ward/Sub Location columns",
       "status": "official_recruitment_schedule_found_partial_table_extraction",
       "access_permission": "reference_only_not_legal_boundary_authority"
@@ -188,14 +188,14 @@
     },
     {
       "source_ref": "SRC-029",
-      "custodian": "County Government of Bomet / County Public Service Board",
+      "custodian": "County Government of Bomet",
       "target": "2026 Sub-Ward Administrator Assistant III schedule, 182 enumerated area rows, official PDF pages 25–28",
       "status": "official_pdf_table_transcribed_182_rows_parent_gaps_preserved",
       "access_permission": "reference_only_not_legal_boundary_authority"
     },
     {
       "source_ref": "SRC-030",
-      "custodian": "Bomet County Public Service Board",
+      "custodian": "County Government of Bomet / County Public Service Board",
       "target": "17 April 2025 declared vacancies schedule, 180 Sub-Ward Administrator Assistant III areas",
       "status": "official_alternative_2025_version_found_180_rows",
       "access_permission": "reference_only_not_legal_boundary_authority"
