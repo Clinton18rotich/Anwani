@@ -1,0 +1,113 @@
+import hashlib
+import io
+import json
+import unittest
+from pathlib import Path
+
+from scripts.anwani_api import create_app
+
+
+ROOT = Path(__file__).resolve().parents[1]
+TOKEN = "local-development-client-token"
+TOKEN_HASH = hashlib.sha256(TOKEN.encode()).hexdigest()
+
+
+class AnwaniCountyApiTests(unittest.TestCase):
+    def setUp(self):
+        self.app = create_app(token_hash=TOKEN_HASH)
+
+    def request(self, path, *, method="GET", authorization=None):
+        captured = {}
+
+        def start_response(status, headers):
+            captured["status"] = status
+            captured["headers"] = dict(headers)
+
+        environ = {
+            "REQUEST_METHOD": method,
+            "PATH_INFO": path.split("?", 1)[0],
+            "QUERY_STRING": path.split("?", 1)[1] if "?" in path else "",
+            "HTTP_AUTHORIZATION": authorization or "",
+        }
+        body = b"".join(self.app(environ, start_response))
+        return captured["status"], captured["headers"], json.loads(body)
+
+    def test_health_is_public_and_has_no_store_cache_policy(self):
+        status, headers, body = self.request("/healthz")
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(body["data"]["status"], "ok")
+        self.assertEqual(headers["Cache-Control"], "no-store")
+
+    def test_counties_requires_bearer_authentication(self):
+        status, _, body = self.request("/v1/counties")
+        self.assertEqual(status, "401 Unauthorized")
+        self.assertEqual(body["error"]["code"], "ACCESS_DENIED")
+
+    def test_counties_returns_versioned_provenance(self):
+        status, _, body = self.request(
+            "/v1/counties?limit=2",
+            authorization=f"Bearer {TOKEN}",
+        )
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(body["meta"]["api_version"], "v1")
+        self.assertEqual(body["meta"]["dataset_release"], "0.1.0")
+        self.assertEqual(len(body["data"]["items"]), 2)
+        first = body["data"]["items"][0]
+        self.assertEqual(first["id"], "KG-CTY-0001")
+        self.assertEqual(first["verification_status"], "verified")
+        self.assertEqual(first["source_metadata"][0]["source_id"], "SRC-001")
+        self.assertIsNotNone(body["data"]["next_cursor"])
+
+    def test_cursor_paginates_without_duplicates(self):
+        first_status, _, first = self.request(
+            "/v1/counties?limit=20", authorization=f"Bearer {TOKEN}"
+        )
+        cursor = first["data"]["next_cursor"]
+        second_status, _, second = self.request(
+            f"/v1/counties?limit=20&cursor={cursor}",
+            authorization=f"Bearer {TOKEN}",
+        )
+        self.assertEqual(first_status, "200 OK")
+        self.assertEqual(second_status, "200 OK")
+        ids = [x["id"] for x in first["data"]["items"] + second["data"]["items"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(len(ids), 40)
+
+    def test_single_county_lookup_returns_not_found_for_unknown_id(self):
+        status, _, body = self.request(
+            "/v1/counties/NOT-A-COUNTY", authorization=f"Bearer {TOKEN}"
+        )
+        self.assertEqual(status, "404 Not Found")
+        self.assertEqual(body["error"]["code"], "NOT_FOUND")
+
+    def test_provisional_code_namespace_is_not_misrepresented_as_county_identity(self):
+        status, _, body = self.request(
+            "/v1/counties/KG-CTY-0047", authorization=f"Bearer {TOKEN}"
+        )
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(body["data"]["name"], "Nairobi")
+        self.assertNotIn("official_code", body["data"])
+
+    def test_rejects_invalid_limit_and_unsupported_parameters(self):
+        for path in ("/v1/counties?limit=0", "/v1/counties?unknown=x"):
+            status, _, body = self.request(path, authorization=f"Bearer {TOKEN}")
+            self.assertEqual(status, "400 Bad Request")
+            self.assertEqual(body["error"]["code"], "INVALID_REQUEST")
+
+    def test_rejects_wrong_bearer_token(self):
+        status, _, body = self.request(
+            "/v1/counties", authorization="Bearer incorrect"
+        )
+        self.assertEqual(status, "401 Unauthorized")
+        self.assertEqual(body["error"]["code"], "ACCESS_DENIED")
+
+    def test_method_is_restricted(self):
+        status, headers, _ = self.request(
+            "/v1/counties", method="POST", authorization=f"Bearer {TOKEN}"
+        )
+        self.assertEqual(status, "405 Method Not Allowed")
+        self.assertEqual(headers["Allow"], "GET")
+
+
+if __name__ == "__main__":
+    unittest.main()
