@@ -56,7 +56,7 @@ def _validate_record(record):
     if not isinstance(address_id, str) or not address_id.startswith("ANW-"):
         raise DuplicateDetectionError("each address must have an Anwani ID")
     feature = record.get("feature_type")
-    if feature not in COMPARABLE_FEATURES:
+    if not isinstance(feature, str) or feature not in COMPARABLE_FEATURES:
         raise DuplicateDetectionError("unsupported address feature type")
     lat = _finite_number(record.get("latitude"), "latitude", -90, 90)
     lon = _finite_number(record.get("longitude"), "longitude", -180, 180)
