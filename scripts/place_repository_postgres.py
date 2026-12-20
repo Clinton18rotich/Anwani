@@ -216,6 +216,63 @@ class PostgresPlaceRepository:
                                  "target_place_id": relationship["target_place_id"],
                                  "relationship_status": relationship["relationship_status"]})))
 
+    def get_address_version(self, place_id: str, version: int) -> dict | None:
+        """Return a non-secret, exact-version address projection.
+
+        Requires migration 004 to be applied. Private spatial payloads are never
+        queried by this method. The HTTP layer applies a second allowlist.
+        """
+        if not isinstance(place_id, str) or not place_id or len(place_id) > 80:
+            raise ValueError("place_id is invalid")
+        if not isinstance(version, int) or isinstance(version, bool) or version < 1:
+            raise ValueError("version must be a positive integer")
+        with self.connection_factory() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    SELECT ap.destination_type, av.registration_state,
+                           av.provenance, av.recorded_at, pv.verification_status,
+                           pv.source_refs, pn.name_value
+                      FROM kg_place.address_profiles ap
+                      JOIN kg_place.address_profile_versions av
+                        ON av.place_id = ap.place_id AND av.version = %s
+                      JOIN kg_place.place_record_versions pv
+                        ON pv.place_id = av.place_id AND pv.version = av.place_version
+                 LEFT JOIN LATERAL (
+                        SELECT name_value
+                          FROM kg_place.place_names
+                         WHERE place_id = av.place_id AND place_version = av.place_version
+                         ORDER BY CASE name_type WHEN 'primary' THEN 0 ELSE 1 END, name_id
+                         LIMIT 1
+                      ) pn ON TRUE
+                     WHERE ap.place_id = %s
+                    """,
+                    (version, place_id),
+                )
+                row = cursor.fetchone()
+                if row is None:
+                    return None
+                provenance = row[2] if isinstance(row[2], dict) else (
+                    json.loads(row[2]) if isinstance(row[2], str) else {}
+                )
+                source_refs = row[5] if isinstance(row[5], list) else (
+                    json.loads(row[5]) if isinstance(row[5], str) else []
+                )
+                provenance = dict(provenance)
+                provenance.setdefault("source_record_refs", source_refs)
+                provenance.setdefault("verification_status", row[4])
+                provenance.setdefault("recorded_at", row[3].isoformat() if row[3] else None)
+                return {
+                    "destination_type": row[0],
+                    "resolution_status": row[1],
+                    "description": row[6],
+                    "county": None,
+                    "sub_county": None,
+                    "locality": None,
+                    "provenance": provenance,
+                    "dataset_release": "place-record-versioned",
+                }
+
     def get_place(self, place_id: str) -> dict | None:
         with self.connection_factory() as connection:
             with connection.cursor() as cursor:
