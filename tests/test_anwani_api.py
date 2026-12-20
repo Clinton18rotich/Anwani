@@ -300,6 +300,124 @@ class AnwaniCountyApiTests(unittest.TestCase):
             self.assertEqual(body["error"]["code"], "INVALID_REQUEST")
 
 
+    def test_address_resolution_is_not_advertised_without_repository(self):
+        status, _, body = self.request("/v1/capabilities")
+        self.assertEqual(status, "200 OK")
+        resources = {item["id"] for item in body["data"]["available_resources"]}
+        self.assertNotIn("address_resolution", resources)
+
+    def test_exact_version_address_lookup_requires_own_scope_and_filters_private_fields(self):
+        class AddressRepository:
+            def __init__(self):
+                self.calls = []
+
+            def get_address_version(self, place_id, version):
+                self.calls.append((place_id, version))
+                return {
+                    "destination_type": "farm_entrance",
+                    "resolution_status": "provisional",
+                    "description": "Registered farm entrance",
+                    "county": "Bomet",
+                    "sub_county": "Bomet Central",
+                    "locality": "Example locality",
+                    "dataset_release": "places-2026-12",
+                    "provenance": {
+                        "source_record_refs": ["SRC-001"],
+                        "verification_status": "provisional",
+                        "recorded_at": "2026-12-19T10:00:00+00:00",
+                    },
+                    "latitude": -1.2,
+                    "longitude": 35.3,
+                    "access_instructions": "Private gate",
+                    "recipient_phone": "+254700000000",
+                }
+
+        repository = AddressRepository()
+        self.app = create_app(client_credentials=[{
+            "client_id": "chukua",
+            "token_sha256": TOKEN_HASH,
+            "scopes": ["geography:addresses:read"],
+            "active": True,
+        }], address_repository=repository)
+
+        status, _, denied = self.request(
+            "/v1/counties", authorization=f"Bearer {TOKEN}"
+        )
+        self.assertEqual(status, "403 Forbidden")
+        self.assertEqual(denied["error"]["code"], "PERMISSION_DENIED")
+
+        status, headers, body = self.request(
+            "/v1/addresses/ANW-PLACE-001?version=3",
+            authorization=f"Bearer {TOKEN}",
+        )
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(headers["Cache-Control"], "private, no-store")
+        self.assertEqual(repository.calls, [("ANW-PLACE-001", 3)])
+        data = body["data"]
+        self.assertEqual(data["address_id"], "ANW-PLACE-001")
+        self.assertEqual(data["address_version"], 3)
+        self.assertEqual(data["destination_type"], "farm_entrance")
+        self.assertEqual(data["provenance"]["source_record_refs"], ["SRC-001"])
+        serialized = json.dumps(data)
+        self.assertNotIn("latitude", serialized)
+        self.assertNotIn("longitude", serialized)
+        self.assertNotIn("Private gate", serialized)
+        self.assertNotIn("+254700000000", serialized)
+
+        status, _, capabilities = self.request("/v1/capabilities")
+        self.assertIn(
+            "address_resolution",
+            {item["id"] for item in capabilities["data"]["available_resources"]},
+        )
+
+    def test_address_lookup_requires_exact_version_and_returns_not_found_for_missing_history(self):
+        class MissingAddressRepository:
+            def get_address_version(self, place_id, version):
+                return None
+
+        self.app = create_app(client_credentials=[{
+            "client_id": "chukua",
+            "token_sha256": TOKEN_HASH,
+            "scopes": ["geography:addresses:read"],
+            "active": True,
+        }], address_repository=MissingAddressRepository())
+        for path in (
+            "/v1/addresses/ANW-PLACE-001",
+            "/v1/addresses/ANW-PLACE-001?version=latest",
+            "/v1/addresses/ANW-PLACE-001?version=0",
+            "/v1/addresses/ANW-PLACE-001?version=2&version=3",
+        ):
+            status, _, body = self.request(path, authorization=f"Bearer {TOKEN}")
+            self.assertEqual(status, "400 Bad Request")
+            self.assertEqual(body["error"]["code"], "INVALID_REQUEST")
+
+        status, _, body = self.request(
+            "/v1/addresses/ANW-PLACE-001?version=2",
+            authorization=f"Bearer {TOKEN}",
+        )
+        self.assertEqual(status, "404 Not Found")
+        self.assertEqual(body["error"]["code"], "ADDRESS_VERSION_NOT_FOUND")
+
+    def test_address_lookup_fails_closed_when_repository_is_unavailable(self):
+        class BrokenAddressRepository:
+            def get_address_version(self, place_id, version):
+                raise RuntimeError("database credentials must not leak")
+
+        self.app = create_app(client_credentials=[{
+            "client_id": "chukua",
+            "token_sha256": TOKEN_HASH,
+            "scopes": ["geography:addresses:read"],
+            "active": True,
+        }], address_repository=BrokenAddressRepository())
+        status, _, body = self.request(
+            "/v1/addresses/ANW-PLACE-001?version=1",
+            authorization=f"Bearer {TOKEN}",
+        )
+        self.assertEqual(status, "503 Service Unavailable")
+        self.assertEqual(body["error"]["code"], "ADDRESS_LOOKUP_UNAVAILABLE")
+        self.assertNotIn("credentials", json.dumps(body))
+
+
 if __name__ == "__main__":
     unittest.main()
 
