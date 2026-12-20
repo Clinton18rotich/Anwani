@@ -22,6 +22,7 @@ class MemoryRepository:
         version = record["version_record"]
         return {
             "place_id": place_id,
+            "record_version": version["version"],
             "place_class": version["place_class"],
             "privacy_class": version["privacy_class"],
             "verification_status": version["verification_status"],
