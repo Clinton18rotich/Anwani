@@ -19,7 +19,7 @@ class AdministrativeParentResolverTests(unittest.TestCase):
         rows = [row("CHILD", "national_admin_sub_county", ["PARENT"], "SRC-003"), row("PARENT", "national_admin_county", source="SRC-004")]
         self.assertEqual(resolve_parent_references(rows)[0]["status"], "unresolved_missing_parent")
     def test_census_ea_parent_does_not_create_village_identity(self):
-        rows = [row("SL-1", "national_admin_sub_location"), row("EA-1", "census_enumeration_area", ["SL-1"], "SRC-009")]
+        rows = [row("SL-1", "national_admin_sub_location", source="SRC-009"), row("EA-1", "census_enumeration_area", ["SL-1"], "SRC-009")]
         result = resolve_parent_references(rows)
         self.assertEqual(result[0]["status"], "resolved_source_parent")
         self.assertFalse(result[0]["identity_equivalence_asserted"])
