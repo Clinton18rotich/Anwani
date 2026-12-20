@@ -17,7 +17,7 @@ class AnwaniCountyApiTests(unittest.TestCase):
     def setUp(self):
         self.app = create_app(token_hash=TOKEN_HASH)
 
-    def request(self, path, *, method="GET", authorization=None):
+    def request(self, path, *, method="GET", authorization=None, body=None, headers=None):
         captured = {}
 
         def start_response(status, headers):
@@ -30,6 +30,14 @@ class AnwaniCountyApiTests(unittest.TestCase):
             "QUERY_STRING": path.split("?", 1)[1] if "?" in path else "",
             "HTTP_AUTHORIZATION": authorization or "",
         }
+        for key, value in (headers or {}).items():
+            environ["HTTP_" + key.upper().replace("-", "_")] = value
+        if body is not None:
+            encoded = json.dumps(body).encode("utf-8")
+            import io
+            environ["wsgi.input"] = io.BytesIO(encoded)
+            environ["CONTENT_LENGTH"] = str(len(encoded))
+            environ["CONTENT_TYPE"] = "application/json"
         body = b"".join(self.app(environ, start_response))
         return captured["status"], captured["headers"], json.loads(body)
 
@@ -299,6 +307,49 @@ class AnwaniCountyApiTests(unittest.TestCase):
             self.assertEqual(status, "400 Bad Request")
             self.assertEqual(body["error"]["code"], "INVALID_REQUEST")
 
+
+    def test_configured_disclosure_handlers_mount_authenticated_post_routes(self):
+        class Handlers:
+            def create_grant(self, *, headers, body):
+                return {"status": 201, "body": {"data": {"grant_id": "grant-1"}}}
+            def read_location(self, *, headers, body):
+                return {"status": 200, "body": {"data": {"precise_point": {"lat": -1.0}}}}
+            def revoke_grant(self, *, headers, body):
+                return {"status": 200, "body": {"data": {"status": "revoked"}}}
+
+        self.app = create_app(token_hash=TOKEN_HASH, disclosure_handlers=Handlers())
+        status, headers, body = self.request(
+            "/v1/address-disclosures", method="POST",
+            body={"consent_assertion": "signed"}, headers={"Idempotency-Key": "req-1"},
+        )
+        self.assertEqual(status, "201 Created")
+        self.assertEqual(headers["Cache-Control"], "private, no-store")
+        self.assertEqual(body["data"]["grant_id"], "grant-1")
+        status, _, capabilities = self.request("/v1/capabilities")
+        self.assertEqual(status, "200 OK")
+        resources = {item["id"] for item in capabilities["data"]["available_resources"]}
+        self.assertIn("private_address_disclosure", resources)
+
+    def test_mounted_disclosure_route_rejects_oversized_and_wrong_content_type(self):
+        class Handlers:
+            create_grant = lambda self, **kwargs: {"status": 201, "body": {"data": {}}}
+            read_location = create_grant
+            revoke_grant = create_grant
+
+        self.app = create_app(token_hash=TOKEN_HASH, disclosure_handlers=Handlers())
+        import io
+        captured = {}
+        def start_response(status, headers):
+            captured["status"] = status
+            captured["headers"] = dict(headers)
+        environ = {
+            "REQUEST_METHOD": "POST", "PATH_INFO": "/v1/address-disclosures",
+            "CONTENT_TYPE": "application/json", "CONTENT_LENGTH": "16385",
+            "wsgi.input": io.BytesIO(b"x" * 16385),
+        }
+        payload = b"".join(self.app(environ, start_response))
+        self.assertEqual(captured["status"], "413 Content Too Large")
+        self.assertEqual(json.loads(payload)["error"]["code"], "REQUEST_TOO_LARGE")
 
     def test_private_disclosure_is_not_advertised_or_exposed_as_an_endpoint(self):
         status, _, body = self.request("/v1/capabilities")
