@@ -426,13 +426,13 @@ def create_app(
                     "error": {"code": "INVALID_JSON", "message": "Place request must be valid JSON.", "request_id": request_id}
                 }, [("Cache-Control", "no-store")])
             except Exception as error:
-                code = getattr(error, "code", "PLACE_CREATION_UNAVAILABLE")
+                code = getattr(error, "code", "INVALID_REQUEST" if isinstance(error, ValueError) else "PLACE_CREATION_UNAVAILABLE")
                 status = "403 Forbidden" if code == "PERMISSION_DENIED" else "400 Bad Request" if code in {
                     "INVALID_PLACE", "INVALID_PLACE_CLASS", "INVALID_LIFECYCLE_STATUS",
                     "INVALID_PRIVACY_CLASS", "INVALID_VERIFICATION_STATUS", "PLACE_NAME_REQUIRED",
                     "INVALID_NAME", "INVALID_NAME_LANGUAGE", "INVALID_NAME_TYPE",
                     "INVALID_SOURCE_REFS", "VERIFICATION_EVIDENCE_REQUIRED",
-                    "INVALID_VALIDITY_INTERVAL", "IDEMPOTENCY_KEY_REQUIRED"
+                    "INVALID_VALIDITY_INTERVAL", "IDEMPOTENCY_KEY_REQUIRED", "INVALID_REQUEST"
                 } else "503 Service Unavailable"
                 return response(start_response, status, {
                     "error": {"code": code, "message": "Place creation could not be completed.", "request_id": request_id}
