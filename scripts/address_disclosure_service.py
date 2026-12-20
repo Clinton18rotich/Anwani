@@ -8,6 +8,8 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 import re
+import hashlib
+import json
 
 
 ALLOWED_PURPOSES = frozenset({"parcel_delivery", "service_visit", "emergency_response"})
@@ -104,13 +106,26 @@ class AddressDisclosureService:
             "granted_at": now, "expires_at": expiry,
             "idempotency_key": idempotency_key,
         }
+        digest_payload = {
+            key: grant[key] for key in (
+                "client_id", "address_id", "address_version", "shipment_reference",
+                "participant_ref", "participant_role", "purpose", "fields",
+                "consent_evidence_ref", "granted_by_principal_ref", "expires_at",
+            )
+        }
+        grant["request_sha256"] = hashlib.sha256(
+            json.dumps(digest_payload, sort_keys=True, separators=(",", ":"), default=str).encode()
+        ).hexdigest()
         try:
-            self.repository.create_grant(grant)
+            persisted_id = self.repository.create_grant(grant)
+            persisted = self.repository.get_grant(persisted_id)
+            if not persisted:
+                raise RuntimeError("grant repository did not persist the issued grant")
         except Exception as error:
             if getattr(error, "code", None) == "IDEMPOTENCY_CONFLICT":
                 raise DisclosureError("IDEMPOTENCY_CONFLICT", 409) from error
             raise
-        return {key: grant[key] for key in (
+        return {key: persisted[key] for key in (
             "grant_id", "client_id", "address_id", "address_version",
             "shipment_reference", "participant_ref", "participant_role",
             "purpose", "fields", "granted_at", "expires_at",
