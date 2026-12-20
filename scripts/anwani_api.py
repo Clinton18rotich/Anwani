@@ -785,12 +785,77 @@ def _public_county(county: dict, sources: dict) -> dict:
     }
 
 
+def create_app_from_environment(environ=None, psycopg_module=None):
+    """Build the WSGI API with optional durable place and address repositories.
+
+    The service credential is hashed before it enters the in-memory credential
+    adapter. Database credentials remain in the connection factory and are
+    never included in capability responses or logs.
+    """
+    env = os.environ if environ is None else environ
+    client_id = env.get("ANWANI_SERVICE_CLIENT_ID")
+    token = env.get("ANWANI_SERVICE_API_TOKEN")
+    credentials = []
+    if bool(client_id) != bool(token):
+        raise RuntimeError("ANWANI_SERVICE_CLIENT_ID and ANWANI_SERVICE_API_TOKEN must be configured together")
+    if client_id and token:
+        if len(token) < 32:
+            raise RuntimeError("ANWANI_SERVICE_API_TOKEN must contain at least 32 characters")
+        scopes = frozenset(
+            scope.strip() for scope in env.get(
+                "ANWANI_SERVICE_SCOPES",
+                "geography:places:read,geography:addresses:read",
+            ).split(",") if scope.strip()
+        )
+        credentials.append({
+            "client_id": client_id,
+            "token_sha256": hashlib.sha256(token.encode("utf-8")).hexdigest(),
+            "scopes": scopes,
+            "active": True,
+        })
+
+    place_registry = None
+    address_repository = None
+    database_url = env.get("ANWANI_DATABASE_URL")
+    if database_url:
+        if psycopg_module is None:
+            try:
+                import psycopg as psycopg_module
+            except ImportError as error:
+                raise RuntimeError("Install requirements-api.txt to enable the PostgreSQL place registry") from error
+        try:
+            from scripts.place_registry import PlaceRegistry
+            from scripts.place_repository_postgres import PostgresPlaceRepository
+        except ModuleNotFoundError:
+            from place_registry import PlaceRegistry
+            from place_repository_postgres import PostgresPlaceRepository
+
+        sslmode = env.get("ANWANI_DATABASE_SSLMODE", "require")
+        if sslmode not in {"require", "verify-ca", "verify-full", "disable"}:
+            raise RuntimeError("ANWANI_DATABASE_SSLMODE is invalid")
+
+        def connection_factory():
+            return psycopg_module.connect(database_url, sslmode=sslmode)
+
+        repository = PostgresPlaceRepository(connection_factory)
+        place_registry = PlaceRegistry(repository)
+        if env.get("ANWANI_DATASET_RELEASE"):
+            address_repository = repository
+
+    return create_app(
+        client_credentials=credentials,
+        place_registry=place_registry,
+        address_repository=address_repository,
+        address_dataset_release=env.get("ANWANI_DATASET_RELEASE"),
+    )
+
+
 def main():
     from wsgiref.simple_server import make_server
 
     host = os.environ.get("ANWANI_API_HOST", "127.0.0.1")
     port = int(os.environ.get("ANWANI_API_PORT", "8080"))
-    app = create_app()
+    app = create_app_from_environment()
     with make_server(host, port, app) as server:
         print(f"Anwani API listening on http://{host}:{port}")
         server.serve_forever()
