@@ -234,7 +234,7 @@ class PlaceRegistry:
         }
 
     def get_place(self, principal: Principal, place_id: str) -> dict:
-        if "places:read" not in principal.scopes:
+        if not ({"places:read", "geography:places:read"} & set(principal.scopes)):
             raise PlaceRegistryError("PERMISSION_DENIED", "This client cannot read places.")
         if not isinstance(place_id, str) or not PLACE_ID_RE.fullmatch(place_id):
             raise PlaceRegistryError("INVALID_PLACE_ID", "Place ID has an invalid format.")
