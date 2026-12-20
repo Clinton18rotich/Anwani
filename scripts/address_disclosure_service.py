@@ -206,7 +206,27 @@ class AddressDisclosureService:
         grant_id = self._required_text(grant_id, "grant_id", 80)
         actor = self._required_text(actor_principal_ref, "actor", 160)
         reason = self._required_text(reason_code, "reason_code", 80)
-        now = self.clock().astimezone(timezone.utc)
+        now = self.clock()
+        if now.tzinfo is None or now.utcoffset() is None:
+            raise RuntimeError("clock must return an aware timestamp")
+        now = now.astimezone(timezone.utc)
+        grant = self.repository.get_grant(grant_id)
+        if not grant:
+            raise DisclosureError("DISCLOSURE_NOT_FOUND", 404)
+        try:
+            actor_allowed = self.authorize_actor({
+                "actor_principal_ref": actor,
+                "client_id": grant["client_id"],
+                "shipment_reference": grant["shipment_reference"],
+                "participant_ref": grant["participant_ref"],
+                "participant_role": grant["participant_role"],
+                "purpose": grant["purpose"], "grant_id": grant_id,
+                "action": "revoke", "checked_at": now,
+            })
+        except Exception:
+            actor_allowed = False
+        if actor_allowed is not True:
+            raise DisclosureError("ACTOR_NOT_AUTHORISED", 403)
         try:
             revoked = self.repository.revoke_grant(
                 grant_id=grant_id, actor_principal_ref=actor,
