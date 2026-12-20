@@ -246,6 +246,9 @@ class PostgresPlaceRepository:
                          LIMIT 1
                       ) pn ON TRUE
                      WHERE ap.place_id = %s
+                       AND ap.lifecycle_status = 'active'
+                       AND pv.privacy_class IN ('public_reference', 'public_listing')
+                       AND pv.lifecycle_status NOT IN ('inactive', 'superseded', 'rejected')
                     """,
                     (version, place_id),
                 )
