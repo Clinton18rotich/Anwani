@@ -271,7 +271,11 @@ def create_app(
             else None
         )
         if required_scope and required_scope not in matched_client["scopes"]:
-            resource = "county reference data" if required_scope == "geography:counties:read" else "public source metadata"
+            resource = (
+                "county reference data" if required_scope == "geography:counties:read"
+                else "public source metadata" if required_scope == "geography:sources:read"
+                else "versioned address references"
+            )
             return response(start_response, "403 Forbidden", {
                 "error": {
                     "code": "PERMISSION_DENIED",
