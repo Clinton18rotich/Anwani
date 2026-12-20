@@ -338,7 +338,7 @@ class AnwaniCountyApiTests(unittest.TestCase):
             "token_sha256": TOKEN_HASH,
             "scopes": ["geography:addresses:read"],
             "active": True,
-        }], address_repository=repository)
+        }], address_repository=repository, address_dataset_release="places-2026-12")
 
         status, _, denied = self.request(
             "/v1/counties", authorization=f"Bearer {TOKEN}"
@@ -380,7 +380,7 @@ class AnwaniCountyApiTests(unittest.TestCase):
             "token_sha256": TOKEN_HASH,
             "scopes": ["geography:addresses:read"],
             "active": True,
-        }], address_repository=MissingAddressRepository())
+        }], address_repository=MissingAddressRepository(), address_dataset_release="places-2026-12")
         for path in (
             "/v1/addresses/ANW-PLACE-001",
             "/v1/addresses/ANW-PLACE-001?version=latest",
@@ -408,7 +408,7 @@ class AnwaniCountyApiTests(unittest.TestCase):
             "token_sha256": TOKEN_HASH,
             "scopes": ["geography:addresses:read"],
             "active": True,
-        }], address_repository=BrokenAddressRepository())
+        }], address_repository=BrokenAddressRepository(), address_dataset_release="places-2026-12")
         status, _, body = self.request(
             "/v1/addresses/ANW-PLACE-001?version=1",
             authorization=f"Bearer {TOKEN}",
