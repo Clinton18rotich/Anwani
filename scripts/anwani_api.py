@@ -376,6 +376,7 @@ def create_app(
                 "county reference data" if required_scope == "geography:counties:read"
                 else "public source metadata" if required_scope == "geography:sources:read"
                 else "versioned address references" if required_scope == "geography:addresses:read"
+                else "canonical place records" if required_scope == "geography:places:read"
                 else "place identity creation" if required_scope == "places:create"
                 else "geocoding services"
             )
