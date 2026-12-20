@@ -43,6 +43,53 @@ class AnwaniCountyApiTests(unittest.TestCase):
 
 
 
+
+    def test_reverse_geocoding_uses_post_body_and_bound_service(self):
+        calls = []
+        def reverse_service(**kwargs):
+            calls.append(kwargs)
+            return {"nearby_places": [], "administrative_candidates": [], "identity_assigned": False}
+
+        self.app = create_app(
+            client_credentials=[{
+                "client_id": "reverse-geo",
+                "token_sha256": TOKEN_HASH,
+                "scopes": ["geography:geocode:read"],
+                "active": True,
+            }],
+            reverse_geocoding_service=reverse_service,
+        )
+        status, headers, body = self.request(
+            "/v1/geocode/reverse", method="POST", authorization=f"Bearer {TOKEN}",
+            body={
+                "latitude": -0.8, "longitude": 35.3, "horizontal_accuracy_m": 25,
+                "as_of_date": "2026-12-20", "radius_m": 1000,
+            },
+        )
+        self.assertEqual(status, "200 OK")
+        self.assertFalse(body["data"]["identity_assigned"])
+        self.assertEqual(calls[0]["latitude"], -0.8)
+        self.assertEqual(calls[0]["longitude"], 35.3)
+        self.assertEqual(calls[0]["principal"].principal_ref, "reverse-geo")
+        self.assertEqual(headers["Cache-Control"], "private, no-store")
+
+    def test_reverse_geocoding_rejects_unapproved_body_fields(self):
+        self.app = create_app(
+            client_credentials=[{
+                "client_id": "reverse-geo",
+                "token_sha256": TOKEN_HASH,
+                "scopes": ["geography:geocode:read"],
+                "active": True,
+            }],
+            reverse_geocoding_service=lambda **kwargs: {"nearby_places": []},
+        )
+        status, _, body = self.request(
+            "/v1/geocode/reverse", method="POST", authorization=f"Bearer {TOKEN}",
+            body={"latitude": -0.8, "longitude": 35.3, "tenantId": "attacker-tenant"},
+        )
+        self.assertEqual(status, "400 Bad Request")
+        self.assertEqual(body["error"]["code"], "INVALID_GEOCODING_REQUEST")
+
     def test_forward_geocoding_requires_scope_and_uses_private_data_controls(self):
         class FakeGeocoder:
             def __init__(self):
