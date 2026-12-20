@@ -122,8 +122,8 @@ def create_app(
         for name in ("create_grant", "read_location", "revoke_grant")
     ):
         raise ValueError("disclosure_handlers must provide create_grant, read_location and revoke_grant")
-    if place_registry is not None and not callable(getattr(place_registry, "create_candidate_idempotent", None)):
-        raise ValueError("place_registry must provide durable idempotent candidate creation")
+    if place_registry is not None and not any(callable(getattr(place_registry, name, None)) for name in ("get_place", "create_candidate_idempotent")):
+        raise ValueError("place_registry must provide canonical place read or durable idempotent creation")
     if forward_geocoding_service is not None and not callable(getattr(forward_geocoding_service, "search", None)):
         raise ValueError("forward_geocoding_service must provide search")
     if reverse_geocoding_service is not None and not callable(reverse_geocoding_service):
@@ -321,7 +321,7 @@ def create_app(
                 [("Cache-Control", "private, no-store")],
             )
 
-        place_create_path = path == "/v1/places"
+        place_create_path = path == "/v1/places" and place_registry is not None and callable(getattr(place_registry, "create_candidate_idempotent", None))
         place_read_match = re.fullmatch(r"/v1/places/([^/]+)", path)
         place_read_path = bool(place_read_match and place_registry is not None and callable(getattr(place_registry, "get_place", None)))
         forward_geocode_path = path == "/v1/geocode/forward"
@@ -838,8 +838,15 @@ def create_app_from_environment(environ=None, psycopg_module=None):
             return psycopg_module.connect(database_url, sslmode=sslmode)
 
         repository = PostgresPlaceRepository(connection_factory)
-        place_registry = PlaceRegistry(repository)
-        if env.get("ANWANI_DATASET_RELEASE"):
+        place_service = PlaceRegistry(repository)
+        if env.get("ANWANI_PLACE_CREATION_SCHEMA_READY", "").lower() == "true":
+            place_registry = place_service
+        else:
+            class ReadOnlyPlaceRegistry:
+                def get_place(self, principal, place_id):
+                    return place_service.get_place(principal, place_id)
+            place_registry = ReadOnlyPlaceRegistry()
+        if env.get("ANWANI_ADDRESS_SCHEMA_READY", "").lower() == "true" and env.get("ANWANI_DATASET_RELEASE"):
             address_repository = repository
 
     return create_app(
