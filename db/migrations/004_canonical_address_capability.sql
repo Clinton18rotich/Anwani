@@ -111,7 +111,7 @@ CREATE TABLE kg_place.private_spatial_payloads (
     place_id VARCHAR(80) NOT NULL,
     place_version BIGINT NOT NULL,
     feature_id VARCHAR(100) NOT NULL,
-    feature_version BIGINT NOT NULL,
+    feature_version BIGINT NOT NULL CHECK (feature_version > 0),
     payload_kind VARCHAR(32) NOT NULL
         CHECK (payload_kind IN ('precise_point', 'entrance_geometry', 'access_path', 'access_instructions')),
     ciphertext BYTEA NOT NULL CHECK (octet_length(ciphertext) >= 16),
@@ -127,10 +127,8 @@ CREATE TABLE kg_place.private_spatial_payloads (
         FOREIGN KEY (place_id, place_version)
         REFERENCES kg_place.place_record_versions(place_id, version)
         ON DELETE RESTRICT,
-    CONSTRAINT fk_private_payload_feature_version
-        FOREIGN KEY (feature_id, feature_version)
-        REFERENCES kg_place.spatial_feature_versions(feature_id, feature_version)
-        ON DELETE RESTRICT,
+-- feature_id/version are private-feature identities. They deliberately do not
+-- reference public spatial_feature_versions: that table rejects private classes.
     CONSTRAINT uq_private_payload_binding
         UNIQUE (place_id, place_version, feature_id, feature_version, payload_kind)
 );
