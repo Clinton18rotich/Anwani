@@ -354,7 +354,7 @@ def create_app(
                 "retrieved_at": meta["generated_at"],
                 "destination_type": address["destination_type"],
                 "resolution_status": address["resolution_status"],
-                "description": address.get("description") if isinstance(address.get("description"), str) else None,
+                "description": address.get("description")[:500] if isinstance(address.get("description"), str) else None,
                 "geographic_context": {
                     "county": address.get("county"),
                     "sub_county": address.get("sub_county"),
@@ -362,7 +362,8 @@ def create_app(
                 },
                 "provenance": {
                     "source_record_refs": [item for item in provenance.get("source_record_refs", [])
-                                           if isinstance(item, str) and len(item) <= 120][:30],
+                                           if isinstance(item, str) and 0 < len(item) <= 120][:30]
+                        if isinstance(provenance.get("source_record_refs"), list) else [],
                     "verification_status": provenance.get("verification_status", "UNVERIFIED"),
                     "recorded_at": provenance.get("recorded_at"),
                 },
