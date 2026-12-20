@@ -24,8 +24,13 @@ class MemoryRepository:
             "place_id": place_id,
             "record_version": version["version"],
             "place_class": version["place_class"],
+            "lifecycle_status": version["lifecycle_status"],
             "privacy_class": version["privacy_class"],
             "verification_status": version["verification_status"],
+            "verification_scope": version.get("verification_scope"),
+            "sources": version.get("sources", []),
+            "valid_from": version.get("valid_from"),
+            "valid_to": version.get("valid_to"),
             "names": record["names"],
         }
 
