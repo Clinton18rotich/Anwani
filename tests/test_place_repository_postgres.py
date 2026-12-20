@@ -18,7 +18,9 @@ class FakeCursor:
 
     def execute(self, query, params=None):
         self.connection.statements.append((" ".join(query.split()), params))
-        if "SELECT r.place_id" in query:
+        if "SELECT ap.destination_type" in query:
+            self.row = self.connection.address_row
+        elif "SELECT r.place_id" in query:
             self.row = self.connection.place_row
         elif "SELECT request_sha256, place_id" in query:
             self.row = self.connection.idempotency_row
@@ -33,9 +35,10 @@ class FakeCursor:
 
 
 class FakeConnection:
-    def __init__(self, fail_at=None, place_row=None, name_rows=None):
+    def __init__(self, fail_at=None, place_row=None, name_rows=None, address_row=None):
         self.fail_at = fail_at
         self.place_row = place_row
+        self.address_row = address_row
         self.name_rows = name_rows or []
         self.idempotency_row = None
         self.statements = []
@@ -175,6 +178,45 @@ class PostgresPlaceRepositoryTests(unittest.TestCase):
         connection = FakeConnection(place_row=None)
         repository = PostgresPlaceRepository(ConnectionFactory(connection))
         self.assertIsNone(repository.get_place("ANW-0123456789ABCDEF0123456789ABCDEF"))
+
+    def test_address_lookup_reads_only_requested_public_profile_version(self):
+        connection = FakeConnection(address_row=(
+            "farm_entrance", "provisional",
+            {"source_record_refs": ["SRC-001"]},
+            datetime(2026, 12, 19, tzinfo=timezone.utc),
+            "USER_SUBMITTED", ["SRC-001"], "Public farm entrance",
+        ))
+        repository = PostgresPlaceRepository(ConnectionFactory(connection))
+        result = repository.get_address_version(
+            "ANW-0123456789ABCDEF0123456789ABCDEF", 4
+        )
+        self.assertEqual(result["destination_type"], "farm_entrance")
+        self.assertEqual(result["resolution_status"], "provisional")
+        self.assertEqual(result["description"], "Public farm entrance")
+        self.assertEqual(result["provenance"]["source_record_refs"], ["SRC-001"])
+        query, params = connection.statements[0]
+        self.assertEqual(params, (4, "ANW-0123456789ABCDEF0123456789ABCDEF"))
+        self.assertIn("ap.lifecycle_status = 'active'", query)
+        self.assertIn("pv.privacy_class IN ('public_reference', 'public_listing')", query)
+        self.assertNotIn("private_spatial_payloads", query)
+        self.assertNotIn("geometry", query.lower())
+        self.assertTrue(connection.committed)
+
+    def test_address_lookup_rejects_invalid_identity_or_version_before_database_access(self):
+        connection = FakeConnection()
+        repository = PostgresPlaceRepository(ConnectionFactory(connection))
+        with self.assertRaises(ValueError):
+            repository.get_address_version("", 1)
+        with self.assertRaises(ValueError):
+            repository.get_address_version("ANW-VALID", 0)
+        with self.assertRaises(ValueError):
+            repository.get_address_version("ANW-VALID", True)
+        self.assertEqual(connection.statements, [])
+
+    def test_missing_address_profile_version_returns_none(self):
+        connection = FakeConnection(address_row=None)
+        repository = PostgresPlaceRepository(ConnectionFactory(connection))
+        self.assertIsNone(repository.get_address_version("ANW-VALID", 2))
 
     def test_connection_context_rolls_back_when_insert_fails(self):
         class FailingCursor(FakeCursor):
