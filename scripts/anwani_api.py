@@ -89,6 +89,7 @@ def create_app(
     rate_window_seconds: int = 60,
     clock=time.monotonic,
     address_repository=None,
+    address_dataset_release: str | None = None,
 ):
     counties_path = Path(counties_path or ROOT / "data/master/counties.json")
     sources_path = Path(sources_path or ROOT / "data/metadata/sources.json")
@@ -204,7 +205,7 @@ def create_app(
                             "endpoints": ["GET /v1/addresses/{addressId}?version={addressVersion}"],
                             "historical_versions": True,
                             "private_fields_included": False,
-                        }] if address_repository is not None else []),
+                        }] if address_repository is not None and address_dataset_release else []),
                         {
                             "id": "county_reference",
                             "verification": "record-level",
@@ -266,7 +267,7 @@ def create_app(
         required_scope = (
             "geography:counties:read" if county_path
             else "geography:sources:read" if source_path
-            else "geography:addresses:read" if address_path and address_repository is not None
+            else "geography:addresses:read" if address_path and address_repository is not None and address_dataset_release
             else None
         )
         if required_scope and required_scope not in matched_client["scopes"]:
@@ -308,7 +309,7 @@ def create_app(
         }
 
         if address_path:
-            if address_repository is None:
+            if address_repository is None or not address_dataset_release:
                 return response(start_response, "404 Not Found", {
                     "error": {"code": "NOT_FOUND", "message": "Address reference was not found.", "request_id": request_id}
                 }, [("Cache-Control", "no-store")])
@@ -345,7 +346,7 @@ def create_app(
                 "address_id": address_id,
                 "address_version": requested_version,
                 "api_version": "v1",
-                "dataset_release": address.get("dataset_release") or release,
+                "dataset_release": address_dataset_release,
                 "retrieved_at": meta["generated_at"],
                 "destination_type": address["destination_type"],
                 "resolution_status": address["resolution_status"],
