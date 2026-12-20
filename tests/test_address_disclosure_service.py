@@ -39,6 +39,44 @@ class FakeGrantRepository:
         ), None)
         return result
 
+    def authorize_access(self, *, grant_id, client_id, shipment_reference,
+                         participant_ref, participant_role, purpose, fields,
+                         actor_principal_ref, now):
+        grant = self.get_grant(grant_id)
+        if not grant:
+            raise ValueError("DISCLOSURE_NOT_FOUND")
+        if (grant["client_id"] != client_id or grant["shipment_reference"] != shipment_reference
+                or grant["participant_ref"] != participant_ref
+                or grant["participant_role"] != participant_role or grant["purpose"] != purpose):
+            raise ValueError("DISCLOSURE_SCOPE_MISMATCH")
+        if grant["revoked_at"] is not None:
+            raise ValueError("DISCLOSURE_REVOKED")
+        if grant["expires_at"] <= now:
+            raise ValueError("DISCLOSURE_EXPIRED")
+        if not fields or any(field not in grant["fields"] for field in fields):
+            raise ValueError("FIELD_NOT_PERMITTED")
+        self.append_event({
+            "event_id": "access-" + grant_id, "grant_id": grant_id,
+            "event_type": "accessed", "actor_principal_ref": actor_principal_ref,
+            "reason_code": None, "occurred_at": now, "request_reference": None,
+        })
+        return grant
+
+    def revoke_grant(self, *, grant_id, actor_principal_ref, reason_code, now):
+        grant = self.get_grant(grant_id)
+        if not grant:
+            raise ValueError("DISCLOSURE_NOT_FOUND")
+        if actor_principal_ref not in {grant["granted_by_principal_ref"], grant["participant_ref"]}:
+            raise ValueError("DISCLOSURE_SCOPE_MISMATCH")
+        if grant["revoked_at"] is not None:
+            return False
+        self.append_event({
+            "event_id": "revoke-" + grant_id, "grant_id": grant_id,
+            "event_type": "revoked", "actor_principal_ref": actor_principal_ref,
+            "reason_code": reason_code, "occurred_at": now, "request_reference": None,
+        })
+        return True
+
     def append_event(self, event):
         if event["event_type"] == "revoked" and any(
             item["grant_id"] == event["grant_id"] and item["event_type"] == "revoked"
