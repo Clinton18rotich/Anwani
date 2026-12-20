@@ -306,10 +306,12 @@ def create_app(
                 [("Cache-Control", "private, no-store")],
             )
 
-        if method != "GET":
+        place_create_path = path == "/v1/places"
+        if method != "GET" and not (method == "POST" and place_create_path and place_registry is not None):
+            allow = "GET, POST" if place_create_path and place_registry is not None else "GET"
             return response(start_response, "405 Method Not Allowed", {
-                "error": {"code": "METHOD_NOT_ALLOWED", "message": "Only GET is supported.", "request_id": request_id}
-            }, [("Allow", "GET"), ("Cache-Control", "no-store")])
+                "error": {"code": "METHOD_NOT_ALLOWED", "message": "Method is not supported for this resource.", "request_id": request_id}
+            }, [("Allow", allow), ("Cache-Control", "no-store")])
 
         if not credentials:
             return response(start_response, "503 Service Unavailable", {
