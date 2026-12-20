@@ -198,6 +198,13 @@ def create_app(
                         "required_for_data_endpoints": True,
                     },
                     "available_resources": [
+                        *([{
+                            "id": "address_resolution",
+                            "verification": "address-profile-and-place-version",
+                            "endpoints": ["GET /v1/addresses/{addressId}?version={addressVersion}"],
+                            "historical_versions": True,
+                            "private_fields_included": False,
+                        }] if address_repository is not None else []),
                         {
                             "id": "county_reference",
                             "verification": "record-level",
@@ -255,9 +262,11 @@ def create_app(
             }, [("Cache-Control", "no-store")])
         county_path = path == "/v1/counties" or re.fullmatch(r"/v1/counties/[^/]+", path)
         source_path = path == "/v1/sources" or re.fullmatch(r"/v1/sources/[^/]+", path)
+        address_path = re.fullmatch(r"/v1/addresses/[^/]+", path)
         required_scope = (
             "geography:counties:read" if county_path
             else "geography:sources:read" if source_path
+            else "geography:addresses:read" if address_path and address_repository is not None
             else None
         )
         if required_scope and required_scope not in matched_client["scopes"]:
