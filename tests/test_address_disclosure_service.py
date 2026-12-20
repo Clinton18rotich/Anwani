@@ -192,6 +192,23 @@ class AddressDisclosureServiceTests(unittest.TestCase):
         self.assertEqual(self.repository.events[0]["event_type"], "accessed")
         self.assertNotIn("lat", str(self.repository.events[0]))
 
+    def test_read_rejects_unknown_duplicate_and_non_list_fields_before_repository_access(self):
+        grant = self.issue()
+        for fields in (["recipient_phone"], ["precise_point", "precise_point"], "precise_point"):
+            with self.assertRaises(DisclosureError) as caught:
+                self.service.read(
+                    grant_id=grant["grant_id"], client_id="chukua",
+                    shipment_reference="CHU-SHIP-100", participant_ref="user:recipient-1",
+                    participant_role="recipient", purpose="parcel_delivery",
+                    fields=fields, actor_principal_ref="driver:1",
+                )
+            self.assertEqual(caught.exception.code, "FIELD_NOT_PERMITTED")
+        self.assertEqual(self.read_calls, [])
+        self.assertEqual(
+            [event["event_type"] for event in self.repository.events],
+            [],
+        )
+
     def test_read_rejects_actor_without_trusted_shipment_participant_authorisation(self):
         grant = self.issue()
         with self.assertRaises(DisclosureError) as caught:
