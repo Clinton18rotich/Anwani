@@ -131,6 +131,16 @@ class PlaceRegistryDomainTests(unittest.TestCase):
             self.service.create_candidate(Principal("client:no", frozenset()), candidate())
         self.assertEqual(error.exception.code, "PERMISSION_DENIED")
 
+    def test_geography_places_read_scope_can_read_public_canonical_place(self):
+        result = self.service.create_candidate(
+            self.writer, candidate(privacy_class="public_reference")
+        )
+        principal = Principal("client:geography-reader", frozenset({"geography:places:read"}))
+        self.assertEqual(
+            self.service.get_place(principal, result["place_id"])["place_id"],
+            result["place_id"],
+        )
+
     def test_private_place_read_requires_separate_scope(self):
         result = self.service.create_candidate(self.writer, candidate())
         with self.assertRaises(PlaceRegistryError) as error:
