@@ -1,6 +1,6 @@
 # Anwani–Chukua address resolution and private disclosure API contract v1
 
-**Status:** Approved target API contract; endpoints are not implemented or publicly available.
+**Status:** Approved contract. Exact-version public address lookup code is implemented behind explicit repository/dataset-release configuration; the default runtime does not advertise or serve it because migration 004 remains DRAFT. Private disclosure and revocation endpoints remain target-only and are not implemented.
 **Owners:** Anwani (address identity and disclosure authority); Chukua (shipment execution and operational snapshot).
 **Scope:** Kenya-first; versioned platform-to-platform integration.
 
@@ -14,7 +14,7 @@ Chukua must not maintain a competing permanent address register. A Chukua shipme
 
 ## 2. API availability and versioning
 
-The current Anwani development API exposes county reference and public source metadata only. The address and disclosure operations below are a target contract, not live endpoints. The public capabilities response must not advertise these operations as available until implementation, security review, tests and a versioned dataset release are complete.
+The current default Anwani development API exposes county reference and public source metadata only. A gated exact-version public address lookup code path now exists, but is not active unless an address repository and explicit address dataset release are configured. Migration 004 remains DRAFT. Private disclosure and revocation operations below remain target contracts, not implemented endpoints. Capabilities must not advertise any operation until its own data, migration, security and release gates pass.
 
 All operations use HTTPS, bearer client credentials, explicit scopes, bounded request/response sizes, request IDs and machine-readable errors. Client credentials are issued separately for Chukua and must be revocable independently.
 
