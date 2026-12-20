@@ -93,6 +93,7 @@ def create_app(
     address_dataset_release: str | None = None,
     disclosure_handlers=None,
     place_registry=None,
+    forward_geocoding_service=None,
 ):
     counties_path = Path(counties_path or ROOT / "data/master/counties.json")
     sources_path = Path(sources_path or ROOT / "data/metadata/sources.json")
@@ -309,8 +310,13 @@ def create_app(
             )
 
         place_create_path = path == "/v1/places"
-        if method != "GET" and not (method == "POST" and place_create_path and place_registry is not None):
-            allow = "GET, POST" if place_create_path and place_registry is not None else "GET"
+        forward_geocode_path = path == "/v1/geocode/forward"
+        post_enabled = (
+            (place_create_path and place_registry is not None)
+            or (forward_geocode_path and forward_geocoding_service is not None)
+        )
+        if method != "GET" and not (method == "POST" and post_enabled):
+            allow = "GET, POST" if post_enabled else "GET"
             return response(start_response, "405 Method Not Allowed", {
                 "error": {"code": "METHOD_NOT_ALLOWED", "message": "Method is not supported for this resource.", "request_id": request_id}
             }, [("Allow", allow), ("Cache-Control", "no-store")])
@@ -345,6 +351,7 @@ def create_app(
             else "geography:sources:read" if source_path
             else "geography:addresses:read" if address_path and address_repository is not None and address_dataset_release
             else "places:create" if place_create_path and place_registry is not None
+            else "geography:geocode:read" if forward_geocode_path and forward_geocoding_service is not None
             else None
         )
         if required_scope and required_scope not in matched_client["scopes"]:
@@ -352,7 +359,8 @@ def create_app(
                 "county reference data" if required_scope == "geography:counties:read"
                 else "public source metadata" if required_scope == "geography:sources:read"
                 else "versioned address references" if required_scope == "geography:addresses:read"
-                else "place identity creation"
+                else "place identity creation" if required_scope == "places:create"
+                else "forward geocoding"
             )
             return response(start_response, "403 Forbidden", {
                 "error": {
@@ -436,6 +444,54 @@ def create_app(
                 } else "503 Service Unavailable"
                 return response(start_response, status, {
                     "error": {"code": code, "message": "Place creation could not be completed.", "request_id": request_id}
+                }, [("Cache-Control", "no-store")])
+
+        if forward_geocode_path and method == "POST":
+            try:
+                raw_length = environ.get("CONTENT_LENGTH", "")
+                if not raw_length or not re.fullmatch(r"[0-9]{1,6}", raw_length):
+                    raise ValueError("invalid content length")
+                body_length = int(raw_length)
+                if body_length < 1 or body_length > 16384:
+                    return response(start_response, "413 Payload Too Large", {
+                        "error": {"code": "REQUEST_TOO_LARGE", "message": "Geocoding request exceeds the 16 KiB limit.", "request_id": request_id}
+                    }, [("Cache-Control", "no-store")])
+                if environ.get("CONTENT_TYPE", "").split(";", 1)[0].strip().lower() != "application/json":
+                    return response(start_response, "415 Unsupported Media Type", {
+                        "error": {"code": "UNSUPPORTED_MEDIA_TYPE", "message": "Content-Type must be application/json.", "request_id": request_id}
+                    }, [("Cache-Control", "no-store")])
+                payload = json.loads(environ["wsgi.input"].read(body_length).decode("utf-8"))
+                if not isinstance(payload, dict):
+                    raise ValueError("request body must be an object")
+                try:
+                    from scripts.place_registry import Principal
+                except ModuleNotFoundError:
+                    from place_registry import Principal
+                principal = Principal(matched_client["client_id"], frozenset(matched_client["scopes"]))
+                result = forward_geocoding_service.search(
+                    payload.get("query"),
+                    as_of_date=payload.get("as_of_date"),
+                    namespaces=payload.get("namespaces"),
+                    classifications=payload.get("classifications"),
+                    limit=payload.get("limit", 25),
+                    principal=principal,
+                    include_restricted=payload.get("include_restricted", False),
+                )
+                return response(start_response, "200 OK", {"data": result, "meta": meta},
+                                [("Cache-Control", "private, no-store")])
+            except json.JSONDecodeError:
+                return response(start_response, "400 Bad Request", {
+                    "error": {"code": "INVALID_JSON", "message": "Geocoding request must be valid JSON.", "request_id": request_id}
+                }, [("Cache-Control", "no-store")])
+            except ValueError as error:
+                code = getattr(error, "code", "INVALID_GEOCODING_REQUEST")
+                status = "403 Forbidden" if "restricted geocoding requires" in str(error) else "400 Bad Request"
+                return response(start_response, status, {
+                    "error": {"code": code, "message": "Geocoding request is invalid or not authorised.", "request_id": request_id}
+                }, [("Cache-Control", "no-store")])
+            except Exception:
+                return response(start_response, "503 Service Unavailable", {
+                    "error": {"code": "GEOCODING_UNAVAILABLE", "message": "Geocoding is temporarily unavailable.", "request_id": request_id}
                 }, [("Cache-Control", "no-store")])
 
         if address_path:
