@@ -300,7 +300,7 @@ class AddressDisclosureServiceTests(unittest.TestCase):
                 grant_id=grant["grant_id"], actor_principal_ref="random:user",
                 reason_code="REQUESTED",
             )
-        self.assertEqual(caught.exception.code, "DISCLOSURE_SCOPE_MISMATCH")
+        self.assertEqual(caught.exception.code, "ACTOR_NOT_AUTHORISED")
         self.assertEqual(self.repository.events, [])
 
     def test_expired_grant_cannot_be_read(self):
