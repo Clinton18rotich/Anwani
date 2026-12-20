@@ -90,6 +90,7 @@ def create_app(
     clock=time.monotonic,
     address_repository=None,
     address_dataset_release: str | None = None,
+    disclosure_handlers=None,
 ):
     counties_path = Path(counties_path or ROOT / "data/master/counties.json")
     sources_path = Path(sources_path or ROOT / "data/metadata/sources.json")
@@ -110,6 +111,11 @@ def create_app(
             }]
         else:
             client_credentials = []
+    if disclosure_handlers is not None and any(
+        not callable(getattr(disclosure_handlers, name, None))
+        for name in ("create_grant", "read_location", "revoke_grant")
+    ):
+        raise ValueError("disclosure_handlers must provide create_grant, read_location and revoke_grant")
     if not isinstance(client_credentials, list):
         raise ValueError("client_credentials must be a list")
     credentials = []
@@ -200,6 +206,17 @@ def create_app(
                     },
                     "available_resources": [
                         *([{
+                            "id": "private_address_disclosure",
+                            "verification": "authenticated-client-and-actor-consent-bound-grants",
+                            "endpoints": [
+                                "POST /v1/address-disclosures",
+                                "POST /v1/address-disclosures/read",
+                                "POST /v1/address-disclosures/revoke",
+                            ],
+                            "private_fields": True,
+                            "shipment_bound": True,
+                        }] if disclosure_handlers is not None else []),
+                        *([{
                             "id": "address_resolution",
                             "verification": "address-profile-and-place-version",
                             "endpoints": ["GET /v1/addresses/{addressId}?version={addressVersion}"],
@@ -233,6 +250,61 @@ def create_app(
                 },
                 "meta": {"api_version": "v1", "dataset_release": release, "request_id": request_id},
             }, [("Cache-Control", "no-store")])
+
+        disclosure_routes = {
+            "/v1/address-disclosures": "create_grant",
+            "/v1/address-disclosures/read": "read_location",
+            "/v1/address-disclosures/revoke": "revoke_grant",
+        }
+        if method == "POST" and path in disclosure_routes and disclosure_handlers is not None:
+            if environ.get("CONTENT_TYPE", "").split(";", 1)[0].strip().lower() != "application/json":
+                return response(start_response, "415 Unsupported Media Type", {
+                    "error": {"code": "UNSUPPORTED_MEDIA_TYPE", "request_id": request_id}
+                }, [("Cache-Control", "no-store")])
+            try:
+                raw_length = environ.get("CONTENT_LENGTH", "")
+                if not raw_length or not re.fullmatch(r"[0-9]{1,5}", raw_length):
+                    raise ValueError
+                body_length = int(raw_length)
+                if body_length < 2 or body_length > 16384:
+                    raise OverflowError
+                raw_body = environ["wsgi.input"].read(body_length)
+                if len(raw_body) != body_length:
+                    raise ValueError
+                request_body = json.loads(raw_body.decode("utf-8"))
+                if not isinstance(request_body, dict):
+                    raise ValueError
+            except OverflowError:
+                return response(start_response, "413 Content Too Large", {
+                    "error": {"code": "REQUEST_TOO_LARGE", "request_id": request_id}
+                }, [("Cache-Control", "no-store")])
+            except Exception:
+                return response(start_response, "400 Bad Request", {
+                    "error": {"code": "INVALID_REQUEST", "request_id": request_id}
+                }, [("Cache-Control", "no-store")])
+            request_headers = {}
+            for key, value in environ.items():
+                if key.startswith("HTTP_"):
+                    request_headers[key[5:].replace("_", "-").title()] = value
+            if environ.get("CONTENT_TYPE"):
+                request_headers["Content-Type"] = environ["CONTENT_TYPE"]
+            result = getattr(disclosure_handlers, disclosure_routes[path])(
+                headers=request_headers, body=request_body,
+            )
+            status_code = result.get("status", 503)
+            phrases = {
+                200: "OK", 201: "Created", 400: "Bad Request", 401: "Unauthorized",
+                403: "Forbidden", 404: "Not Found", 409: "Conflict", 413: "Content Too Large",
+                415: "Unsupported Media Type", 429: "Too Many Requests", 503: "Service Unavailable",
+            }
+            if status_code not in phrases:
+                status_code = 503
+                result = {"body": {"error": {"code": "DISCLOSURE_UNAVAILABLE"}}}
+            return response(
+                start_response, f"{status_code} {phrases[status_code]}",
+                result.get("body", {"error": {"code": "DISCLOSURE_UNAVAILABLE"}}),
+                [("Cache-Control", "private, no-store")],
+            )
 
         if method != "GET":
             return response(start_response, "405 Method Not Allowed", {
