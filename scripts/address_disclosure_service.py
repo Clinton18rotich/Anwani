@@ -36,8 +36,10 @@ class AddressDisclosureService:
             raise TypeError("grant_repository.create_grant is required")
         if not callable(getattr(grant_repository, "get_grant", None)):
             raise TypeError("grant_repository.get_grant is required")
-        if not callable(getattr(grant_repository, "append_event", None)):
-            raise TypeError("grant_repository.append_event is required")
+        if not callable(getattr(grant_repository, "authorize_access", None)):
+            raise TypeError("grant_repository.authorize_access is required")
+        if not callable(getattr(grant_repository, "revoke_grant", None)):
+            raise TypeError("grant_repository.revoke_grant is required")
         if not callable(consent_verifier) or not callable(private_field_reader):
             raise TypeError("trusted consent verifier and private field reader are required")
         if not isinstance(max_grant_hours, int) or not 1 <= max_grant_hours <= 24:
@@ -135,24 +137,24 @@ class AddressDisclosureService:
              participant_role, purpose, fields, actor_principal_ref):
         grant_id = self._required_text(grant_id, "grant_id", 80)
         actor_principal_ref = self._required_text(actor_principal_ref, "actor", 160)
-        grant = self.repository.get_grant(grant_id)
-        if not grant:
-            raise DisclosureError("DISCLOSURE_NOT_FOUND", 404)
         now = self.clock().astimezone(timezone.utc)
-        if grant["client_id"] != client_id or grant["shipment_reference"] != shipment_reference:
-            raise DisclosureError("DISCLOSURE_SCOPE_MISMATCH", 403)
-        if grant["participant_ref"] != participant_ref or grant["participant_role"] != participant_role:
-            raise DisclosureError("DISCLOSURE_SCOPE_MISMATCH", 403)
-        if grant["purpose"] != purpose:
-            raise DisclosureError("DISCLOSURE_SCOPE_MISMATCH", 403)
-        if grant.get("revoked_at") is not None:
-            raise DisclosureError("DISCLOSURE_REVOKED", 403)
-        if grant["expires_at"] <= now:
-            raise DisclosureError("DISCLOSURE_EXPIRED", 403)
-        if not isinstance(fields, (list, tuple)) or not fields or any(
-            not isinstance(field, str) or field not in grant["fields"] for field in fields
-        ):
-            raise DisclosureError("FIELD_NOT_PERMITTED", 403)
+        try:
+            grant = self.repository.authorize_access(
+                grant_id=grant_id, client_id=client_id,
+                shipment_reference=shipment_reference,
+                participant_ref=participant_ref, participant_role=participant_role,
+                purpose=purpose, fields=fields,
+                actor_principal_ref=actor_principal_ref, now=now,
+            )
+        except ValueError as error:
+            code = str(error)
+            if code not in {
+                "DISCLOSURE_NOT_FOUND", "DISCLOSURE_SCOPE_MISMATCH",
+                "DISCLOSURE_REVOKED", "DISCLOSURE_EXPIRED", "FIELD_NOT_PERMITTED",
+            }:
+                raise
+            status = 404 if code == "DISCLOSURE_NOT_FOUND" else 403
+            raise DisclosureError(code, status) from None
         try:
             payload = self.read_private_fields(
                 address_id=grant["address_id"], address_version=grant["address_version"],
@@ -160,30 +162,23 @@ class AddressDisclosureService:
             )
         except Exception:
             raise DisclosureError("PRIVATE_DATA_UNAVAILABLE", 503) from None
-        self.repository.append_event({
-            "event_id": str(uuid4()), "grant_id": grant_id,
-            "event_type": "accessed", "actor_principal_ref": actor_principal_ref,
-            "reason_code": None, "occurred_at": now,
-            "request_reference": None,
-        })
         return payload
 
     def revoke(self, *, grant_id, actor_principal_ref, reason_code):
         grant_id = self._required_text(grant_id, "grant_id", 80)
         actor = self._required_text(actor_principal_ref, "actor", 160)
         reason = self._required_text(reason_code, "reason_code", 80)
-        grant = self.repository.get_grant(grant_id)
-        if not grant:
-            raise DisclosureError("DISCLOSURE_NOT_FOUND", 404)
-        if actor not in {grant["granted_by_principal_ref"], grant["participant_ref"]}:
-            raise DisclosureError("DISCLOSURE_SCOPE_MISMATCH", 403)
-        if grant.get("revoked_at") is not None:
-            return {"grant_id": grant_id, "status": "already_revoked"}
         now = self.clock().astimezone(timezone.utc)
-        self.repository.append_event({
-            "event_id": str(uuid4()), "grant_id": grant_id,
-            "event_type": "revoked", "actor_principal_ref": actor,
-            "reason_code": reason, "occurred_at": now,
-            "request_reference": None,
-        })
+        try:
+            revoked = self.repository.revoke_grant(
+                grant_id=grant_id, actor_principal_ref=actor,
+                reason_code=reason, now=now,
+            )
+        except ValueError as error:
+            code = str(error)
+            if code not in {"DISCLOSURE_NOT_FOUND", "DISCLOSURE_SCOPE_MISMATCH"}:
+                raise
+            raise DisclosureError(code, 404 if code == "DISCLOSURE_NOT_FOUND" else 403) from None
+        if not revoked:
+            return {"grant_id": grant_id, "status": "already_revoked"}
         return {"grant_id": grant_id, "status": "revoked", "revoked_at": now}
