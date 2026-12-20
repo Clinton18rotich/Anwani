@@ -42,6 +42,68 @@ class AnwaniCountyApiTests(unittest.TestCase):
         return captured["status"], captured["headers"], json.loads(body)
 
 
+
+    def test_forward_geocoding_requires_scope_and_uses_private_data_controls(self):
+        class FakeGeocoder:
+            def __init__(self):
+                self.calls = []
+            def search(self, query, **kwargs):
+                self.calls.append((query, kwargs))
+                return {"results": [], "decision": "candidate_discovery_only"}
+
+        geocoder = FakeGeocoder()
+        self.app = create_app(
+            client_credentials=[{
+                "client_id": "geo-client",
+                "token_sha256": TOKEN_HASH,
+                "scopes": ["geography:geocode:read"],
+                "active": True,
+            }],
+            forward_geocoding_service=geocoder,
+        )
+        status, headers, body = self.request(
+            "/v1/geocode/forward", method="POST", authorization=f"Bearer {TOKEN}",
+            body={"query": "Waigeri", "as_of_date": "2026-12-20"},
+        )
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(body["data"]["decision"], "candidate_discovery_only")
+        self.assertEqual(geocoder.calls[0][0], "Waigeri")
+        self.assertFalse(geocoder.calls[0][1]["include_restricted"])
+        self.assertEqual(geocoder.calls[0][1]["principal"].principal_ref, "geo-client")
+        self.assertEqual(headers["Cache-Control"], "private, no-store")
+
+    def test_forward_geocoding_does_not_allow_private_search_without_explicit_scope(self):
+        class FakeGeocoder:
+            def search(self, query, **kwargs):
+                from scripts.forward_geocoding import ForwardGeocodingError
+                if kwargs["include_restricted"] and "places:private:read" not in kwargs["principal"].scopes:
+                    raise ForwardGeocodingError("restricted geocoding requires an authenticated principal with places:private:read")
+                return {"results": []}
+
+        self.app = create_app(
+            client_credentials=[{
+                "client_id": "geo-public",
+                "token_sha256": TOKEN_HASH,
+                "scopes": ["geography:geocode:read"],
+                "active": True,
+            }],
+            forward_geocoding_service=FakeGeocoder(),
+        )
+        status, _, body = self.request(
+            "/v1/geocode/forward", method="POST", authorization=f"Bearer {TOKEN}",
+            body={"query": "private farm", "as_of_date": "2026-12-20", "include_restricted": True},
+        )
+        self.assertEqual(status, "403 Forbidden")
+        self.assertEqual(body["error"]["code"], "INVALID_GEOCODING_REQUEST")
+
+    def test_forward_geocoding_is_not_advertised_when_service_is_missing(self):
+        status, headers, _ = self.request(
+            "/v1/geocode/forward", method="POST", authorization=f"Bearer {TOKEN}",
+            body={"query": "Waigeri", "as_of_date": "2026-12-20"},
+        )
+        self.assertEqual(status, "405 Method Not Allowed")
+        self.assertEqual(headers["Allow"], "GET")
+
     def test_place_creation_requires_scope_and_returns_idempotent_identity(self):
         class FakePlaceRegistry:
             def __init__(self):
