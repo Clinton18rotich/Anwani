@@ -364,3 +364,21 @@ Bomet's 2025 recruitment evidence includes two separate official county-hosted s
 The 2026 recruitment sequence is now recorded as 182 base posts in the 2 April advertisement plus four additional posts in the 8 April addendum (186 recruitment posts if additive). The advertisement explicitly supersedes the 2025 public recruitment advertisement; the 177-row 2025 Job Indent is retained as a separate planning source.
 
 A dedicated validator now checks Bomet's 2021 (80), 2026 base (182) and 2026 addendum (4) staging snapshots, source-reference uniqueness, candidate IDs, and the rule that no permanent Anwani IDs or boundary geometries are invented. It runs in GitHub Actions before the unit-test suite.
+
+
+## PostgreSQL-backed API runtime
+
+The WSGI API can mount the durable canonical place registry and exact-version address resolver when configured with PostgreSQL:
+
+```sh
+python -m pip install -r requirements-api.txt
+export ANWANI_DATABASE_URL='postgresql://...'
+export ANWANI_DATABASE_SSLMODE='require'
+export ANWANI_SERVICE_CLIENT_ID='chukua-service'
+export ANWANI_SERVICE_API_TOKEN='<high-entropy-service-token>'
+export ANWANI_SERVICE_SCOPES='geography:places:read,geography:addresses:read'
+export ANWANI_DATASET_RELEASE='your-published-address-dataset-release'
+python scripts/anwani_api.py
+```
+
+The service token is hashed before it is placed in the API credential adapter. Keep the database URL and service token in the deployment secret manager. The place and address capabilities remain unavailable when their durable repository or dataset release is not configured; the API does not advertise an unbacked capability.
