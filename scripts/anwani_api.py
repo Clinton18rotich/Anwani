@@ -122,6 +122,12 @@ def create_app(
         for name in ("create_grant", "read_location", "revoke_grant")
     ):
         raise ValueError("disclosure_handlers must provide create_grant, read_location and revoke_grant")
+    if place_registry is not None and not callable(getattr(place_registry, "create_candidate_idempotent", None)):
+        raise ValueError("place_registry must provide durable idempotent candidate creation")
+    if forward_geocoding_service is not None and not callable(getattr(forward_geocoding_service, "search", None)):
+        raise ValueError("forward_geocoding_service must provide search")
+    if reverse_geocoding_service is not None and not callable(reverse_geocoding_service):
+        raise ValueError("reverse_geocoding_service must be callable")
     if not isinstance(client_credentials, list):
         raise ValueError("client_credentials must be a list")
     credentials = []
@@ -365,7 +371,7 @@ def create_app(
                 else "public source metadata" if required_scope == "geography:sources:read"
                 else "versioned address references" if required_scope == "geography:addresses:read"
                 else "place identity creation" if required_scope == "places:create"
-                else "forward geocoding"
+                else "geocoding services"
             )
             return response(start_response, "403 Forbidden", {
                 "error": {
