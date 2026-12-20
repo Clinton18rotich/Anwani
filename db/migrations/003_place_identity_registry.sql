@@ -1,4 +1,5 @@
 -- Migration: Permanent place identity, versioned attributes and spatial features
+-- This file is a DRAFT.
 -- This file remains a DRAFT. Do not execute until the consolidated schema,
 -- isolated PostgreSQL/PostGIS tests, privacy review and deployment approval pass.
 -- CANONICAL IDENTITY DECISION: kg_place.place_records is the sole permanent
