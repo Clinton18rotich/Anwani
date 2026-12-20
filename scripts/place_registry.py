@@ -6,6 +6,8 @@ open a database, publish records, or expose private geometry by itself.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import hashlib
+import json
 from datetime import date, datetime, timezone
 import re
 import secrets
@@ -173,6 +175,60 @@ class PlaceRegistry:
             "privacy_class": candidate["privacy_class"],
             "verification_status": candidate["verification_status"],
             "recorded_at": recorded_at,
+        }
+
+    def create_candidate_idempotent(self, principal: Principal, payload: dict, idempotency_key: str) -> dict:
+        """Create one permanent place identity per authenticated client/key."""
+        if "places:create" not in principal.scopes:
+            raise PlaceRegistryError("PERMISSION_DENIED", "This client cannot create places.")
+        if not isinstance(idempotency_key, str) or not idempotency_key.strip() or len(idempotency_key) > 200:
+            raise PlaceRegistryError("IDEMPOTENCY_KEY_REQUIRED", "A valid Idempotency-Key is required.")
+        if not callable(getattr(self.repository, "create_place_idempotent", None)):
+            raise PlaceRegistryError("IDEMPOTENCY_UNAVAILABLE", "Durable place idempotency is not configured.")
+        candidate = validate_place_candidate(payload)
+        try:
+            canonical = json.dumps(candidate, ensure_ascii=False, sort_keys=True,
+                                   separators=(",", ":"), allow_nan=False)
+        except (TypeError, ValueError) as error:
+            raise PlaceRegistryError("INVALID_PLACE", "Place payload must contain valid JSON values.") from error
+        request_digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        place_id = issue_place_id()
+        recorded_at = self.clock().astimezone(timezone.utc).isoformat()
+        record = {
+            "place_id": place_id,
+            "current_version": 1,
+            "created_by_principal_ref": principal.principal_ref,
+            "recorded_at": recorded_at,
+            "version_record": {
+                "version": 1,
+                **{key: candidate[key] for key in (
+                    "place_class", "lifecycle_status", "privacy_class",
+                    "verification_status", "verification_scope", "sources",
+                    "valid_from", "valid_to",
+                )},
+                "recorded_at": recorded_at,
+                "recorded_by_principal_ref": principal.principal_ref,
+            },
+            "names": candidate["names"],
+        }
+        try:
+            persisted_id = self.repository.create_place_idempotent(
+                principal.principal_ref, idempotency_key, request_digest, record
+            )
+        except Exception as error:
+            if isinstance(error, PlaceRegistryError):
+                raise
+            raise PlaceRegistryError("PLACE_PERSISTENCE_UNAVAILABLE", "Place creation could not be persisted.") from error
+        if not isinstance(persisted_id, str) or not PLACE_ID_RE.fullmatch(persisted_id):
+            raise PlaceRegistryError("PLACE_PERSISTENCE_UNAVAILABLE", "Place repository returned an invalid identity.")
+        return {
+            "place_id": persisted_id,
+            "record_version": 1,
+            "lifecycle_status": candidate["lifecycle_status"],
+            "privacy_class": candidate["privacy_class"],
+            "verification_status": candidate["verification_status"],
+            "recorded_at": recorded_at if persisted_id == place_id else None,
+            "idempotent_replay": persisted_id != place_id,
         }
 
     def get_place(self, principal: Principal, place_id: str) -> dict:
