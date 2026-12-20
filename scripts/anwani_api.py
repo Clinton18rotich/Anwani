@@ -31,7 +31,7 @@ except ModuleNotFoundError:
 SUPPORTED_SCOPES = frozenset({
     "geography:counties:read",
     "geography:admin-units:read",
-    "geography:places:read",
+    "geography:places:read",\n    "places:create",
     "geography:addresses:read",
     "geography:spatial:read",
     "geography:sources:read",
@@ -340,13 +340,15 @@ def create_app(
             "geography:counties:read" if county_path
             else "geography:sources:read" if source_path
             else "geography:addresses:read" if address_path and address_repository is not None and address_dataset_release
+            else "places:create" if place_create_path and place_registry is not None
             else None
         )
         if required_scope and required_scope not in matched_client["scopes"]:
             resource = (
                 "county reference data" if required_scope == "geography:counties:read"
                 else "public source metadata" if required_scope == "geography:sources:read"
-                else "versioned address references"
+                else "versioned address references" if required_scope == "geography:addresses:read"
+                else "place identity creation"
             )
             return response(start_response, "403 Forbidden", {
                 "error": {
@@ -383,6 +385,54 @@ def create_app(
             "generated_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
             "request_id": request_id,
         }
+
+        if place_create_path and method == "POST":
+            try:
+                raw_length = environ.get("CONTENT_LENGTH", "")
+                if not raw_length or not re.fullmatch(r"[0-9]{1,6}", raw_length):
+                    raise ValueError
+                body_length = int(raw_length)
+                if body_length < 1 or body_length > 16384:
+                    return response(start_response, "413 Payload Too Large", {
+                        "error": {"code": "REQUEST_TOO_LARGE", "message": "Place request exceeds the 16 KiB limit.", "request_id": request_id}
+                    }, [("Cache-Control", "no-store")])
+                if environ.get("CONTENT_TYPE", "").split(";", 1)[0].strip().lower() != "application/json":
+                    return response(start_response, "415 Unsupported Media Type", {
+                        "error": {"code": "UNSUPPORTED_MEDIA_TYPE", "message": "Content-Type must be application/json.", "request_id": request_id}
+                    }, [("Cache-Control", "no-store")])
+                payload = json.loads(environ["wsgi.input"].read(body_length).decode("utf-8"))
+                if not isinstance(payload, dict):
+                    raise ValueError
+                idempotency_key = environ.get("HTTP_IDEMPOTENCY_KEY", "")
+                if not isinstance(idempotency_key, str) or not idempotency_key.strip() or len(idempotency_key) > 200:
+                    return response(start_response, "400 Bad Request", {
+                        "error": {"code": "IDEMPOTENCY_KEY_REQUIRED", "message": "A valid Idempotency-Key header is required.", "request_id": request_id}
+                    }, [("Cache-Control", "no-store")])
+                try:
+                    from scripts.place_registry import Principal
+                except ModuleNotFoundError:
+                    from place_registry import Principal
+                principal = Principal(matched_client["client_id"], frozenset(matched_client["scopes"]))
+                result = place_registry.create_candidate_idempotent(principal, payload, idempotency_key)
+                status = "200 OK" if result.get("idempotent_replay") else "201 Created"
+                return response(start_response, status, {"data": result, "meta": meta},
+                                [("Cache-Control", "private, no-store")])
+            except json.JSONDecodeError:
+                return response(start_response, "400 Bad Request", {
+                    "error": {"code": "INVALID_JSON", "message": "Place request must be valid JSON.", "request_id": request_id}
+                }, [("Cache-Control", "no-store")])
+            except Exception as error:
+                code = getattr(error, "code", "PLACE_CREATION_UNAVAILABLE")
+                status = "403 Forbidden" if code == "PERMISSION_DENIED" else "400 Bad Request" if code in {
+                    "INVALID_PLACE", "INVALID_PLACE_CLASS", "INVALID_LIFECYCLE_STATUS",
+                    "INVALID_PRIVACY_CLASS", "INVALID_VERIFICATION_STATUS", "PLACE_NAME_REQUIRED",
+                    "INVALID_NAME", "INVALID_NAME_LANGUAGE", "INVALID_NAME_TYPE",
+                    "INVALID_SOURCE_REFS", "VERIFICATION_EVIDENCE_REQUIRED",
+                    "INVALID_VALIDITY_INTERVAL", "IDEMPOTENCY_KEY_REQUIRED"
+                } else "503 Service Unavailable"
+                return response(start_response, status, {
+                    "error": {"code": code, "message": "Place creation could not be completed.", "request_id": request_id}
+                }, [("Cache-Control", "no-store")])
 
         if address_path:
             if address_repository is None or not address_dataset_release:
