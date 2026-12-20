@@ -33,6 +33,8 @@ SUPPORTED_SCOPES = frozenset({
     "geography:admin-units:read",
     "geography:places:read",
     "places:create",
+    "geography:geocode:read",
+    "places:private:read",
     "geography:addresses:read",
     "geography:spatial:read",
     "geography:sources:read",
