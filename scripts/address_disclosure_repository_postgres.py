@@ -105,6 +105,83 @@ class PostgresAddressDisclosureRepository:
                     "revoked_at": True if row[12] else None,
                 }
 
+    def authorize_access(self, *, grant_id, client_id, shipment_reference,
+                         participant_ref, participant_role, purpose, fields,
+                         actor_principal_ref, now):
+        """Lock the grant, revalidate its full binding and append access audit atomically."""
+        with self.connection_factory() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """SELECT g.place_id, g.place_version, g.requesting_client_id,
+                              g.shipment_reference, g.participant_ref, g.participant_role,
+                              g.purpose, g.permitted_fields, g.granted_by_principal_ref,
+                              g.granted_at, g.expires_at,
+                              EXISTS (SELECT 1 FROM kg_place.address_disclosure_events e
+                                       WHERE e.grant_id = g.grant_id AND e.event_type = 'revoked')
+                         FROM kg_place.address_disclosure_grants g
+                        WHERE g.grant_id = %s
+                        FOR UPDATE""",
+                    (grant_id,),
+                )
+                row = cursor.fetchone()
+                if row is None:
+                    raise ValueError("DISCLOSURE_NOT_FOUND")
+                allowed_fields = row[7] if isinstance(row[7], list) else json.loads(row[7])
+                if (row[2] != client_id or row[3] != shipment_reference
+                        or row[4] != participant_ref or row[5] != participant_role
+                        or row[6] != purpose):
+                    raise ValueError("DISCLOSURE_SCOPE_MISMATCH")
+                if row[11]:
+                    raise ValueError("DISCLOSURE_REVOKED")
+                if row[10] <= now:
+                    raise ValueError("DISCLOSURE_EXPIRED")
+                if not fields or any(field not in allowed_fields for field in fields):
+                    raise ValueError("FIELD_NOT_PERMITTED")
+                cursor.execute(
+                    """INSERT INTO kg_place.address_disclosure_events (
+                        event_id, grant_id, event_type, actor_principal_ref,
+                        occurred_at
+                    ) VALUES (%s,%s,'accessed',%s,%s)""",
+                    (__import__("uuid").uuid4(), grant_id, actor_principal_ref, now),
+                )
+                return {
+                    "address_id": row[0], "address_version": row[1],
+                    "client_id": row[2], "shipment_reference": row[3],
+                    "participant_ref": row[4], "participant_role": row[5],
+                    "purpose": row[6], "fields": allowed_fields,
+                    "granted_by_principal_ref": row[8],
+                    "granted_at": row[9], "expires_at": row[10],
+                }
+
+    def revoke_grant(self, *, grant_id, actor_principal_ref, reason_code, now):
+        """Serialize revocation with access authorization on the grant row."""
+        with self.connection_factory() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """SELECT g.granted_by_principal_ref, g.participant_ref,
+                              EXISTS (SELECT 1 FROM kg_place.address_disclosure_events e
+                                       WHERE e.grant_id = g.grant_id AND e.event_type = 'revoked')
+                         FROM kg_place.address_disclosure_grants g
+                        WHERE g.grant_id = %s
+                        FOR UPDATE""",
+                    (grant_id,),
+                )
+                row = cursor.fetchone()
+                if row is None:
+                    raise ValueError("DISCLOSURE_NOT_FOUND")
+                if actor_principal_ref not in {row[0], row[1]}:
+                    raise ValueError("DISCLOSURE_SCOPE_MISMATCH")
+                if row[2]:
+                    return False
+                cursor.execute(
+                    """INSERT INTO kg_place.address_disclosure_events (
+                        event_id, grant_id, event_type, actor_principal_ref,
+                        reason_code, occurred_at
+                    ) VALUES (%s,%s,'revoked',%s,%s,%s)""",
+                    (__import__("uuid").uuid4(), grant_id, actor_principal_ref, reason_code, now),
+                )
+                return True
+
     def append_event(self, event):
         with self.connection_factory() as connection:
             with connection.cursor() as cursor:
