@@ -147,6 +147,210 @@ CREATE TABLE kg_place.address_disclosure_grants (
     requesting_client_id VARCHAR(100) NOT NULL,
     idempotency_key VARCHAR(160) NOT NULL,
     request_sha256 CHAR(64) NOT NULL CHECK (request_sha256 ~ '^[a-f0-9]{64}
+    participant_role VARCHAR(32) NOT NULL
+        CHECK (participant_role IN ('requester', 'sender', 'recipient', 'driver', 'service_provider')),
+    purpose VARCHAR(32) NOT NULL
+        CHECK (purpose IN ('parcel_delivery', 'service_visit', 'emergency_response')),
+    permitted_fields JSONB NOT NULL
+        CHECK (jsonb_typeof(permitted_fields) = 'array' AND jsonb_array_length(permitted_fields) > 0),
+    consent_evidence_ref VARCHAR(200) NOT NULL,
+    granted_by_principal_ref VARCHAR(160) NOT NULL,
+    granted_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expires_at TIMESTAMPTZ NOT NULL,
+    CONSTRAINT fk_address_disclosure_version
+        FOREIGN KEY (place_id, place_version)
+        REFERENCES kg_place.address_profile_versions(place_id, version)
+        ON DELETE RESTRICT,
+    CONSTRAINT chk_address_disclosure_expiry CHECK (expires_at > granted_at),
+    CONSTRAINT uq_address_disclosure_idempotency UNIQUE (requesting_client_id, idempotency_key)
+);
+
+CREATE INDEX idx_address_disclosure_lookup
+    ON kg_place.address_disclosure_grants
+       (place_id, place_version, requesting_client_id, shipment_reference, expires_at);
+
+-- Revocation is an append-only event. A grant can never be silently reactivated.
+CREATE TABLE kg_place.address_disclosure_events (
+    event_id UUID PRIMARY KEY,
+    grant_id UUID NOT NULL
+        REFERENCES kg_place.address_disclosure_grants(grant_id) ON DELETE RESTRICT,
+    event_type VARCHAR(16) NOT NULL CHECK (event_type IN ('issued', 'accessed', 'denied', 'expired', 'revoked')),
+    actor_principal_ref VARCHAR(160) NOT NULL,
+    reason_code VARCHAR(80),
+    occurred_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    request_reference VARCHAR(160),
+    CONSTRAINT chk_disclosure_event_shape CHECK (
+        (event_type IN ('revoked', 'denied', 'expired') AND reason_code IS NOT NULL)
+        OR event_type IN ('issued', 'accessed')
+    )
+);
+
+CREATE UNIQUE INDEX uq_address_disclosure_single_revocation
+    ON kg_place.address_disclosure_events(grant_id)
+    WHERE event_type = 'revoked';
+
+CREATE INDEX idx_address_disclosure_event_history
+    ON kg_place.address_disclosure_events(grant_id, occurred_at);
+
+-- Caller-scoped idempotency prevents duplicate permanent IDs on retries.
+CREATE TABLE kg_place.place_creation_idempotency (
+    client_id VARCHAR(100) NOT NULL,
+    idempotency_key VARCHAR(160) NOT NULL,
+    request_sha256 CHAR(64) NOT NULL CHECK (request_sha256 ~ '^[a-f0-9]{64}$'),
+    place_id VARCHAR(80) NOT NULL
+        REFERENCES kg_place.place_records(place_id) ON DELETE RESTRICT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (client_id, idempotency_key)
+);
+
+CREATE FUNCTION kg_place.reject_address_history_mutation()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RAISE EXCEPTION 'Address versions, grants and events are append-only'
+        USING ERRCODE = '55000';
+END;
+$$;
+
+CREATE TRIGGER trg_address_profile_versions_no_update_delete
+    BEFORE UPDATE OR DELETE ON kg_place.address_profile_versions
+    FOR EACH ROW EXECUTE FUNCTION kg_place.reject_address_history_mutation();
+CREATE TRIGGER trg_address_profile_versions_no_truncate
+    BEFORE TRUNCATE ON kg_place.address_profile_versions
+    FOR EACH STATEMENT EXECUTE FUNCTION kg_place.reject_address_history_mutation();
+
+CREATE TRIGGER trg_address_grants_no_update_delete
+    BEFORE UPDATE OR DELETE ON kg_place.address_disclosure_grants
+    FOR EACH ROW EXECUTE FUNCTION kg_place.reject_address_history_mutation();
+CREATE TRIGGER trg_address_grants_no_truncate
+    BEFORE TRUNCATE ON kg_place.address_disclosure_grants
+    FOR EACH STATEMENT EXECUTE FUNCTION kg_place.reject_address_history_mutation();
+
+CREATE TRIGGER trg_address_disclosure_events_no_update_delete
+    BEFORE UPDATE OR DELETE ON kg_place.address_disclosure_events
+    FOR EACH ROW EXECUTE FUNCTION kg_place.reject_address_history_mutation();
+CREATE TRIGGER trg_address_disclosure_events_no_truncate
+    BEFORE TRUNCATE ON kg_place.address_disclosure_events
+    FOR EACH STATEMENT EXECUTE FUNCTION kg_place.reject_address_history_mutation();
+
+CREATE TRIGGER trg_private_spatial_payloads_no_update_delete
+    BEFORE UPDATE OR DELETE ON kg_place.private_spatial_payloads
+    FOR EACH ROW EXECUTE FUNCTION kg_place.reject_address_history_mutation();
+CREATE TRIGGER trg_private_spatial_payloads_no_truncate
+    BEFORE TRUNCATE ON kg_place.private_spatial_payloads
+    FOR EACH STATEMENT EXECUTE FUNCTION kg_place.reject_address_history_mutation();
+
+CREATE TRIGGER trg_creation_idempotency_no_update_delete
+    BEFORE UPDATE OR DELETE ON kg_place.place_creation_idempotency
+    FOR EACH ROW EXECUTE FUNCTION kg_place.reject_address_history_mutation();
+CREATE TRIGGER trg_creation_idempotency_no_truncate
+    BEFORE TRUNCATE ON kg_place.place_creation_idempotency
+    FOR EACH STATEMENT EXECUTE FUNCTION kg_place.reject_address_history_mutation();
+),
+    shipment_reference VARCHAR(160) NOT NULL,
+    participant_ref VARCHAR(160) NOT NULL,
+    participant_role VARCHAR(32) NOT NULL
+        CHECK (participant_role IN ('requester', 'sender', 'recipient', 'driver', 'service_provider')),
+    purpose VARCHAR(32) NOT NULL
+        CHECK (purpose IN ('parcel_delivery', 'service_visit', 'emergency_response')),
+    permitted_fields JSONB NOT NULL
+        CHECK (jsonb_typeof(permitted_fields) = 'array' AND jsonb_array_length(permitted_fields) > 0),
+    consent_evidence_ref VARCHAR(200) NOT NULL,
+    granted_by_principal_ref VARCHAR(160) NOT NULL,
+    granted_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expires_at TIMESTAMPTZ NOT NULL,
+    CONSTRAINT fk_address_disclosure_version
+        FOREIGN KEY (place_id, place_version)
+        REFERENCES kg_place.address_profile_versions(place_id, version)
+        ON DELETE RESTRICT,
+    CONSTRAINT chk_address_disclosure_expiry CHECK (expires_at > granted_at)
+);
+
+CREATE INDEX idx_address_disclosure_lookup
+    ON kg_place.address_disclosure_grants
+       (place_id, place_version, requesting_client_id, shipment_reference, expires_at);
+
+-- Revocation is an append-only event. A grant can never be silently reactivated.
+CREATE TABLE kg_place.address_disclosure_events (
+    event_id UUID PRIMARY KEY,
+    grant_id UUID NOT NULL
+        REFERENCES kg_place.address_disclosure_grants(grant_id) ON DELETE RESTRICT,
+    event_type VARCHAR(16) NOT NULL CHECK (event_type IN ('revoked', 'accessed')),
+    actor_principal_ref VARCHAR(160) NOT NULL,
+    reason_code VARCHAR(80),
+    occurred_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    request_reference VARCHAR(160),
+    CONSTRAINT chk_disclosure_event_shape CHECK (
+        (event_type = 'revoked' AND reason_code IS NOT NULL)
+        OR event_type = 'accessed'
+    )
+);
+
+CREATE UNIQUE INDEX uq_address_disclosure_single_revocation
+    ON kg_place.address_disclosure_events(grant_id)
+    WHERE event_type = 'revoked';
+
+CREATE INDEX idx_address_disclosure_event_history
+    ON kg_place.address_disclosure_events(grant_id, occurred_at);
+
+-- Caller-scoped idempotency prevents duplicate permanent IDs on retries.
+CREATE TABLE kg_place.place_creation_idempotency (
+    client_id VARCHAR(100) NOT NULL,
+    idempotency_key VARCHAR(160) NOT NULL,
+    request_sha256 CHAR(64) NOT NULL CHECK (request_sha256 ~ '^[a-f0-9]{64}$'),
+    place_id VARCHAR(80) NOT NULL
+        REFERENCES kg_place.place_records(place_id) ON DELETE RESTRICT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (client_id, idempotency_key)
+);
+
+CREATE FUNCTION kg_place.reject_address_history_mutation()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RAISE EXCEPTION 'Address versions, grants and events are append-only'
+        USING ERRCODE = '55000';
+END;
+$$;
+
+CREATE TRIGGER trg_address_profile_versions_no_update_delete
+    BEFORE UPDATE OR DELETE ON kg_place.address_profile_versions
+    FOR EACH ROW EXECUTE FUNCTION kg_place.reject_address_history_mutation();
+CREATE TRIGGER trg_address_profile_versions_no_truncate
+    BEFORE TRUNCATE ON kg_place.address_profile_versions
+    FOR EACH STATEMENT EXECUTE FUNCTION kg_place.reject_address_history_mutation();
+
+CREATE TRIGGER trg_address_grants_no_update_delete
+    BEFORE UPDATE OR DELETE ON kg_place.address_disclosure_grants
+    FOR EACH ROW EXECUTE FUNCTION kg_place.reject_address_history_mutation();
+CREATE TRIGGER trg_address_grants_no_truncate
+    BEFORE TRUNCATE ON kg_place.address_disclosure_grants
+    FOR EACH STATEMENT EXECUTE FUNCTION kg_place.reject_address_history_mutation();
+
+CREATE TRIGGER trg_address_disclosure_events_no_update_delete
+    BEFORE UPDATE OR DELETE ON kg_place.address_disclosure_events
+    FOR EACH ROW EXECUTE FUNCTION kg_place.reject_address_history_mutation();
+CREATE TRIGGER trg_address_disclosure_events_no_truncate
+    BEFORE TRUNCATE ON kg_place.address_disclosure_events
+    FOR EACH STATEMENT EXECUTE FUNCTION kg_place.reject_address_history_mutation();
+
+CREATE TRIGGER trg_private_spatial_payloads_no_update_delete
+    BEFORE UPDATE OR DELETE ON kg_place.private_spatial_payloads
+    FOR EACH ROW EXECUTE FUNCTION kg_place.reject_address_history_mutation();
+CREATE TRIGGER trg_private_spatial_payloads_no_truncate
+    BEFORE TRUNCATE ON kg_place.private_spatial_payloads
+    FOR EACH STATEMENT EXECUTE FUNCTION kg_place.reject_address_history_mutation();
+
+CREATE TRIGGER trg_creation_idempotency_no_update_delete
+    BEFORE UPDATE OR DELETE ON kg_place.place_creation_idempotency
+    FOR EACH ROW EXECUTE FUNCTION kg_place.reject_address_history_mutation();
+CREATE TRIGGER trg_creation_idempotency_no_truncate
+    BEFORE TRUNCATE ON kg_place.place_creation_idempotency
+    FOR EACH STATEMENT EXECUTE FUNCTION kg_place.reject_address_history_mutation();
+),
+    shipment_reference VARCHAR(160) NOT NULL,
     participant_ref VARCHAR(160) NOT NULL,
     participant_role VARCHAR(32) NOT NULL
         CHECK (participant_role IN ('requester', 'sender', 'recipient', 'driver', 'service_provider')),
