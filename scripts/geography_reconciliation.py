@@ -81,6 +81,10 @@ def generate_candidates(records):
         parents = record.get("source_parent_refs", [])
         if not isinstance(parents, list) or any(not isinstance(v, str) or not v for v in parents):
             raise ReconciliationError("source_parent_refs must be an array of non-empty strings")
+        valid_from = _date(record.get("effective_from"), "effective_from")
+        valid_to = _date(record.get("effective_to"), "effective_to")
+        if valid_from and valid_to and valid_to < valid_from:
+            raise ReconciliationError("effective_to precedes effective_from")
         keyed.append((key, record, _names(record)))
 
     candidates = []
