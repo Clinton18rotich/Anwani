@@ -94,6 +94,9 @@ class AddressDisclosureServiceTests(unittest.TestCase):
         self.service = AddressDisclosureService(
             grant_repository=self.repository,
             consent_verifier=self.verify_consent,
+            actor_authorizer=lambda context: context["actor_principal_ref"] in {
+                "driver:1", "user:recipient-1"
+            },
             private_field_reader=self.read_fields,
             clock=lambda: NOW,
         )
@@ -102,7 +105,11 @@ class AddressDisclosureServiceTests(unittest.TestCase):
         self.consent_bindings.append((assertion, dict(binding)))
         if assertion != "signed-consent-token":
             return False
-        return {"evidence_ref": "consent-evidence:abc123"}
+        return {
+            "evidence_ref": "consent-evidence:abc123",
+            "binding": dict(binding),
+            "principal_ref": "user:recipient-1",
+        }
 
     def read_fields(self, **kwargs):
         self.read_calls.append(kwargs)
@@ -184,6 +191,35 @@ class AddressDisclosureServiceTests(unittest.TestCase):
         self.assertEqual(len(self.repository.events), 1)
         self.assertEqual(self.repository.events[0]["event_type"], "accessed")
         self.assertNotIn("lat", str(self.repository.events[0]))
+
+    def test_read_rejects_actor_without_trusted_shipment_participant_authorisation(self):
+        grant = self.issue()
+        with self.assertRaises(DisclosureError) as caught:
+            self.service.read(
+                grant_id=grant["grant_id"], client_id="chukua",
+                shipment_reference="CHU-SHIP-100", participant_ref="user:recipient-1",
+                participant_role="recipient", purpose="parcel_delivery",
+                fields=["precise_point"], actor_principal_ref="unrelated-user:9",
+            )
+        self.assertEqual(caught.exception.code, "ACTOR_NOT_AUTHORISED")
+        self.assertEqual(self.read_calls, [])
+
+    def test_consent_verifier_must_return_exact_binding_and_grantor(self):
+        self.service.verify_consent = lambda assertion, binding: {
+            "evidence_ref": "consent-evidence:wrong-scope",
+            "binding": {**binding, "shipment_reference": "CHU-SHIP-OTHER"},
+            "principal_ref": "user:recipient-1",
+        }
+        with self.assertRaises(DisclosureError) as caught:
+            self.issue()
+        self.assertEqual(caught.exception.code, "CONSENT_SCOPE_MISMATCH")
+        self.assertEqual(self.repository.grants, {})
+
+    def test_grantor_cannot_be_asserted_by_api_caller(self):
+        with self.assertRaises(DisclosureError) as caught:
+            self.issue(granted_by_principal_ref="user:attacker")
+        self.assertEqual(caught.exception.code, "CONSENT_PRINCIPAL_MISMATCH")
+        self.assertEqual(self.repository.grants, {})
 
     def test_private_field_reader_cannot_return_unrequested_fields(self):
         grant = self.issue()
