@@ -24,6 +24,10 @@ class Cursor:
         self.connection.calls.append((compact, params))
         if "SELECT grant_id, request_sha256" in compact:
             self.row = self.connection.existing
+        elif "SELECT g.place_id" in compact:
+            self.row = self.connection.access_row
+        elif "SELECT g.granted_by_principal_ref" in compact:
+            self.row = self.connection.revoke_row
         elif "SELECT g.grant_id" in compact:
             self.row = self.connection.grant_row
 
@@ -32,9 +36,11 @@ class Cursor:
 
 
 class Connection:
-    def __init__(self, existing=None, grant_row=None):
+    def __init__(self, existing=None, grant_row=None, access_row=None, revoke_row=None):
         self.existing = existing
         self.grant_row = grant_row
+        self.access_row = access_row
+        self.revoke_row = revoke_row
         self.calls = []
 
     def __enter__(self):
@@ -112,6 +118,38 @@ class PostgresAddressDisclosureRepositoryTests(unittest.TestCase):
         self.assertEqual(result["address_id"], "ANW-PLACE-001")
         self.assertEqual(result["fields"], ["precise_point"])
         self.assertTrue(result["revoked_at"])
+
+    def test_authorize_access_locks_grant_and_audits_before_returning_fields(self):
+        now = datetime(2026, 12, 20, 12, tzinfo=timezone.utc)
+        connection = Connection(access_row=(
+            "ANW-PLACE-001", 3, "chukua", "CHU-SHIP-1", "user:1",
+            "recipient", "parcel_delivery", ["precise_point"], "user:1",
+            now - timedelta(minutes=1), now + timedelta(hours=1), False,
+        ))
+        repository = PostgresAddressDisclosureRepository(Factory(connection))
+        result = repository.authorize_access(
+            grant_id=str(uuid4()), client_id="chukua",
+            shipment_reference="CHU-SHIP-1", participant_ref="user:1",
+            participant_role="recipient", purpose="parcel_delivery",
+            fields=["precise_point"], actor_principal_ref="driver:1", now=now,
+        )
+        self.assertEqual(result["address_id"], "ANW-PLACE-001")
+        self.assertTrue(any("FOR UPDATE" in query for query, _ in connection.calls))
+        self.assertTrue(any("'accessed'" in query for query, _ in connection.calls))
+        self.assertTrue(connection.committed)
+
+    def test_revoke_grant_is_serialized_and_append_only(self):
+        now = datetime(2026, 12, 20, 12, tzinfo=timezone.utc)
+        connection = Connection(revoke_row=("user:1", "user:1", False))
+        repository = PostgresAddressDisclosureRepository(Factory(connection))
+        result = repository.revoke_grant(
+            grant_id=str(uuid4()), actor_principal_ref="user:1",
+            reason_code="CONSENT_WITHDRAWN", now=now,
+        )
+        self.assertTrue(result)
+        self.assertTrue(any("FOR UPDATE" in query for query, _ in connection.calls))
+        self.assertTrue(any("'revoked'" in query for query, _ in connection.calls))
+        self.assertTrue(connection.committed)
 
     def test_invalid_grant_id_never_queries_database(self):
         connection = Connection()
