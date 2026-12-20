@@ -235,6 +235,9 @@ def create_app(
                             "historical_versions": True,
                             "private_fields_included": False,
                         }] if address_repository is not None and address_dataset_release else []),
+                        *([{"id": "place_identity", "verification": "versioned-canonical-record",
+                            "endpoints": ["GET /v1/places/{placeId}"],
+                            "private_records_require_explicit_scope": True}] if place_registry is not None and callable(getattr(place_registry, "get_place", None)) else []),
                         {
                             "id": "county_reference",
                             "verification": "record-level",
@@ -319,6 +322,8 @@ def create_app(
             )
 
         place_create_path = path == "/v1/places"
+        place_read_match = re.fullmatch(r"/v1/places/([^/]+)", path)
+        place_read_path = bool(place_read_match and place_registry is not None and callable(getattr(place_registry, "get_place", None)))
         forward_geocode_path = path == "/v1/geocode/forward"
         reverse_geocode_path = path == "/v1/geocode/reverse"
         post_enabled = (
@@ -361,6 +366,7 @@ def create_app(
             "geography:counties:read" if county_path
             else "geography:sources:read" if source_path
             else "geography:addresses:read" if address_path and address_repository is not None and address_dataset_release
+            else "geography:places:read" if place_read_path
             else "places:create" if place_create_path and place_registry is not None
             else "geography:geocode:read" if (forward_geocode_path and forward_geocoding_service is not None) or (reverse_geocode_path and reverse_geocoding_service is not None)
             else None
@@ -408,6 +414,26 @@ def create_app(
             "generated_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(),
             "request_id": request_id,
         }
+
+        if place_read_path and method == "GET":
+            try:
+                try:
+                    from scripts.place_registry import Principal
+                except ModuleNotFoundError:
+                    from place_registry import Principal
+                principal = Principal(matched_client["client_id"], frozenset(matched_client["scopes"]))
+                place_id = place_read_match.group(1)
+                result = place_registry.get_place(principal, place_id)
+                return response(start_response, "200 OK", {"data": result, "meta": meta},
+                                [("Cache-Control", "private, no-store")])
+            except Exception as error:
+                code = getattr(error, "code", "PLACE_LOOKUP_UNAVAILABLE")
+                status = "403 Forbidden" if code in {"PERMISSION_DENIED", "PRIVATE_PLACE_ACCESS_DENIED"} else \
+                    "404 Not Found" if code == "NOT_FOUND" else \
+                    "400 Bad Request" if code == "INVALID_PLACE_ID" else "503 Service Unavailable"
+                return response(start_response, status, {
+                    "error": {"code": code, "message": "Place lookup could not be completed.", "request_id": request_id}
+                }, [("Cache-Control", "private, no-store")])
 
         if place_create_path and method == "POST":
             try:
