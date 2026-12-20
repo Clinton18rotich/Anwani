@@ -198,6 +198,67 @@ class AnwaniCountyApiTests(unittest.TestCase):
         self.assertEqual(status, "200 OK")
         self.assertTrue(replay["data"]["idempotent_replay"])
 
+    def test_canonical_place_lookup_uses_geography_scope_and_returns_private_no_store_record(self):
+        class FakePlaceRegistry:
+            def __init__(self):
+                self.calls = []
+            def create_candidate_idempotent(self, principal, payload, key):
+                return {}
+            def get_place(self, principal, place_id):
+                self.calls.append((principal, place_id))
+                return {
+                    "place_id": place_id,
+                    "record_version": 3,
+                    "place_class": "rural.homestead",
+                    "lifecycle_status": "active",
+                    "privacy_class": "public_reference",
+                    "verification_status": "FIELD_CHECKED",
+                    "names": [{"value": "Waigeri", "language": "en", "name_type": "local"}],
+                }
+
+        registry = FakePlaceRegistry()
+        self.app = create_app(
+            client_credentials=[{
+                "client_id": "place-reader",
+                "token_sha256": TOKEN_HASH,
+                "scopes": ["geography:places:read"],
+                "active": True,
+            }],
+            place_registry=registry,
+        )
+        place_id = "ANW-0123456789ABCDEF0123456789ABCDEF"
+        status, headers, body = self.request(
+            "/v1/places/" + place_id, authorization=f"Bearer {TOKEN}"
+        )
+        self.assertEqual(status, "200 OK")
+        self.assertEqual(body["data"]["record_version"], 3)
+        self.assertEqual(registry.calls[0][0].principal_ref, "place-reader")
+        self.assertEqual(registry.calls[0][1], place_id)
+        self.assertEqual(headers["Cache-Control"], "private, no-store")
+
+    def test_canonical_place_lookup_requires_its_own_scope(self):
+        class FakePlaceRegistry:
+            def create_candidate_idempotent(self, principal, payload, key):
+                return {}
+            def get_place(self, principal, place_id):
+                raise AssertionError("scope denial must happen before repository lookup")
+
+        self.app = create_app(
+            client_credentials=[{
+                "client_id": "county-only",
+                "token_sha256": TOKEN_HASH,
+                "scopes": ["geography:counties:read"],
+                "active": True,
+            }],
+            place_registry=FakePlaceRegistry(),
+        )
+        status, _, body = self.request(
+            "/v1/places/ANW-0123456789ABCDEF0123456789ABCDEF",
+            authorization=f"Bearer {TOKEN}",
+        )
+        self.assertEqual(status, "403 Forbidden")
+        self.assertEqual(body["error"]["code"], "PERMISSION_DENIED")
+
     def test_place_creation_is_unavailable_without_explicit_registry_adapter(self):
         status, headers, _ = self.request(
             "/v1/places", method="POST", authorization=f"Bearer {TOKEN}",
