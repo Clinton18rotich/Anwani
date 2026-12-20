@@ -162,7 +162,13 @@ class AddressDisclosureService:
             )
         except Exception:
             raise DisclosureError("PRIVATE_DATA_UNAVAILABLE", 503) from None
-        return payload
+        if not isinstance(payload, dict) or any(
+            not isinstance(key, str) or key not in fields for key in payload
+        ):
+            raise DisclosureError("PRIVATE_DATA_UNAVAILABLE", 503)
+        if any(field not in payload for field in fields):
+            raise DisclosureError("FIELD_NOT_AVAILABLE", 404)
+        return {field: payload[field] for field in fields}
 
     def revoke(self, *, grant_id, actor_principal_ref, reason_code):
         grant_id = self._required_text(grant_id, "grant_id", 80)
