@@ -185,6 +185,21 @@ class AddressDisclosureServiceTests(unittest.TestCase):
         self.assertEqual(self.repository.events[0]["event_type"], "accessed")
         self.assertNotIn("lat", str(self.repository.events[0]))
 
+    def test_private_field_reader_cannot_return_unrequested_fields(self):
+        grant = self.issue()
+        self.service.read_private_fields = lambda **kwargs: {
+            "precise_point": {"lat": -1.2, "lon": 35.3},
+            "recipient_phone": "+254700000000",
+        }
+        with self.assertRaises(DisclosureError) as caught:
+            self.service.read(
+                grant_id=grant["grant_id"], client_id="chukua",
+                shipment_reference="CHU-SHIP-100", participant_ref="user:recipient-1",
+                participant_role="recipient", purpose="parcel_delivery",
+                fields=["precise_point"], actor_principal_ref="driver:1",
+            )
+        self.assertEqual(caught.exception.code, "PRIVATE_DATA_UNAVAILABLE")
+
     def test_read_cannot_expand_field_set_or_change_purpose(self):
         grant = self.issue()
         with self.assertRaises(DisclosureError) as caught:
