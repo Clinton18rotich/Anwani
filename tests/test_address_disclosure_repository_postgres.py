@@ -34,9 +34,13 @@ class Cursor:
     def fetchone(self):
         return self.row
 
+    def fetchall(self):
+        return self.connection.rows
+
 
 class Connection:
-    def __init__(self, existing=None, grant_row=None, access_row=None, revoke_row=None):
+    def __init__(self, existing=None, grant_row=None, access_row=None, revoke_row=None, rows=None):
+        self.rows = rows or []
         self.existing = existing
         self.grant_row = grant_row
         self.access_row = access_row
@@ -150,6 +154,29 @@ class PostgresAddressDisclosureRepositoryTests(unittest.TestCase):
         self.assertTrue(any("FOR UPDATE" in query for query, _ in connection.calls))
         self.assertTrue(any("'revoked'" in query for query, _ in connection.calls))
         self.assertTrue(connection.committed)
+
+    def test_private_payload_fetch_returns_ciphertext_envelope_only_for_exact_version(self):
+        payload_id = uuid4()
+        connection = Connection(rows=[(
+            payload_id, "feature-private-1", 4, "precise_point",
+            b"ciphertext", b"n" * 12, b"t" * 16, "AES-256-GCM",
+            "kms/anwani/private", "v2", 1,
+        )])
+        result = PostgresAddressDisclosureRepository(Factory(connection)).get_private_payload(
+            address_id="ANW-PLACE-001", address_version=3, payload_kind="precise_point",
+        )
+        self.assertEqual(result["ciphertext"], b"ciphertext")
+        self.assertNotIn("plaintext", result)
+        query, params = connection.calls[0]
+        self.assertIn("place_id = %s AND place_version = %s", query)
+        self.assertEqual(params, ("ANW-PLACE-001", 3, "precise_point"))
+
+    def test_private_payload_fetch_rejects_ambiguous_versions(self):
+        connection = Connection(rows=[("one",), ("two",)])
+        with self.assertRaises(RuntimeError):
+            PostgresAddressDisclosureRepository(Factory(connection)).get_private_payload(
+                address_id="ANW-PLACE-001", address_version=3, payload_kind="precise_point",
+            )
 
     def test_invalid_grant_id_never_queries_database(self):
         connection = Connection()
