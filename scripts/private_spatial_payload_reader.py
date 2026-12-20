@@ -44,8 +44,11 @@ class AesGcmPrivateFieldReader:
             from cryptography.hazmat.primitives.ciphers.aead import AESGCM
         except ImportError as error:
             raise PrivatePayloadUnavailable("AES-GCM provider unavailable") from error
-        if not isinstance(fields, (tuple, list)) or not fields:
-            raise PrivatePayloadUnavailable("empty private field request")
+        if (not isinstance(fields, (tuple, list)) or not fields
+                or grant.get("address_id") != address_id
+                or grant.get("address_version") != address_version
+                or any(field not in grant.get("fields", []) for field in fields)):
+            raise PrivatePayloadUnavailable("private payload request is not bound to authorised grant")
         result = {}
         for field in fields:
             envelope = self.repository.get_private_payload(
