@@ -63,6 +63,23 @@ def candidate(**overrides):
     return value
 
 
+class IdempotentMemoryRepository(MemoryRepository):
+    def __init__(self):
+        super().__init__()
+        self.keys = {}
+
+    def create_place_idempotent(self, client_id, idempotency_key, request_sha256, place):
+        key = (client_id, idempotency_key)
+        previous = self.keys.get(key)
+        if previous:
+            if previous[0] != request_sha256:
+                raise RuntimeError("IDEMPOTENCY_KEY_REUSED")
+            return previous[1]
+        self.create_place(place)
+        self.keys[key] = (request_sha256, place["place_id"])
+        return place["place_id"]
+
+
 class PlaceRegistryDomainTests(unittest.TestCase):
     def setUp(self):
         self.repo = MemoryRepository()
@@ -71,6 +88,30 @@ class PlaceRegistryDomainTests(unittest.TestCase):
             clock=lambda: datetime(2026, 12, 19, tzinfo=timezone.utc),
         )
         self.writer = Principal("client:test", frozenset({"places:create", "places:read"}))
+
+
+    def test_idempotent_create_returns_same_permanent_id_on_replay(self):
+        repository = IdempotentMemoryRepository()
+        service = PlaceRegistry(repository, clock=lambda: datetime(2026, 12, 19, tzinfo=timezone.utc))
+        first = service.create_candidate_idempotent(self.writer, candidate(), "create-001")
+        replay = service.create_candidate_idempotent(self.writer, candidate(), "create-001")
+        self.assertEqual(first["place_id"], replay["place_id"])
+        self.assertFalse(first["idempotent_replay"])
+        self.assertTrue(replay["idempotent_replay"])
+        self.assertEqual(len(repository.records), 1)
+
+    def test_idempotency_key_cannot_be_reused_for_different_place_payload(self):
+        repository = IdempotentMemoryRepository()
+        service = PlaceRegistry(repository, clock=lambda: datetime(2026, 12, 19, tzinfo=timezone.utc))
+        service.create_candidate_idempotent(self.writer, candidate(), "create-002")
+        with self.assertRaises(PlaceRegistryError) as error:
+            service.create_candidate_idempotent(self.writer, candidate(place_class="rural.market"), "create-002")
+        self.assertEqual(error.exception.code, "IDEMPOTENCY_CONFLICT")
+
+    def test_idempotent_create_requires_durable_repository_support(self):
+        with self.assertRaises(PlaceRegistryError) as error:
+            self.service.create_candidate_idempotent(self.writer, candidate(), "create-003")
+        self.assertEqual(error.exception.code, "IDEMPOTENCY_UNAVAILABLE")
 
     def test_create_candidate_issues_opaque_id_and_starts_unverified(self):
         result = self.service.create_candidate(self.writer, candidate())
