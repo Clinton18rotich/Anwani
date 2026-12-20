@@ -33,6 +33,18 @@ class CanonicalAddressMigrationContractTests(unittest.TestCase):
         self.assertIn("ciphertext BYTEA NOT NULL", private_table)
         self.assertIn("authentication_tag BYTEA NOT NULL", private_table)
 
+    def test_private_feature_identity_is_not_forced_into_public_spatial_registry(self):
+        private_table = self.sql.split("CREATE TABLE kg_place.private_spatial_payloads", 1)[1].split(");", 1)[0]
+        self.assertIn("feature_version BIGINT NOT NULL CHECK (feature_version > 0)", private_table)
+        self.assertNotIn("REFERENCES kg_place.spatial_feature_versions", private_table)
+        self.assertIn("UNIQUE (place_id, place_version, feature_id, feature_version, payload_kind)", private_table)
+
+    def test_disclosure_grants_have_idempotency_and_full_audit_event_vocabulary(self):
+        self.assertIn("idempotency_key VARCHAR(160) NOT NULL", self.sql)
+        self.assertIn("request_sha256 CHAR(64)", self.sql)
+        self.assertIn("UNIQUE (requesting_client_id, idempotency_key)", self.sql)
+        self.assertIn("('issued', 'accessed', 'denied', 'expired', 'revoked')", self.sql)
+
     def test_private_payload_table_defaults_to_deny(self):
         self.assertIn("REVOKE ALL ON kg_place.private_spatial_payloads FROM PUBLIC", self.sql)
         self.assertIn("ENABLE ROW LEVEL SECURITY", self.sql)
