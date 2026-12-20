@@ -146,7 +146,9 @@ CREATE TABLE kg_place.address_disclosure_grants (
     place_version BIGINT NOT NULL,
     requesting_client_id VARCHAR(100) NOT NULL,
     idempotency_key VARCHAR(160) NOT NULL,
-    request_sha256 CHAR(64) NOT NULL CHECK (request_sha256 ~ '^[a-f0-9]{64}
+    request_sha256 CHAR(64) NOT NULL CHECK (request_sha256 ~ '^[a-f0-9]{64}$'),
+    shipment_reference VARCHAR(160) NOT NULL,
+    participant_ref VARCHAR(160) NOT NULL,
     participant_role VARCHAR(32) NOT NULL
         CHECK (participant_role IN ('requester', 'sender', 'recipient', 'driver', 'service_provider')),
     purpose VARCHAR(32) NOT NULL
