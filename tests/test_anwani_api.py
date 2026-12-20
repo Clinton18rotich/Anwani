@@ -271,6 +271,7 @@ class AnwaniCountyApiTests(unittest.TestCase):
             "ANWANI_DATABASE_URL": "postgresql://unused",
             "ANWANI_DATABASE_SSLMODE": "require",
             "ANWANI_DATASET_RELEASE": "kenya-addresses-v1",
+            "ANWANI_ADDRESS_SCHEMA_READY": "true",
         }, psycopg_module=FakePsycopg)
         status, _, body = self.request(
             "/v1/capabilities", authorization=f"Bearer {'a' * 48}"
