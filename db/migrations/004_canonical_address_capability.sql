@@ -2,7 +2,7 @@
 -- This file is a DRAFT. Do not execute before the consolidated migration set,
 -- PostgreSQL/PostGIS integration tests, RLS role review and deployment approval.
 -- Requires the canonical kg_place identity tables from migration 003.
--- No address_id is allocated: place_id is the only permanent Anwani identity.
+-- The canonical place identifier remains place_id; no parallel identifier is created.
 
 -- A place may have no address capability, or exactly one address profile.
 CREATE TABLE kg_place.address_profiles (
