@@ -214,7 +214,9 @@ class AnwaniCountyApiTests(unittest.TestCase):
                 "scopes": ["geography:counties:read"],
                 "active": True,
             }],
-            place_registry=object(),
+            place_registry=type("FakeRegistry", (), {
+                "create_candidate_idempotent": lambda self, principal, payload, key: {}
+            })(),
         )
         status, _, body = self.request(
             "/v1/places", method="POST", authorization=f"Bearer {TOKEN}",
