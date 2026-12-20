@@ -21,7 +21,7 @@ class FakeGrantRepository:
         key = (grant["client_id"], grant["idempotency_key"])
         if key in self.keys:
             existing = self.keys[key]
-            if existing["address_id"] != grant["address_id"] or existing["shipment_reference"] != grant["shipment_reference"]:
+            if existing["request_sha256"] != grant["request_sha256"]:
                 raise IdempotencyConflict()
             return existing["grant_id"]
         self.grants[grant["grant_id"]] = dict(grant)
@@ -96,6 +96,15 @@ class AddressDisclosureServiceTests(unittest.TestCase):
         self.assertEqual(self.consent_bindings[0][1]["fields"], ["precise_point"])
         grant = self.repository.grants[result["grant_id"]]
         self.assertEqual(grant["consent_evidence_ref"], "consent-evidence:abc123")
+
+    def test_same_idempotency_key_returns_original_grant_and_changed_request_conflicts(self):
+        first = self.issue()
+        retry = self.issue()
+        self.assertEqual(first["grant_id"], retry["grant_id"])
+        self.assertEqual(len(self.repository.grants), 1)
+        with self.assertRaises(DisclosureError) as caught:
+            self.issue(fields=["access_path"])
+        self.assertEqual(caught.exception.code, "IDEMPOTENCY_CONFLICT")
 
     def test_unverified_or_scope_mismatched_consent_never_creates_grant(self):
         with self.assertRaises(DisclosureError) as caught:
