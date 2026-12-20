@@ -154,3 +154,10 @@ The domain service now fails closed unless two independent trusted adapters are 
 - The actor authorizer must independently establish that the authenticated actor is an authorised participant for this shipment and requested participant context. A valid grant ID alone is not actor authentication or membership proof.
 
 The PostgreSQL repository serializes grant access and revocation using a row lock and writes append-only audit events. The service additionally rejects private-field reader responses that contain fields outside the requested allowlist. These adapters are mandatory interfaces, not production integrations; no default verifier, actor authorizer, key provider or HTTP disclosure route is enabled.
+
+
+### Encrypted private spatial payload reader
+
+An encrypted-payload read adapter now retrieves only the exact place ID, immutable place version and requested private feature kind. It returns ciphertext envelopes from PostgreSQL; plaintext is produced only by an AES-256-GCM reader using an injected managed-key resolver. The reader binds authenticated additional data to place/version, feature/version, payload kind and immutable key reference/version, rejects unsupported algorithms/AAD versions, validates the grant's address/version/field binding, and fails closed on authentication or key errors. Key material is not cached or logged.
+
+This is an adapter foundation, not a live KMS integration. The database migration remains DRAFT and FORCE RLS has no allow policy, so normal database roles cannot access private payload rows. A production service role/policy, KMS/HSM key resolver, consent verifier, shipment actor-authorisation provider and authenticated HTTP routes must be separately provisioned and reviewed before enablement.
