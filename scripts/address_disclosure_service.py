@@ -144,8 +144,21 @@ class AddressDisclosureService:
     def read(self, *, grant_id, client_id, shipment_reference, participant_ref,
              participant_role, purpose, fields, actor_principal_ref):
         grant_id = self._required_text(grant_id, "grant_id", 80)
+        client_id = self._required_text(client_id, "client_id", 100)
+        shipment_reference = self._required_text(shipment_reference, "shipment_reference")
+        participant_ref = self._required_text(participant_ref, "participant_ref")
         actor_principal_ref = self._required_text(actor_principal_ref, "actor", 160)
-        now = self.clock().astimezone(timezone.utc)
+        if participant_role not in ALLOWED_ROLES or purpose not in ALLOWED_PURPOSES:
+            raise DisclosureError("INVALID_REQUEST")
+        if (not isinstance(fields, (list, tuple)) or not fields
+                or len(fields) > len(ALLOWED_FIELDS)
+                or any(not isinstance(field, str) or field not in ALLOWED_FIELDS for field in fields)
+                or len(set(fields)) != len(fields)):
+            raise DisclosureError("FIELD_NOT_PERMITTED", 403)
+        now = self.clock()
+        if now.tzinfo is None or now.utcoffset() is None:
+            raise RuntimeError("clock must return an aware timestamp")
+        now = now.astimezone(timezone.utc)
         try:
             actor_allowed = self.authorize_actor({
                 "actor_principal_ref": actor_principal_ref,
