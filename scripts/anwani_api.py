@@ -31,7 +31,8 @@ except ModuleNotFoundError:
 SUPPORTED_SCOPES = frozenset({
     "geography:counties:read",
     "geography:admin-units:read",
-    "geography:places:read",\n    "places:create",
+    "geography:places:read",
+    "places:create",
     "geography:addresses:read",
     "geography:spatial:read",
     "geography:sources:read",
@@ -91,6 +92,7 @@ def create_app(
     address_repository=None,
     address_dataset_release: str | None = None,
     disclosure_handlers=None,
+    place_registry=None,
 ):
     counties_path = Path(counties_path or ROOT / "data/master/counties.json")
     sources_path = Path(sources_path or ROOT / "data/metadata/sources.json")
