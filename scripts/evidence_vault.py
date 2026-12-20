@@ -34,9 +34,13 @@ def validate_manifest(item, known_sources=None, known_evidence=None):
     for field in required:
         if field not in item:
             raise EvidenceVaultError(f"missing {field}")
-    for field in ("evidence_id","source_record_ref","storage_ref","submitted_by","evidence_location"):
+    for field in ("evidence_id","source_record_ref","storage_ref","submitted_by"):
         if not isinstance(item[field], str) or not item[field].strip() or not REF_RE.fullmatch(item[field]):
             raise EvidenceVaultError(f"invalid {field}")
+    location = item["evidence_location"]
+    if (not isinstance(location, str) or not location.strip() or len(location) > 500
+            or any(ord(char) < 32 or ord(char) == 127 for char in location)):
+        raise EvidenceVaultError("invalid evidence_location")
     if not re.fullmatch(r"^AEV-[A-Za-z0-9][A-Za-z0-9._-]{0,195}$", item["evidence_id"]):
         raise EvidenceVaultError("evidence_id must use the AEV- namespace")
     if item["storage_ref"].startswith(("http://","https://","file://")) or ".." in item["storage_ref"].split("/"):
