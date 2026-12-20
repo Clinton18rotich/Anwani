@@ -378,7 +378,10 @@ export ANWANI_SERVICE_CLIENT_ID='chukua-service'
 export ANWANI_SERVICE_API_TOKEN='<high-entropy-service-token>'
 export ANWANI_SERVICE_SCOPES='geography:places:read,geography:addresses:read'
 export ANWANI_DATASET_RELEASE='your-published-address-dataset-release'
+# Only after migration 004 is approved, applied and verified:
+export ANWANI_PLACE_CREATION_SCHEMA_READY='true'
+export ANWANI_ADDRESS_SCHEMA_READY='true'
 python scripts/anwani_api.py
 ```
 
-The service token is hashed before it is placed in the API credential adapter. Keep the database URL and service token in the deployment secret manager. The place and address capabilities remain unavailable when their durable repository or dataset release is not configured; the API does not advertise an unbacked capability.
+The service token is hashed before it is placed in the API credential adapter. Keep the database URL and service token in the deployment secret manager. Public place lookup can use the existing canonical place tables in read-only mode. Place creation and address resolution remain disabled by default because their idempotency/address schema is still draft; enable the corresponding readiness flags only after migration 004 is approved, applied and verified. The API does not advertise an unbacked capability.
