@@ -144,3 +144,13 @@ Before enabling the integration in production:
 6. Security review verifies key management/rotation, log redaction, least-privilege scopes, tenant isolation and data-retention controls.
 
 No implementation may treat this target contract as evidence that an endpoint, dataset or production capability already exists.
+
+
+### Disclosure service security requirements (implementation baseline)
+
+The domain service now fails closed unless two independent trusted adapters are injected:
+
+- The consent verifier must return the exact canonical grant binding (client, place/version, shipment, participant, role, purpose and fields), an evidence reference, and the verified grantor principal. Caller-supplied grantor identity must match that verified principal.
+- The actor authorizer must independently establish that the authenticated actor is an authorised participant for this shipment and requested participant context. A valid grant ID alone is not actor authentication or membership proof.
+
+The PostgreSQL repository serializes grant access and revocation using a row lock and writes append-only audit events. The service additionally rejects private-field reader responses that contain fields outside the requested allowlist. These adapters are mandatory interfaces, not production integrations; no default verifier, actor authorizer, key provider or HTTP disclosure route is enabled.
