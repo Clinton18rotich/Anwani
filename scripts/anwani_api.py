@@ -801,12 +801,12 @@ def create_app_from_environment(environ=None, psycopg_module=None):
     if client_id and token:
         if len(token) < 32:
             raise RuntimeError("ANWANI_SERVICE_API_TOKEN must contain at least 32 characters")
-        scopes = frozenset(
+        scopes = [
             scope.strip() for scope in env.get(
                 "ANWANI_SERVICE_SCOPES",
                 "geography:places:read,geography:addresses:read",
             ).split(",") if scope.strip()
-        )
+        ]
         credentials.append({
             "client_id": client_id,
             "token_sha256": hashlib.sha256(token.encode("utf-8")).hexdigest(),
