@@ -218,6 +218,8 @@ class PlaceRegistry:
         except Exception as error:
             if isinstance(error, PlaceRegistryError):
                 raise
+            if str(error) == "IDEMPOTENCY_KEY_REUSED":
+                raise PlaceRegistryError("IDEMPOTENCY_CONFLICT", "Idempotency key was already used for a different place request.") from error
             raise PlaceRegistryError("PLACE_PERSISTENCE_UNAVAILABLE", "Place creation could not be persisted.") from error
         if not isinstance(persisted_id, str) or not PLACE_ID_RE.fullmatch(persisted_id):
             raise PlaceRegistryError("PLACE_PERSISTENCE_UNAVAILABLE", "Place repository returned an invalid identity.")
