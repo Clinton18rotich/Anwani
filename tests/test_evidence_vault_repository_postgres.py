@@ -49,14 +49,14 @@ class EvidenceRepositoryTests(unittest.TestCase):
         self.repo.record_event("AEV-1","integrity_checked","SYSTEM:SCANNER",
             "Malware and file integrity scan.","2026-12-19T09:00:00Z",{"verdict":"clean"})
         q,p=self.conn.calls[0]
-        self.assertIn("integrity_checked",q)
+        self.assertEqual(p[2],"integrity_checked")
         self.assertIn('"verdict": "clean"',p[-1])
 
     def test_pipeline_review_adapter(self):
         self.repo.record_review("AEV-1","reviewed","SYSTEM:SCANNER",
             "Automated malware scan completed cleanly.","2026-12-19T09:00:00Z")
         q,p=self.conn.calls[0]
-        self.assertIn("status_changed",q)
+        self.assertEqual(p[2],"status_changed")
         self.assertEqual(p[3],"reviewed")
 
     def test_event_history_is_bounded_and_ordered(self):
