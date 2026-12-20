@@ -1,6 +1,6 @@
 # Anwani–Chukua address resolution and private disclosure API contract v1
 
-**Status:** Approved contract. Exact-version public address lookup code is implemented behind explicit repository/dataset-release configuration; the default runtime does not advertise or serve it because migration 004 remains DRAFT. Private disclosure and revocation endpoints remain target-only and are not implemented.
+**Status:** Approved contract. Exact-version public address lookup code is implemented behind explicit repository/dataset-release configuration; the default runtime does not advertise or serve it because migration 004 remains DRAFT. A purpose-bound disclosure domain service and PostgreSQL grant/audit repository now exist, but are not wired to HTTP routes or a production consent/private-payload provider. Migration 004 remains DRAFT; no production disclosure endpoint is available.
 **Owners:** Anwani (address identity and disclosure authority); Chukua (shipment execution and operational snapshot).
 **Scope:** Kenya-first; versioned platform-to-platform integration.
 
@@ -14,7 +14,7 @@ Chukua must not maintain a competing permanent address register. A Chukua shipme
 
 ## 2. API availability and versioning
 
-The current default Anwani development API exposes county reference and public source metadata only. A gated exact-version public address lookup code path now exists, but is not active unless an address repository and explicit address dataset release are configured. Migration 004 remains DRAFT. Private disclosure and revocation operations below remain target contracts, not implemented endpoints. Capabilities must not advertise any operation until its own data, migration, security and release gates pass.
+The current default Anwani development API exposes county reference and public source metadata only. A gated exact-version public address lookup code path exists but is inactive by default. The disclosure domain service enforces shipment, participant, purpose, field, consent, expiry, idempotency and revocation checks through injected dependencies. Its PostgreSQL repository targets draft migration 004. HTTP endpoints, a trusted consent provider and private-field decryption/key-management adapters remain unconnected; these operations are not production capabilities. Capabilities must not advertise any operation until its own data, migration, security and release gates pass.
 
 All operations use HTTPS, bearer client credentials, explicit scopes, bounded request/response sizes, request IDs and machine-readable errors. Client credentials are issued separately for Chukua and must be revocable independently.
 
@@ -136,7 +136,7 @@ Both platforms use correlation IDs and idempotency keys for cross-platform opera
 
 Before enabling the integration in production:
 
-1. Anwani implements and tests versioned address retrieval and disclosure/consent endpoints.
+1. Anwani approves/applies the canonical address/disclosure migration and completes real PostgreSQL integration tests. The exact-version lookup path and disclosure domain/repository foundations exist, but HTTP disclosure endpoints and trusted adapters remain to be built.
 2. Anwani publishes these capabilities only after data governance, privacy, licensing and access-control review.
 3. Chukua implements the client adapter, strict response validation, immutable shipment binding and encrypted snapshot persistence.
 4. Chukua connects its grant service to persistent authorisation, revocation and append-only access auditing.
