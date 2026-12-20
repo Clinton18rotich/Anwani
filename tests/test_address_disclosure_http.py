@@ -94,6 +94,32 @@ class AddressDisclosureHttpHandlersTests(unittest.TestCase):
         self.assertEqual(result["status"], 400)
         self.service.issue.assert_not_called()
 
+    def test_authenticated_client_is_rate_limited(self):
+        current = [0.0]
+        self.handlers = AddressDisclosureHttpHandlers(
+            service=self.service,
+            client_authenticator=lambda headers: "chukua",
+            actor_authenticator=lambda headers, client_id, action: "user:recipient-1",
+            requests_per_minute=1, clock=lambda: current[0],
+        )
+        first = self.handlers.read_location(
+            headers={}, body={
+                "grant_id": "grant-1", "shipment_reference": "CHU-1",
+                "participant_ref": "user:recipient-1", "participant_role": "recipient",
+                "purpose": "parcel_delivery", "fields": ["precise_point"],
+            },
+        )
+        second = self.handlers.read_location(
+            headers={}, body={
+                "grant_id": "grant-1", "shipment_reference": "CHU-1",
+                "participant_ref": "user:recipient-1", "participant_role": "recipient",
+                "purpose": "parcel_delivery", "fields": ["precise_point"],
+            },
+        )
+        self.assertEqual(first["status"], 200)
+        self.assertEqual(second["status"], 429)
+        self.assertEqual(second["body"]["error"]["code"], "RATE_LIMITED")
+
     def test_service_errors_are_sanitised(self):
         self.service.read.side_effect = DisclosureError("DISCLOSURE_EXPIRED", 403)
         result = self.handlers.read_location(
