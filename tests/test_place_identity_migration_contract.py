@@ -16,7 +16,7 @@ class PlaceIdentityMigrationContractTests(unittest.TestCase):
 
     def test_permanent_opaque_place_identity(self):
         self.assertIn("place_id VARCHAR(80) PRIMARY KEY", self.sql)
-        self.assertRegex(self.sql, r"ANW-[A-Z0-9-]{8,72}")
+        self.assertIn("^ANW-[A-Z0-9-]{8,72}$", self.sql)
 
     def test_identity_versioning_is_sequential_and_deferred(self):
         self.assertIn("DEFERRABLE INITIALLY DEFERRED", self.sql)
@@ -44,14 +44,14 @@ class PlaceIdentityMigrationContractTests(unittest.TestCase):
             "place_record_versions", "place_names", "place_relationships",
             "external_place_identifiers", "spatial_feature_versions", "place_events",
         ):
-            self.assertRegex(
-                self.sql,
+            self.assertIsNotNone(re.search(
                 rf"CREATE TRIGGER trg_.* ON kg_place\.{table}\s+FOR EACH ROW EXECUTE FUNCTION kg_place\.reject_place_history_mutation\(\)",
-            )
-            self.assertRegex(
-                self.sql,
+                self.sql, re.S,
+            ))
+            self.assertIsNotNone(re.search(
                 rf"CREATE TRIGGER trg_.* ON kg_place\.{table}\s+FOR EACH STATEMENT EXECUTE FUNCTION kg_place\.reject_place_history_mutation\(\)",
-            )
+                self.sql, re.S,
+            ))
 
         self.assertIn("trg_place_records_identity_immutable", self.sql)
         self.assertIn("BEFORE UPDATE OF place_id, created_by_principal_ref, created_at", self.sql)
