@@ -300,6 +300,20 @@ class AnwaniCountyApiTests(unittest.TestCase):
             self.assertEqual(body["error"]["code"], "INVALID_REQUEST")
 
 
+    def test_private_disclosure_is_not_advertised_or_exposed_as_an_endpoint(self):
+        status, _, body = self.request("/v1/capabilities")
+        self.assertEqual(status, "200 OK")
+        resources = {item["id"] for item in body["data"]["available_resources"]}
+        self.assertNotIn("private_address_disclosure", resources)
+        self.assertNotIn("address_disclosure", resources)
+
+        status, headers, body = self.request(
+            "/v1/disclosures", method="POST", authorization=f"Bearer {TOKEN}"
+        )
+        self.assertEqual(status, "405 Method Not Allowed")
+        self.assertEqual(headers["Allow"], "GET")
+        self.assertEqual(body["error"]["code"], "METHOD_NOT_ALLOWED")
+
     def test_address_resolution_is_not_advertised_without_repository(self):
         status, _, body = self.request("/v1/capabilities")
         self.assertEqual(status, "200 OK")
