@@ -153,6 +153,43 @@ class PostgresAddressDisclosureRepository:
                     "granted_at": row[9], "expires_at": row[10],
                 }
 
+    def get_private_payload(self, *, address_id, address_version, payload_kind):
+        """Fetch one encrypted private feature envelope; never returns plaintext."""
+        if (not isinstance(address_id, str) or not address_id or len(address_id) > 80
+                or not isinstance(address_version, int) or isinstance(address_version, bool)
+                or address_version < 1
+                or payload_kind not in {
+                    "precise_point", "entrance_geometry", "access_path", "access_instructions"
+                }):
+            raise ValueError("invalid private payload reference")
+        with self.connection_factory() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """SELECT payload_id, feature_id, feature_version, payload_kind,
+                              ciphertext, nonce, authentication_tag, algorithm,
+                              key_reference, key_version, associated_data_version
+                         FROM kg_place.private_spatial_payloads
+                        WHERE place_id = %s AND place_version = %s AND payload_kind = %s
+                        ORDER BY recorded_at DESC
+                        LIMIT 2""",
+                    (address_id, address_version, payload_kind),
+                )
+                rows = cursor.fetchall()
+                if len(rows) != 1:
+                    if len(rows) > 1:
+                        raise RuntimeError("ambiguous private payload versions")
+                    return None
+                row = rows[0]
+                return {
+                    "payload_id": str(row[0]), "address_id": address_id,
+                    "address_version": address_version, "feature_id": row[1],
+                    "feature_version": row[2], "payload_kind": row[3],
+                    "ciphertext": bytes(row[4]), "nonce": bytes(row[5]),
+                    "authentication_tag": bytes(row[6]), "algorithm": row[7],
+                    "key_reference": row[8], "key_version": row[9],
+                    "associated_data_version": row[10],
+                }
+
     def revoke_grant(self, *, grant_id, actor_principal_ref, reason_code, now):
         """Serialize revocation with access authorization on the grant row."""
         with self.connection_factory() as connection:
