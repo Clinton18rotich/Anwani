@@ -30,8 +30,9 @@ class DisclosureError(Exception):
 class AddressDisclosureService:
     """Issues, reads and revokes shipment-bound disclosure grants."""
 
-    def __init__(self, *, grant_repository, consent_verifier, private_field_reader,
-                 clock=lambda: datetime.now(timezone.utc), max_grant_hours=MAX_GRANT_HOURS):
+    def __init__(self, *, grant_repository, consent_verifier, actor_authorizer,
+                 private_field_reader, clock=lambda: datetime.now(timezone.utc),
+                 max_grant_hours=MAX_GRANT_HOURS):
         if not callable(getattr(grant_repository, "create_grant", None)):
             raise TypeError("grant_repository.create_grant is required")
         if not callable(getattr(grant_repository, "get_grant", None)):
@@ -40,12 +41,13 @@ class AddressDisclosureService:
             raise TypeError("grant_repository.authorize_access is required")
         if not callable(getattr(grant_repository, "revoke_grant", None)):
             raise TypeError("grant_repository.revoke_grant is required")
-        if not callable(consent_verifier) or not callable(private_field_reader):
-            raise TypeError("trusted consent verifier and private field reader are required")
+        if not callable(consent_verifier) or not callable(actor_authorizer) or not callable(private_field_reader):
+            raise TypeError("trusted consent verifier, actor authorizer and private field reader are required")
         if not isinstance(max_grant_hours, int) or not 1 <= max_grant_hours <= 24:
             raise ValueError("max_grant_hours must be between 1 and 24")
         self.repository = grant_repository
         self.verify_consent = consent_verifier
+        self.authorize_actor = actor_authorizer
         self.read_private_fields = private_field_reader
         self.clock = clock
         self.max_grant_hours = max_grant_hours
@@ -101,6 +103,12 @@ class AddressDisclosureService:
         evidence_ref = verified.get("evidence_ref")
         if not isinstance(evidence_ref, str) or not evidence_ref or len(evidence_ref) > 200:
             raise DisclosureError("CONSENT_INVALID", 403)
+        verified_binding = verified.get("binding")
+        verified_grantor = verified.get("principal_ref")
+        if verified_binding != binding or not isinstance(verified_grantor, str) or not verified_grantor:
+            raise DisclosureError("CONSENT_SCOPE_MISMATCH", 403)
+        if granted_by_principal_ref != verified_grantor:
+            raise DisclosureError("CONSENT_PRINCIPAL_MISMATCH", 403)
         grant = {
             "grant_id": str(uuid4()), **binding,
             "consent_evidence_ref": evidence_ref,
@@ -138,6 +146,17 @@ class AddressDisclosureService:
         grant_id = self._required_text(grant_id, "grant_id", 80)
         actor_principal_ref = self._required_text(actor_principal_ref, "actor", 160)
         now = self.clock().astimezone(timezone.utc)
+        try:
+            actor_allowed = self.authorize_actor({
+                "actor_principal_ref": actor_principal_ref,
+                "client_id": client_id, "shipment_reference": shipment_reference,
+                "participant_ref": participant_ref, "participant_role": participant_role,
+                "purpose": purpose, "grant_id": grant_id, "checked_at": now,
+            })
+        except Exception:
+            actor_allowed = False
+        if actor_allowed is not True:
+            raise DisclosureError("ACTOR_NOT_AUTHORISED", 403)
         try:
             grant = self.repository.authorize_access(
                 grant_id=grant_id, client_id=client_id,
