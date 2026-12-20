@@ -1,0 +1,196 @@
+import unittest
+from datetime import datetime, timedelta, timezone
+
+from scripts.address_disclosure_service import AddressDisclosureService, DisclosureError
+
+
+NOW = datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc)
+
+
+class IdempotencyConflict(Exception):
+    code = "IDEMPOTENCY_CONFLICT"
+
+
+class FakeGrantRepository:
+    def __init__(self):
+        self.grants = {}
+        self.keys = {}
+        self.events = []
+
+    def create_grant(self, grant):
+        key = (grant["client_id"], grant["idempotency_key"])
+        if key in self.keys:
+            existing = self.keys[key]
+            if existing["address_id"] != grant["address_id"] or existing["shipment_reference"] != grant["shipment_reference"]:
+                raise IdempotencyConflict()
+            return existing["grant_id"]
+        self.grants[grant["grant_id"]] = dict(grant)
+        self.keys[key] = dict(grant)
+        return grant["grant_id"]
+
+    def get_grant(self, grant_id):
+        grant = self.grants.get(grant_id)
+        if not grant:
+            return None
+        result = dict(grant)
+        result["revoked_at"] = next((
+            event["occurred_at"] for event in self.events
+            if event["grant_id"] == grant_id and event["event_type"] == "revoked"
+        ), None)
+        return result
+
+    def append_event(self, event):
+        if event["event_type"] == "revoked" and any(
+            item["grant_id"] == event["grant_id"] and item["event_type"] == "revoked"
+            for item in self.events
+        ):
+            raise ValueError("duplicate revocation")
+        self.events.append(dict(event))
+
+
+class AddressDisclosureServiceTests(unittest.TestCase):
+    def setUp(self):
+        self.repository = FakeGrantRepository()
+        self.consent_bindings = []
+        self.read_calls = []
+        self.service = AddressDisclosureService(
+            grant_repository=self.repository,
+            consent_verifier=self.verify_consent,
+            private_field_reader=self.read_fields,
+            clock=lambda: NOW,
+        )
+
+    def verify_consent(self, assertion, binding):
+        self.consent_bindings.append((assertion, dict(binding)))
+        if assertion != "signed-consent-token":
+            return False
+        return {"evidence_ref": "consent-evidence:abc123"}
+
+    def read_fields(self, **kwargs):
+        self.read_calls.append(kwargs)
+        return {"precise_point": {"lat": -1.2, "lon": 35.3}}
+
+    def issue(self, **overrides):
+        values = {
+            "client_id": "chukua",
+            "address_id": "ANW-PLACE-001",
+            "address_version": 3,
+            "shipment_reference": "CHU-SHIP-100",
+            "participant_ref": "user:recipient-1",
+            "participant_role": "recipient",
+            "purpose": "parcel_delivery",
+            "fields": ["precise_point"],
+            "consent_assertion": "signed-consent-token",
+            "granted_by_principal_ref": "user:recipient-1",
+            "expires_at": NOW + timedelta(hours=2),
+            "idempotency_key": "disclosure-req-001",
+        }
+        values.update(overrides)
+        return self.service.issue(**values)
+
+    def test_issue_binds_consent_to_exact_address_shipment_participant_and_fields(self):
+        result = self.issue()
+        self.assertEqual(result["address_id"], "ANW-PLACE-001")
+        self.assertEqual(result["address_version"], 3)
+        self.assertEqual(result["shipment_reference"], "CHU-SHIP-100")
+        self.assertEqual(self.consent_bindings[0][1]["fields"], ["precise_point"])
+        grant = self.repository.grants[result["grant_id"]]
+        self.assertEqual(grant["consent_evidence_ref"], "consent-evidence:abc123")
+
+    def test_unverified_or_scope_mismatched_consent_never_creates_grant(self):
+        with self.assertRaises(DisclosureError) as caught:
+            self.issue(consent_assertion="unsigned")
+        self.assertEqual(caught.exception.code, "CONSENT_SCOPE_MISMATCH")
+        self.assertEqual(self.repository.grants, {})
+
+    def test_private_fields_cannot_be_requested_through_unknown_names(self):
+        with self.assertRaises(DisclosureError) as caught:
+            self.issue(fields=["precise_point", "recipient_phone"])
+        self.assertEqual(caught.exception.code, "FIELD_NOT_PERMITTED")
+        self.assertEqual(self.repository.grants, {})
+
+    def test_expiry_is_bounded_and_must_be_in_future(self):
+        with self.assertRaises(DisclosureError):
+            self.issue(expires_at=NOW + timedelta(days=2))
+        with self.assertRaises(DisclosureError):
+            self.issue(expires_at=NOW)
+
+    def test_read_requires_exact_grant_binding_and_audits_access_without_payload(self):
+        grant = self.issue()
+        with self.assertRaises(DisclosureError) as caught:
+            self.service.read(
+                grant_id=grant["grant_id"], client_id="other-platform",
+                shipment_reference="CHU-SHIP-100", participant_ref="user:recipient-1",
+                participant_role="recipient", purpose="parcel_delivery",
+                fields=["precise_point"], actor_principal_ref="driver:1",
+            )
+        self.assertEqual(caught.exception.code, "DISCLOSURE_SCOPE_MISMATCH")
+        self.assertEqual(self.read_calls, [])
+
+        result = self.service.read(
+            grant_id=grant["grant_id"], client_id="chukua",
+            shipment_reference="CHU-SHIP-100", participant_ref="user:recipient-1",
+            participant_role="recipient", purpose="parcel_delivery",
+            fields=["precise_point"], actor_principal_ref="driver:1",
+        )
+        self.assertEqual(result["precise_point"]["lat"], -1.2)
+        self.assertEqual(len(self.repository.events), 1)
+        self.assertEqual(self.repository.events[0]["event_type"], "accessed")
+        self.assertNotIn("lat", str(self.repository.events[0]))
+
+    def test_read_cannot_expand_field_set_or_change_purpose(self):
+        grant = self.issue()
+        with self.assertRaises(DisclosureError) as caught:
+            self.service.read(
+                grant_id=grant["grant_id"], client_id="chukua",
+                shipment_reference="CHU-SHIP-100", participant_ref="user:recipient-1",
+                participant_role="recipient", purpose="service_visit",
+                fields=["access_instructions"], actor_principal_ref="driver:1",
+            )
+        self.assertEqual(caught.exception.code, "DISCLOSURE_SCOPE_MISMATCH")
+        self.assertEqual(self.read_calls, [])
+
+    def test_revocation_blocks_all_later_reads_and_is_append_only(self):
+        grant = self.issue()
+        revoked = self.service.revoke(
+            grant_id=grant["grant_id"],
+            actor_principal_ref="user:recipient-1",
+            reason_code="CONSENT_WITHDRAWN",
+        )
+        self.assertEqual(revoked["status"], "revoked")
+        with self.assertRaises(DisclosureError) as caught:
+            self.service.read(
+                grant_id=grant["grant_id"], client_id="chukua",
+                shipment_reference="CHU-SHIP-100", participant_ref="user:recipient-1",
+                participant_role="recipient", purpose="parcel_delivery",
+                fields=["precise_point"], actor_principal_ref="driver:1",
+            )
+        self.assertEqual(caught.exception.code, "DISCLOSURE_REVOKED")
+        self.assertEqual(len(self.repository.events), 1)
+
+    def test_only_grantor_or_bound_participant_can_revoke(self):
+        grant = self.issue()
+        with self.assertRaises(DisclosureError) as caught:
+            self.service.revoke(
+                grant_id=grant["grant_id"], actor_principal_ref="random:user",
+                reason_code="REQUESTED",
+            )
+        self.assertEqual(caught.exception.code, "DISCLOSURE_SCOPE_MISMATCH")
+        self.assertEqual(self.repository.events, [])
+
+    def test_expired_grant_cannot_be_read(self):
+        grant = self.issue()
+        self.service.clock = lambda: NOW + timedelta(hours=3)
+        with self.assertRaises(DisclosureError) as caught:
+            self.service.read(
+                grant_id=grant["grant_id"], client_id="chukua",
+                shipment_reference="CHU-SHIP-100", participant_ref="user:recipient-1",
+                participant_role="recipient", purpose="parcel_delivery",
+                fields=["precise_point"], actor_principal_ref="driver:1",
+            )
+        self.assertEqual(caught.exception.code, "DISCLOSURE_EXPIRED")
+        self.assertEqual(self.read_calls, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
