@@ -36,14 +36,14 @@ class PlaceHistoryServiceTests(unittest.TestCase):
 
     def test_historical_lookup_requires_scope(self):
         with self.assertRaises(PlaceRegistryError) as error:
-            self.service.get_as_of(Principal("client:a", frozenset()), self.record["place_id"], self.when)
+            self.service.get_as_of(Principal("client:a", frozenset()), self.repo.record["place_id"], self.when)
         self.assertEqual(error.exception.code, "PERMISSION_DENIED")
 
     def test_private_place_is_not_returned_without_private_scope(self):
         self.repo.record["privacy_class"] = "private_residential"
         principal = Principal("client:a", frozenset({"places:history:read"}))
         with self.assertRaises(PlaceRegistryError) as error:
-            self.service.get_as_of(principal, self.record["place_id"], self.when)
+            self.service.get_as_of(principal, self.repo.record["place_id"], self.when)
         self.assertEqual(error.exception.code, "PRIVATE_PLACE_ACCESS_DENIED")
 
     def test_private_name_search_candidates_are_filtered(self):
@@ -68,13 +68,13 @@ class PlaceHistoryServiceTests(unittest.TestCase):
 
     def test_timeline_requires_history_scope(self):
         principal = Principal("client:a", frozenset({"places:history:read"}))
-        self.assertEqual(self.service.timeline(principal, self.record["place_id"])[0]["event_type"],
+        self.assertEqual(self.service.timeline(principal, self.repo.record["place_id"])[0]["event_type"],
                          "attributes_revised")
 
     def test_date_validation(self):
         principal = Principal("client:a", frozenset({"places:history:read"}))
         with self.assertRaises(PlaceRegistryError):
-            self.service.get_as_of(principal, self.record["place_id"], "2020-01-01")
+            self.service.get_as_of(principal, self.repo.record["place_id"], "2020-01-01")
 
 
 if __name__ == "__main__":
