@@ -41,6 +41,80 @@ class AnwaniCountyApiTests(unittest.TestCase):
         body = b"".join(self.app(environ, start_response))
         return captured["status"], captured["headers"], json.loads(body)
 
+
+    def test_place_creation_requires_scope_and_returns_idempotent_identity(self):
+        class FakePlaceRegistry:
+            def __init__(self):
+                self.calls = []
+            def create_candidate_idempotent(self, principal, payload, key):
+                self.calls.append((principal, payload, key))
+                return {
+                    "place_id": "ANW-0123456789ABCDEF0123456789ABCDEF",
+                    "record_version": 1,
+                    "lifecycle_status": "candidate",
+                    "privacy_class": "private_residential",
+                    "verification_status": "UNASSESSED",
+                    "idempotent_replay": len(self.calls) > 1,
+                }
+
+        registry = FakePlaceRegistry()
+        self.app = create_app(
+            client_credentials=[{
+                "client_id": "place-writer",
+                "token_sha256": TOKEN_HASH,
+                "scopes": ["places:create"],
+                "active": True,
+            }],
+            place_registry=registry,
+        )
+        payload = {
+            "place_class": "rural.homestead",
+            "names": [{"value": "Waigeri", "language": "en", "name_type": "local"}],
+            "privacy_class": "private_residential",
+        }
+        status, headers, body = self.request(
+            "/v1/places", method="POST", authorization=f"Bearer {TOKEN}",
+            body=payload, headers={"idempotency-key": "place-create-001"},
+        )
+        self.assertEqual(status, "201 Created")
+        self.assertEqual(body["data"]["place_id"], "ANW-0123456789ABCDEF0123456789ABCDEF")
+        self.assertEqual(registry.calls[0][0].principal_ref, "place-writer")
+        self.assertEqual(registry.calls[0][2], "place-create-001")
+        self.assertEqual(headers["Cache-Control"], "private, no-store")
+
+        status, _, replay = self.request(
+            "/v1/places", method="POST", authorization=f"Bearer {TOKEN}",
+            body=payload, headers={"idempotency-key": "place-create-001"},
+        )
+        self.assertEqual(status, "200 OK")
+        self.assertTrue(replay["data"]["idempotent_replay"])
+
+    def test_place_creation_is_unavailable_without_explicit_registry_adapter(self):
+        status, headers, _ = self.request(
+            "/v1/places", method="POST", authorization=f"Bearer {TOKEN}",
+            body={"place_class": "rural.homestead"},
+        )
+        self.assertEqual(status, "405 Method Not Allowed")
+        self.assertEqual(headers["Allow"], "GET")
+
+    def test_place_creation_denies_clients_without_places_create_scope(self):
+        self.app = create_app(
+            client_credentials=[{
+                "client_id": "read-only",
+                "token_sha256": TOKEN_HASH,
+                "scopes": ["geography:counties:read"],
+                "active": True,
+            }],
+            place_registry=object(),
+        )
+        status, _, body = self.request(
+            "/v1/places", method="POST", authorization=f"Bearer {TOKEN}",
+            body={"place_class": "rural.homestead"},
+            headers={"idempotency-key": "place-create-002"},
+        )
+        self.assertEqual(status, "403 Forbidden")
+        self.assertEqual(body["error"]["code"], "PERMISSION_DENIED")
+
     def test_health_is_public_and_has_no_store_cache_policy(self):
         status, headers, body = self.request("/healthz")
         self.assertEqual(status, "200 OK")
