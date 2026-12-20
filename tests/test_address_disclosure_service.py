@@ -133,6 +133,16 @@ class AddressDisclosureServiceTests(unittest.TestCase):
         values.update(overrides)
         return self.service.issue(**values)
 
+    def test_revoke_requires_authorised_actor(self):
+        grant = self.issue()
+        with self.assertRaises(DisclosureError) as caught:
+            self.service.revoke(
+                grant_id=grant["grant_id"], actor_principal_ref="unrelated-user:9",
+                reason_code="CONSENT_WITHDRAWN",
+            )
+        self.assertEqual(caught.exception.code, "ACTOR_NOT_AUTHORISED")
+        self.assertIsNone(self.repository.get_grant(grant["grant_id"])["revoked_at"])
+
     def test_issue_binds_consent_to_exact_address_shipment_participant_and_fields(self):
         result = self.issue()
         self.assertEqual(result["address_id"], "ANW-PLACE-001")
