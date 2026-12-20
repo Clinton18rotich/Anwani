@@ -281,6 +281,26 @@ CREATE TRIGGER trg_place_events_no_update_delete
     BEFORE UPDATE OR DELETE ON kg_place.place_events
     FOR EACH ROW EXECUTE FUNCTION kg_place.reject_place_history_mutation();
 
+CREATE FUNCTION kg_place.reject_place_identity_mutation()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $
+BEGIN
+    IF NEW.place_id IS DISTINCT FROM OLD.place_id
+       OR NEW.created_by_principal_ref IS DISTINCT FROM OLD.created_by_principal_ref
+       OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN
+        RAISE EXCEPTION 'Permanent place identity is immutable'
+            USING ERRCODE = '55000';
+    END IF;
+    RETURN NEW;
+END;
+$;
+
+CREATE TRIGGER trg_place_records_identity_immutable
+    BEFORE UPDATE OF place_id, created_by_principal_ref, created_at
+    ON kg_place.place_records
+    FOR EACH ROW EXECUTE FUNCTION kg_place.reject_place_identity_mutation();
+
 CREATE TRIGGER trg_place_records_no_delete
     BEFORE DELETE ON kg_place.place_records
     FOR EACH ROW EXECUTE FUNCTION kg_place.reject_place_history_mutation();
