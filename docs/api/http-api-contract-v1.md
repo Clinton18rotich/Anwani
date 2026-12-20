@@ -1,6 +1,6 @@
 # Anwani HTTP API Contract — Version 1 Design
 
-**Status:** Contract baseline with a partial county-reference API implementation; the initial WSGI service is development-only and is not deployed for production use.
+**Status:** Contract baseline with county-reference endpoints and a capability-gated exact-version public address lookup code path. The address lookup is not active in the default runtime: it requires an injected PostgreSQL repository and an explicitly configured address dataset release. Migration 004 remains DRAFT, so no production address endpoint is available.
 **Base path:** `/v1`
 **Primary consumers:** FarmDirect Logistics and other separately authorised clients.
 
@@ -64,11 +64,11 @@ Do not include stack traces, SQL details, credentials or private source material
 | `GET /v1/admin-units/{unitId}/ancestors` | Retrieve explicitly supported parent relationships | Relationship evidence must be approved |
 | `GET /v1/admin-units/{unitId}/children` | List supported child relationships | Relationship evidence must be approved |
 | `GET /v1/sources` | List public source-register metadata with bounded, signed pagination | Requires `geography:sources:read`; excludes source documents and private evidence |
-| `GET /v1/sources/{sourceId}` | Retrieve one public source metadata record | Requires `geography:sources:read`; returns licensing/verification metadata only |
+| `GET /v1/sources/{sourceId}` | Retrieve one public source metadata record | Requires `geography:sources:read`; returns licensing/verification metadata only |\n| `GET /v1/addresses/{addressId}?version={addressVersion}` | Retrieve one exact, immutable public address-profile version | Requires `geography:addresses:read`, an injected address repository, an explicit address dataset release and approved migration 004; private places are excluded |
 
 Do not expose the documentary IEBC registration-centre extraction as verified ward, village or address master data. Preserve EXC-001 and other open exceptions in the data-quality process.
 
-## 6. Future location-resolution endpoints
+## 6. Versioned public address lookup (gated)\n\nThe WSGI service now contains `GET /v1/addresses/{addressId}?version={addressVersion}`. It requires exactly one positive version parameter and never substitutes the latest version. The capability is advertised only when both an address repository and an explicit address dataset release are configured. The PostgreSQL repository queries the requested address-profile version joined to its canonical place version, and excludes inactive profiles and non-public place privacy classes. The HTTP projection is an allowlist and does not query or return private spatial payloads, coordinates, resident identity, phone numbers or access instructions.\n\nThis code path is not enabled by the default service startup. Migration 004 remains a DRAFT and the API is not production-ready until migration approval/application, PostgreSQL integration tests, dataset-release governance, credential provisioning and security review are complete.\n\n## 7. Future location-resolution endpoints
 
 These paths are reserved for implementation only after the underlying data and quality gates are met:
 
@@ -81,7 +81,7 @@ These paths are reserved for implementation only after the underlying data and q
 
 Geocoding responses must include candidate identity, confidence, verification status, source references and precision limitations. A coordinate result must not be represented as a verified property entrance unless evidence establishes that fact. Routing and ETA are not part of this initial API contract.
 
-## 7. Coordinate and privacy rules
+## 8. Coordinate and privacy rules
 
 - Coordinates must be finite numeric WGS84 latitude/longitude values and within valid ranges.
 - The API must distinguish user-supplied coordinates from coordinates sourced or verified by Anwani.
@@ -90,7 +90,7 @@ Geocoding responses must include candidate identity, confidence, verification st
 - Responses must not infer consent from possession of a stable geographic identifier.
 - Logs must avoid storing exact coordinates, personal details or free-text instructions unless a documented protected operational need exists.
 
-## 8. Provenance fields
+## 9. Provenance fields
 
 Where applicable, a geographic response includes:
 
@@ -109,13 +109,13 @@ Where applicable, a geographic response includes:
 
 Allowed verification values are `verified`, `provisional`, `disputed` and `unresolved`. Omit unsupported fields rather than manufacturing values. A source reference does not imply that every field on a record is verified.
 
-## 9. Query, pagination and caching
+## 10. Query, pagination and caching
 
 List/search endpoints use bounded page sizes and opaque continuation cursors. Responses expose dataset release and freshness. Clients may cache public, versioned reference data according to explicit cache headers. Sensitive/private location responses must use restrictive cache controls and must not be stored in shared caches.
 
 A dataset release must be immutable once published. Corrections create a new release with a documented change record; clients can pin or migrate between releases.
 
-## 10. Availability and error behaviour
+## 11. Availability and error behaviour
 
 Use stable machine-readable error codes, including:
 
@@ -130,13 +130,13 @@ Use stable machine-readable error codes, including:
 
 A missing or unavailable source must not be converted into a guessed result. During an outage, Logistics may continue using a previously cached reference with its original release and freshness metadata, or fall back to customer-confirmed pin/landmark instructions marked unverified. Existing shipment records must not be silently rewritten.
 
-## 11. Integration boundary with Logistics
+## 12. Integration boundary with Logistics
 
 Logistics sends a place/reference query and receives Anwani candidates plus provenance. The customer or authorised operator confirms the actual operational pickup/drop-off point. Logistics retains the confirmed operational instructions, access notes, live telemetry, route execution, custody evidence and delivery outcome.
 
 Anwani does not receive shipment tracking responsibility and does not declare a delivery complete.
 
-## 12. Implementation sequence
+## 13. Implementation sequence
 
 1. Add API project/runtime and configuration without exposing unverified data.
 2. Implement health/readiness and version metadata.
@@ -147,7 +147,7 @@ Anwani does not receive shipment tracking responsibility and does not declare a 
 7. Implement spatial endpoints only after authoritative geometry is acquired and validated.
 8. Publish OpenAPI specification and client integration examples.
 
-## 13. Future route distance and travel-time contract
+## 14. Future route distance and travel-time contract
 
 Routing and travel-time estimation are future capabilities and are not implemented or available in the current service. The API must not advertise or accept production route requests until licensed road/water network data, route profiles, quality validation, operations and test coverage are in place.
 
