@@ -3,7 +3,7 @@ import json
 import unittest
 from pathlib import Path
 
-from scripts.anwani_api import create_app
+from scripts.anwani_api import create_app, create_app_from_environment
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -258,6 +258,34 @@ class AnwaniCountyApiTests(unittest.TestCase):
         )
         self.assertEqual(status, "403 Forbidden")
         self.assertEqual(body["error"]["code"], "PERMISSION_DENIED")
+
+    def test_environment_configuration_mounts_postgres_place_and_versioned_address_capabilities(self):
+        class FakePsycopg:
+            @staticmethod
+            def connect(database_url, sslmode):
+                raise AssertionError("connection is lazy until a repository operation")
+
+        self.app = create_app_from_environment({
+            "ANWANI_SERVICE_CLIENT_ID": "chukua-service",
+            "ANWANI_SERVICE_API_TOKEN": "a" * 48,
+            "ANWANI_DATABASE_URL": "postgresql://unused",
+            "ANWANI_DATABASE_SSLMODE": "require",
+            "ANWANI_DATASET_RELEASE": "kenya-addresses-v1",
+        }, psycopg_module=FakePsycopg)
+        status, _, body = self.request(
+            "/v1/capabilities", authorization=f"Bearer {'a' * 48}"
+        )
+        self.assertEqual(status, "200 OK")
+        resource_ids = {resource["id"] for resource in body["data"]["available_resources"]}
+        self.assertIn("place_identity", resource_ids)
+        self.assertIn("address_resolution", resource_ids)
+
+    def test_environment_configuration_requires_service_client_credentials_as_a_pair(self):
+        with self.assertRaisesRegex(RuntimeError, "must be configured together"):
+            create_app_from_environment({
+                "ANWANI_SERVICE_CLIENT_ID": "chukua-service",
+                "ANWANI_DATABASE_URL": "postgresql://unused",
+            }, psycopg_module=object())
 
     def test_place_creation_is_unavailable_without_explicit_registry_adapter(self):
         status, headers, _ = self.request(
