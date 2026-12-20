@@ -43,7 +43,6 @@ class PlaceIdentityMigrationContractTests(unittest.TestCase):
         for table in (
             "place_record_versions", "place_names", "place_relationships",
             "external_place_identifiers", "spatial_feature_versions", "place_events",
-            "place_records",
         ):
             self.assertRegex(
                 self.sql,
@@ -53,6 +52,11 @@ class PlaceIdentityMigrationContractTests(unittest.TestCase):
                 self.sql,
                 rf"CREATE TRIGGER trg_.* ON kg_place\.{table}\s+FOR EACH STATEMENT EXECUTE FUNCTION kg_place\.reject_place_history_mutation\(\)",
             )
+
+        self.assertIn("trg_place_records_identity_immutable", self.sql)
+        self.assertIn("BEFORE UPDATE OF place_id, created_by_principal_ref, created_at", self.sql)
+        self.assertIn("trg_place_records_no_delete", self.sql)
+        self.assertIn("trg_place_records_no_truncate", self.sql)
 
 
 if __name__ == "__main__":
