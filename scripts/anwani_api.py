@@ -32,6 +32,7 @@ SUPPORTED_SCOPES = frozenset({
     "geography:counties:read",
     "geography:admin-units:read",
     "geography:places:read",
+    "geography:addresses:read",
     "geography:spatial:read",
     "geography:sources:read",
 })
@@ -87,6 +88,7 @@ def create_app(
     requests_per_minute: int = 120,
     rate_window_seconds: int = 60,
     clock=time.monotonic,
+    address_repository=None,
 ):
     counties_path = Path(counties_path or ROOT / "data/master/counties.json")
     sources_path = Path(sources_path or ROOT / "data/metadata/sources.json")
