@@ -307,6 +307,65 @@ def create_app(
             "request_id": request_id,
         }
 
+        if address_path:
+            if address_repository is None:
+                return response(start_response, "404 Not Found", {
+                    "error": {"code": "NOT_FOUND", "message": "Address reference was not found.", "request_id": request_id}
+                }, [("Cache-Control", "no-store")])
+            try:
+                parsed = parse_qs(environ.get("QUERY_STRING", ""), keep_blank_values=True,
+                                  strict_parsing=True, max_num_fields=2)
+                if set(parsed) != {"version"} or len(parsed["version"]) != 1:
+                    raise ValueError
+                raw_version = parsed["version"][0]
+                if not re.fullmatch(r"[1-9][0-9]{0,8}", raw_version):
+                    raise ValueError
+                requested_version = int(raw_version)
+            except (ValueError, TypeError):
+                return response(start_response, "400 Bad Request", {
+                    "error": {"code": "INVALID_REQUEST", "message": "An exact positive address version is required.", "request_id": request_id}
+                }, [("Cache-Control", "no-store")])
+            address_id = address_path.group(0).rsplit("/", 1)[-1]
+            if not re.fullmatch(r"[A-Za-z0-9._:-]{1,120}", address_id):
+                return response(start_response, "400 Bad Request", {
+                    "error": {"code": "INVALID_REQUEST", "message": "Address reference is invalid.", "request_id": request_id}
+                }, [("Cache-Control", "no-store")])
+            try:
+                address = address_repository.get_address_version(address_id, requested_version)
+            except Exception:
+                return response(start_response, "503 Service Unavailable", {
+                    "error": {"code": "ADDRESS_LOOKUP_UNAVAILABLE", "message": "Address reference service is temporarily unavailable.", "request_id": request_id}
+                }, [("Cache-Control", "no-store")])
+            if not address:
+                return response(start_response, "404 Not Found", {
+                    "error": {"code": "ADDRESS_VERSION_NOT_FOUND", "message": "Address reference or requested version was not found.", "request_id": request_id}
+                }, [("Cache-Control", "no-store")])
+            provenance = address.get("provenance") if isinstance(address.get("provenance"), dict) else {}
+            safe_address = {
+                "address_id": address_id,
+                "address_version": requested_version,
+                "api_version": "v1",
+                "dataset_release": address.get("dataset_release") or release,
+                "retrieved_at": meta["generated_at"],
+                "destination_type": address["destination_type"],
+                "resolution_status": address["resolution_status"],
+                "description": address.get("description") if isinstance(address.get("description"), str) else None,
+                "geographic_context": {
+                    "county": address.get("county"),
+                    "sub_county": address.get("sub_county"),
+                    "locality": address.get("locality"),
+                },
+                "provenance": {
+                    "source_record_refs": [item for item in provenance.get("source_record_refs", [])
+                                           if isinstance(item, str) and len(item) <= 120][:30],
+                    "verification_status": provenance.get("verification_status", "UNVERIFIED"),
+                    "recorded_at": provenance.get("recorded_at"),
+                },
+            }
+            return response(start_response, "200 OK", {
+                "data": safe_address, "meta": meta,
+            }, [("Cache-Control", "private, no-store")])
+
         if path == "/v1/counties":
             query = environ.get("QUERY_STRING", "")
             try:
