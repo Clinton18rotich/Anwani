@@ -92,11 +92,14 @@ class AddressDisclosureService:
             verified = self.verify_consent(consent_assertion, binding)
         except Exception:
             verified = False
-        if verified is not True:
+        if not isinstance(verified, dict):
             raise DisclosureError("CONSENT_SCOPE_MISMATCH", 403)
+        evidence_ref = verified.get("evidence_ref")
+        if not isinstance(evidence_ref, str) or not evidence_ref or len(evidence_ref) > 200:
+            raise DisclosureError("CONSENT_INVALID", 403)
         grant = {
             "grant_id": str(uuid4()), **binding,
-            "consent_evidence_ref": "consent:" + str(uuid4()),
+            "consent_evidence_ref": evidence_ref,
             "granted_by_principal_ref": granted_by_principal_ref,
             "granted_at": now, "expires_at": expiry,
             "idempotency_key": idempotency_key,
@@ -132,7 +135,7 @@ class AddressDisclosureService:
         if grant["expires_at"] <= now:
             raise DisclosureError("DISCLOSURE_EXPIRED", 403)
         if not isinstance(fields, (list, tuple)) or not fields or any(
-            field not in grant["fields"] for field in fields
+            not isinstance(field, str) or field not in grant["fields"] for field in fields
         ):
             raise DisclosureError("FIELD_NOT_PERMITTED", 403)
         try:
