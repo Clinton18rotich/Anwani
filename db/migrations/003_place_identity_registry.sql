@@ -284,7 +284,7 @@ CREATE TRIGGER trg_place_events_no_update_delete
 CREATE FUNCTION kg_place.reject_place_identity_mutation()
 RETURNS trigger
 LANGUAGE plpgsql
-AS $
+AS $$
 BEGIN
     IF NEW.place_id IS DISTINCT FROM OLD.place_id
        OR NEW.created_by_principal_ref IS DISTINCT FROM OLD.created_by_principal_ref
@@ -294,7 +294,7 @@ BEGIN
     END IF;
     RETURN NEW;
 END;
-$;
+$$;
 
 CREATE TRIGGER trg_place_records_identity_immutable
     BEFORE UPDATE OF place_id, created_by_principal_ref, created_at
