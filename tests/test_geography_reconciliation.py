@@ -76,3 +76,12 @@ class GeographyReconciliationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_compact_and_week_date_forms_are_rejected(self):
+        for invalid in ("20260101", "2026-W01-1", "2026-1-01"):
+            with self.subTest(value=invalid):
+                rows = [record("SRC-003", "A-1", "Koinon", start=invalid),
+                        record("SRC-020", "B-9", "Koinon", namespace="county_government_register")]
+                with self.assertRaises(ReconciliationError):
+                    generate_candidates(rows)
