@@ -35,7 +35,7 @@ def _names(record):
 def _date(value, field):
     if value is None:
         return None
-    if not isinstance(value, str) or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", value):
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
         raise ReconciliationError(f"{field} must use YYYY-MM-DD or be null")
     from datetime import date
     try:
