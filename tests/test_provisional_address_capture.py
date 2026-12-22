@@ -94,6 +94,18 @@ class ProvisionalAddressCaptureTests(unittest.TestCase):
             ))
         self.assertEqual(error.exception.code, "ENTRANCE_LOCATION_REQUIRED")
 
+    def test_repository_must_support_atomic_address_and_audit_creation(self):
+        with self.assertRaises(AddressCaptureError) as error:
+            ProvisionalAddressCaptureService(
+                None, lambda: "ANW-12345678ABCDEF", lambda *args: True
+            )
+        self.assertEqual(error.exception.code, "INVALID_CONFIGURATION")
+        with self.assertRaises(AddressCaptureError) as error:
+            ProvisionalAddressCaptureService(
+                object(), lambda: "ANW-12345678ABCDEF", lambda *args: True
+            )
+        self.assertEqual(error.exception.code, "INVALID_CONFIGURATION")
+
     def test_invalid_issued_id_fails_closed(self):
         service = ProvisionalAddressCaptureService(
             self.repo, lambda: "NOT-AN-ANWANI-ID", lambda *args: True
