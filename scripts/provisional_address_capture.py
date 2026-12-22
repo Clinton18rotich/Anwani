@@ -116,6 +116,8 @@ class ProvisionalAddressCaptureService:
     def __init__(self, repository, issue_address_id, consent_verifier, clock=None):
         if not callable(issue_address_id) or not callable(consent_verifier):
             raise AddressCaptureError("INVALID_CONFIGURATION", "ID issuer and consent verifier are required")
+        if repository is None or not callable(getattr(repository, "create_address_with_event", None)):
+            raise AddressCaptureError("INVALID_CONFIGURATION", "an address repository with atomic audit-event creation is required")
         self.repository = repository
         self.issue_address_id = issue_address_id
         self.consent_verifier = consent_verifier
